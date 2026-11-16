@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus · tokens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tipografia.css">
+<style>
+  /* Amostra para conferir tokens.css e tipografia.css. Não é componente de produção. */
+  body { margin: 0; background: var(--fundo-app); color: var(--texto-1); font-family: var(--fonte-texto); }
+  main { max-width: 720px; margin: 0 auto; padding: var(--espaco-32) var(--espaco-16); display: grid; gap: var(--espaco-24); }
+  .controles { display: flex; gap: var(--espaco-8); flex-wrap: wrap; }
+  .botao { min-height: var(--tamanho-alvo); padding: 0 var(--espaco-16); border-radius: var(--raio-md); border: var(--traco-fino) solid var(--borda-forte); background: transparent; color: var(--texto-1); display: inline-flex; align-items: center; gap: var(--espaco-8); cursor: pointer; }
+  .botao.primario { background: var(--marca-acento); color: var(--marca-sobre-acento); border-color: transparent; }
+  .botao.primario:hover { background: var(--marca-acento-hover); }
+  .botao:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+  .botao svg { width: var(--tamanho-icone); height: var(--tamanho-icone); }
+  .cartao { background: var(--fundo-superficie); border: var(--traco-fino) solid var(--borda-sutil); border-radius: var(--raio-lg); padding: var(--espaco-16); display: grid; gap: var(--espaco-8); }
+  .linha { display: grid; grid-template-columns: var(--tamanho-calha) 1fr auto; align-items: center; min-height: var(--tamanho-linha); gap: var(--espaco-12); }
+  .no { width: var(--tamanho-no); height: var(--tamanho-no); border-radius: 50%; border: var(--traco-fio) solid var(--borda-forte); justify-self: center; box-sizing: border-box; }
+  .no.agora { width: var(--tamanho-no-agora); height: var(--tamanho-no-agora); border-color: var(--marca-acento); background: radial-gradient(circle, var(--marca-acento) 0 5px, transparent 6px); }
+  .aviso { display: flex; gap: var(--espaco-8); align-items: center; color: var(--estado-alerta); }
+  .t-2 { color: var(--texto-2); }
+  .icone { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  img.so-claro, img.so-escuro { vertical-align: middle; }
+  .so-escuro { display: none; }
+  :root[data-theme="dark"] .so-escuro { display: inline; }
+  :root[data-theme="dark"] .so-claro { display: none; }
+  @media (prefers-color-scheme: dark) { :root[data-theme="system"] .so-escuro { display: inline; } :root[data-theme="system"] .so-claro { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="controles">
+    <button class="botao" type="button" data-set="theme" data-val="light">Claro</button>
+    <button class="botao" type="button" data-set="theme" data-val="dark">Escuro</button>
+    <button class="botao" type="button" data-set="theme" data-val="system">Seguir o sistema</button>
+    <button class="botao" type="button" data-set="density" data-val="compact">Compacta (36 px)</button>
+    <button class="botao" type="button" data-set="density" data-val="comfortable">Confortável (44 px)</button>
+  </div>
+  <header>
+    <h1 class="t-display" style="margin:0">Terça, 17/11</h1>
+    <p class="t-numero-p t-2" style="margin:var(--espaco-4) 0 0">Planejado 5h20 de 6h · 2 de 7 feitas</p>
+  </header>
+  <section class="cartao">
+    <span class="t-rotulo t-2">Agora</span>
+    <span class="t-subtitulo">Revisar lista 3 de Cálculo II</span>
+    <span class="t-numero-g">24:10</span>
+    <div class="controles">
+      <button class="botao primario t-rotulo" type="button">Concluir</button>
+      <button class="botao t-rotulo" type="button">Pausar</button>
+    </div>
+  </section>
+  <section>
+    <div class="linha"><span class="no agora" aria-hidden="true"></span><span class="t-corpo-forte">Entregar resumo de Física II</span><span class="t-numero-p t-2">45 min</span></div>
+    <div class="linha"><span class="no" aria-hidden="true"></span><span class="t-corpo-forte-riscado t-2">Lavar a louça</span><span class="t-numero-p-riscado t-2">feita 08:40</span></div>
+    <p class="aviso t-corpo-pequeno"><span class="icone" aria-hidden="true" style="--src: url(icones/alerta.svg)"></span>Perto do limite: faltam R$ 20,00</p>
+  </section>
+  <p class="t-legenda t-2">Marca: <img class="so-claro" alt="Nexus" src="marca/marca-assinatura-claro.svg" height="28"><img class="so-escuro" alt="Nexus" src="marca/marca-assinatura-escuro.svg" height="28"></p>
+</main>
+<script>
+  for (const b of document.querySelectorAll('[data-set]')) b.addEventListener('click', () => { document.documentElement.dataset[b.dataset.set] = b.dataset.val; });
+</script>
+</body>
+</html>

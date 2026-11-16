@@ -1,0 +1,74 @@
+.hoje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+
+.hoje__cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+}
+.moldura--celular .hoje__cabecalho {
+  align-items: flex-start;
+}
+.hoje__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+.hoje__saudacao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.hoje__alertas {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: var(--tamanho-linha-celular);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-md);
+}
+
+/* Colunas por largura (ESPECIFICACAO-V1, tópico 3). */
+.hoje__colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .hoje__colunas {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (min-width: 1280px) {
+  .hoje__colunas {
+    grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
+  }
+}
+.hoje__principal,
+.hoje__lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  min-width: 0;
+}
+
+/* A lista recua 16 px (12 no celular) para o fio passar pelo centro do nó do cartão Agora. */
+.para-hoje {
+  padding-left: var(--espaco-16);
+}
+.para-hoje--celular {
+  padding-left: var(--espaco-12);
+}
+.para-hoje__ordem {
+  padding: 0 0 var(--espaco-8) calc(var(--tamanho-calha) + var(--espaco-8));
+}
+.para-hoje--celular .tarefa {
+  min-height: var(--tamanho-linha-celular);
+}

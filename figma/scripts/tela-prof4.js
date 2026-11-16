@@ -1,0 +1,19 @@
+// Página 04 · Organização interna: rotinas e processos com checklist recorrente (Desktop e Celular, Dark).
+(async () => { try {
+  await NX.go('04'); NX.warn.length = 0;
+  NX.limparTelas('Organização');
+  const id = async (n) => (await NX.find('Ícone/' + n)).id;
+  const botao = async (rot, tipo, icon) => { const p = { 'Tipo': tipo, 'Estado': 'Padrão', 'Rótulo': rot }; if (icon) { p['Mostrar ícone'] = true; p['Ícone'] = await id(icon); } return NX.inst('Botão', p); };
+  const PASSOS = [['Feita', 'Revisar os textos com o cliente', '10:20'], ['Agora', 'Testar o site no celular', '30 min'], ['Próxima', 'Publicar no domínio', '15 min'], ['Próxima', 'Enviar a fatura', '10 min'], ['Próxima', 'Pedir depoimento', '5 min']];
+  const checklist = async (plat) => { const rows = [await NX.secao('Entrega de projeto · Site da padaria', '1 de 5')]; for (let i = 0; i < PASSOS.length; i++) { const p = PASSOS[i]; const r = await NX.inst('Tarefa/Linha', { 'Estado': p[0], 'Plataforma': plat, 'Título': p[1], 'Número': String(i + 1).padStart(2, '0'), 'Hora': p[2], 'Mostrar contexto': false }); NX.nested(r, 'Calha', { 'Fio': i === 0 ? 'Início' : i === PASSOS.length - 1 ? 'Fim' : 'Contínuo' }); NX.sz(r, { h: 'FILL' }); rows.push(r); } return NX.box({ name: 'Checklist em andamento', dir: 'V', pl: plat === 'Celular' ? 12 : 16, grow: { h: 'FILL' }, kids: rows }); };
+  const rotinas = async (plat) => NX.box({ name: 'Rotinas', dir: 'V', grow: { h: 'FILL' }, kids: [await NX.secao('Rotinas e processos', '4'), await NX.linhaLista(plat, 'Entrega de projeto', 'a cada projeto · 5 passos', 'em curso', 'pasta', true), await NX.linhaLista(plat, 'Rotina da manhã', 'diária · 4 passos', '07:00', 'sol', true), await NX.linhaLista(plat, 'Fechamento do mês', 'mensal · dia 30 · 6 passos', '30/11', 'carteira', true), await NX.linhaLista(plat, 'Backup semanal', 'domingos · 3 passos', 'dom', 'repetir', true)] });
+  const info = await NX.text('Ao concluir o último passo, a rotina se repete sozinha no próximo projeto entregue.', 'Corpo pequeno', 'texto/2', { name: 'Recorrência', fillW: true });
+  const cab = NX.box({ name: 'Cabeçalho', dir: 'H', gap: 16, cross: 'MAX', grow: { h: 'FILL' }, kids: [NX.box({ name: 'Títulos', dir: 'V', gap: 4, grow: { h: 'FILL' }, kids: [await NX.text('Organização interna', 'Display', 'texto/1', { name: 'Título' }), await NX.text('4 rotinas · 1 em curso · 2 para esta semana', 'Número/P', 'texto/2', { name: 'Fólio' })] }), await botao('Nova rotina', 'Primário', 'mais')] });
+  const T = {};
+  T.d = await NX.desktop('Organização / Desktop / Dark / Rotina em curso', [cab, NX.box({ name: 'Lista e checklist', dir: 'H', gap: 32, grow: { h: 'FILL' }, kids: [NX.box({ name: 'Coluna das rotinas', dir: 'V', w: 456, kids: [await rotinas('Desktop')] }), NX.box({ name: 'Coluna do checklist', dir: 'V', gap: 16, grow: { h: 'FILL' }, kids: [await checklist('Desktop'), info] })] })], { ativo: 'Hoje', modulos: '15' });
+  NX.navAtivo(T.d.children[0], 'Organização interna');
+  T.c = await NX.celular('Organização / Celular / Dark / Rotina em curso', [NX.box({ name: 'Cabeçalho', dir: 'V', gap: 4, kids: [await NX.text('Entrega de projeto', 'Título', 'texto/1', { name: 'Título' }), await NX.text('Site da padaria · 1 de 5', 'Número/P', 'texto/2', { name: 'Fólio' })] }), await checklist('Celular'), info.clone()], { ativo: 'Mais' });
+  NX.posicionar(T.d, 0, 7800); NX.posicionar(T.c, 1520, 7800); await NX.rotulo('Organização interna', 0, 7704);
+  const cap = (await NX.shot(T.d, 'prof4-d', { scale: 1 })).arquivo;
+  return { ok: true, aud: NX.audit(figma.currentPage).itens, contraste: NX.contrast(T.d, 'dark').falhas + NX.contrast(T.c, 'dark').falhas, cap, warn: NX.warn.slice() };
+} catch (e) { return { error: String(e && e.message || e), stack: String(e && e.stack || '').slice(0, 600), warn: NX.warn.slice() }; } })()

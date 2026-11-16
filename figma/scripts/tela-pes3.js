@@ -1,0 +1,30 @@
+// Página 05 · Biblioteca e Videoteca — Desktop e Celular (Dark). Capas tipográficas, status em chips e progresso.
+(async () => { try {
+  await NX.go('05'); NX.warn.length = 0;
+  ['Biblioteca', 'Videoteca'].forEach(p => NX.limparTelas(p));
+  const id = async (n) => (await NX.find('Ícone/' + n)).id;
+  const botao = async (rot, tipo, icon) => { const p = { 'Tipo': tipo, 'Estado': 'Padrão', 'Rótulo': rot }; if (icon) { p['Mostrar ícone'] = true; p['Ícone'] = await id(icon); } return NX.inst('Botão', p); };
+  const setT = (inst, nome, txt) => { const t = inst.findOne(n => n.type === 'TEXT' && n.name === nome); if (t) t.characters = txt; };
+  const cabD = async (t, f, acoes) => NX.box({ name: 'Cabeçalho', dir: 'H', gap: 16, cross: 'MAX', grow: { h: 'FILL' }, kids: [NX.box({ name: 'Títulos', dir: 'V', gap: 4, grow: { h: 'FILL' }, kids: [await NX.text(t, 'Display', 'texto/1', { name: 'Título' }), await NX.text(f, 'Número/P', 'texto/2', { name: 'Fólio' })] }), NX.box({ name: 'Ações', dir: 'H', gap: 8, kids: acoes })] });
+  const cabC = async (t, f) => NX.box({ name: 'Cabeçalho', dir: 'V', gap: 4, grow: { h: 'FILL' }, kids: [await NX.text(t, 'Título', 'texto/1', { name: 'Título' }), await NX.text(f, 'Número/P', 'texto/2', { name: 'Fólio' })] });
+  const chips = async (L, sel) => { const k = []; for (const c of L) k.push(await NX.inst('Chip', { 'Selecionado': c[0] === sel ? 'Sim' : 'Não', 'Estado': 'Padrão', 'Rótulo': c[0], 'Contagem': c[1], 'Mostrar contagem': true })); return NX.box({ name: 'Filtros', dir: 'H', gap: 8, wrap: true, wrapGap: 0, grow: { h: 'FILL' }, kids: k }); };
+  // Capa tipográfica: sem imagem inventada; título e autor sobre superfície, borda forte no item em andamento.
+  const capa = async (titulo, autor, w, h, ativo) => { const kids = [await NX.text(titulo, 'Rótulo', 'texto/1', { name: 'Título da obra', fillW: true, lines: 3 }), await NX.text(autor, 'Legenda', 'texto/2', { name: 'Autoria', fillW: true, lines: 1 })]; const f = NX.box({ name: 'Capa ' + titulo, dir: 'V', w, gap: 4, p: 12, main: 'MAX', radius: 'md', fill: 'fundo/superficie-2', stroke: ativo ? 'borda/forte' : 'borda/sutil', kids }); f.resize(w, h); f.primaryAxisSizingMode = 'FIXED'; return f; };
+  const item = async (o, w, h) => { const kids = [await capa(o[0], o[1], w, h, o[2] === 'andamento')]; if (o[3]) { const b = await NX.inst('Progresso/Barra', { 'Estado': 'Normal', 'Valor': o[4], 'Rótulo': o[2] === 'andamento' ? 'lendo' : 'pausado' }); setT(b, 'Fração', o[3]); b.resize(w, b.height); kids.push(b); } else kids.push(await NX.text(o[5], 'Corpo pequeno', 'texto/2', { name: 'Situação', w })); return NX.box({ name: o[0], dir: 'V', gap: 8, kids }); };
+  const estante = async (obras, w, h, cols) => NX.box({ name: 'Estante', dir: 'H', gap: 24, wrap: true, wrapGap: 24, w: cols * w + (cols - 1) * 24, kids: await Promise.all(obras.map(o => item(o, w, h))) });
+  const LIV = [['Algoritmos: teoria e prática', 'Cormen e outros', 'andamento', 'p. 142 de 320', '50'], ['Torto arado', 'Itamar Vieira Junior', 'andamento', 'p. 88 de 262', '25'], ['O design do dia a dia', 'Don Norman', 'lido', null, null, 'lido em 02/11 · nota 4 de 5'], ['Física básica · volume 1', 'Nussenzveig', 'pausado', 'p. 40 de 380', '0'], ['Quarto de despejo', 'Carolina Maria de Jesus', 'quero', null, null, 'quero ler · indicação da Ana'], ['Hábitos atômicos', 'James Clear', 'lido', null, null, 'lido em 20/09 · nota 3 de 5']];
+  const VID = [['Cálculo II · curso completo', 'canal UNIVESP · 42 aulas', 'andamento', 'aula 18 de 42', '50'], ['Cidade de Deus', 'filme · 2002', 'quero', null, null, 'quero ver · 2h10'], ['Dark', 'série · 3 temporadas', 'andamento', 'T2 · ep. 4 de 8', '50'], ['Design de interfaces', 'curso · 12 aulas', 'lido', null, null, 'concluído em 30/10'], ['Bacurau', 'filme · 2019', 'lido', null, null, 'visto em 05/11 · nota 5 de 5']];
+  const T = {};
+  T.bd = await NX.desktop('Biblioteca / Desktop / Dark / Estante', [await cabD('Biblioteca', '24 livros · 2 lendo · 9 lidos em 2026', [await botao('Adicionar livro', 'Primário', 'mais')]), await chips([['Todos', '24'], ['Lendo', '2'], ['Lidos', '9'], ['Quero ler', '13'], ['Pausados', '1']], 'Todos'), await estante(LIV, 160, 220, 6)], { ativo: 'Hoje', modulos: '15' });
+  NX.navAtivo(T.bd.children[0], 'Biblioteca');
+  T.bc = await NX.celular('Biblioteca / Celular / Dark / Estante', [await cabC('Biblioteca', '2 lendo · 9 lidos'), await chips([['Lendo', '2'], ['Lidos', '9'], ['Quero ler', '13']], 'Lendo'), await estante(LIV.slice(0, 4), 167, 200, 2)], { ativo: 'Mais' });
+  T.vd = await NX.desktop('Videoteca / Desktop / Dark / Por tema', [await cabD('Videoteca', 'filmes, séries e cursos · 31 itens', [await botao('Adicionar', 'Primário', 'mais')]), await chips([['Todos', '31'], ['Assistindo', '2'], ['Vistos', '17'], ['Quero ver', '12']], 'Todos'), await NX.secao('Estudo e cursos', '6'), await estante([VID[0], VID[3]], 160, 220, 6), await NX.secao('Filmes e séries', '25'), await estante([VID[2], VID[1], VID[4]], 160, 220, 6)], { ativo: 'Hoje', modulos: '15' });
+  NX.navAtivo(T.vd.children[0], 'Videoteca');
+  T.vc = await NX.celular('Videoteca / Celular / Dark / Por tema', [await cabC('Videoteca', '2 assistindo'), await NX.secao('Assistindo', '2'), await estante([VID[0], VID[2]], 167, 200, 2), await NX.secao('Quero ver', '12'), await estante([VID[1]], 167, 200, 2)], { ativo: 'Mais' });
+  const P = { bd: [0, 6700], bc: [1520, 6700], vd: [0, 7800], vc: [1520, 7800] };
+  Object.keys(P).forEach(k => NX.posicionar(T[k], P[k][0], P[k][1]));
+  await NX.rotulo('Biblioteca', 0, 6604); await NX.rotulo('Videoteca', 0, 7704);
+  const caps = {}; for (const k of ['bd', 'vd']) caps[k] = (await NX.shot(T[k], 'pes3-' + k, { scale: 1 })).arquivo;
+  let falhas = 0; Object.values(T).forEach(t => { falhas += NX.contrast(t, 'dark').falhas; });
+  return { ok: true, aud: NX.audit(figma.currentPage).itens, contraste: falhas, caps, warn: NX.warn.slice() };
+} catch (e) { return { error: String(e && e.message || e), stack: String(e && e.stack || '').slice(0, 600), warn: NX.warn.slice() }; } })()

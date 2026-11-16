@@ -1,0 +1,93 @@
+/* Base do app. Cores, medidas e tipografia vêm de src/design (gerado do Figma); aqui só reset e utilitários. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#raiz {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo-app);
+  color: var(--texto-1);
+  font-family: var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+kbd {
+  font: inherit;
+}
+
+/* Foco: anel de 2 px do fundo + 4 px de anel, sempre visível no teclado. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.texto-2 {
+  color: var(--texto-2);
+}
+
+.texto-3 {
+  color: var(--texto-3);
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icone {
+  display: inline-flex;
+  flex: none;
+  color: inherit;
+}
+
+.icone svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

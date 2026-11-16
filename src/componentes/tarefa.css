@@ -1,0 +1,141 @@
+/* Linha de tarefa: 44 px (56 com contexto) no computador, 48 no celular. Empilhada sem intervalo para o fio emendar. */
+.tarefa {
+  display: flex;
+  align-items: stretch;
+  gap: var(--espaco-12);
+  min-height: var(--tamanho-linha);
+  padding-right: var(--espaco-12);
+}
+.tarefa:has(.tarefa__contexto) {
+  min-height: 56px;
+}
+.tarefa > .calha {
+  justify-content: center;
+}
+.tarefa__numero {
+  align-self: center;
+  width: 20px;
+}
+.tarefa__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--espaco-8) 0;
+}
+.tarefa__contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+.tarefa__atraso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--estado-perigo);
+}
+.tarefa__hora {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.tarefa--resumo {
+  min-height: var(--tamanho-linha);
+}
+.feitas__alternar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  align-self: center;
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-8);
+  border-radius: var(--raio-md);
+  color: var(--texto-2);
+}
+.feitas__alternar:hover {
+  background: var(--fundo-superficie-2);
+  color: var(--texto-1);
+}
+
+/* Cartão Agora */
+.agora {
+  container-type: inline-size;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.agora__interno {
+  display: flex;
+  gap: var(--espaco-12);
+  padding: var(--espaco-20);
+}
+.agora__interno > .no {
+  margin-top: 2px;
+}
+.agora__corpo {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'rotulo tempo'
+    'titulo tempo'
+    'contexto tempo'
+    'acoes acoes';
+  column-gap: var(--espaco-16);
+  row-gap: var(--espaco-4);
+  min-width: 0;
+}
+.agora__corpo > :nth-child(1) {
+  grid-area: rotulo;
+}
+.agora__corpo > :nth-child(2) {
+  grid-area: titulo;
+}
+.agora__corpo > :nth-child(3) {
+  grid-area: contexto;
+}
+.agora__tempo {
+  display: flex;
+  grid-area: tempo;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.agora__acoes {
+  display: flex;
+  grid-area: acoes;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-16);
+}
+.agora__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+/* Estreito (celular): o tempo desce para baixo do contexto; Concluir e Pausar dividem a linha e Adiar fica embaixo. */
+@container (max-width: 480px) {
+  .agora__interno {
+    padding: var(--espaco-16);
+  }
+  .agora__corpo {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'rotulo' 'titulo' 'contexto' 'tempo' 'acoes';
+  }
+  .agora__tempo {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--espaco-8);
+    margin-top: var(--espaco-8);
+  }
+  .agora__acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-left: calc(-1 * (var(--tamanho-no-agora) + var(--espaco-12)));
+  }
+  .agora__adiar {
+    grid-column: 1 / -1;
+  }
+}

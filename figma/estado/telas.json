@@ -1,0 +1,36 @@
+{
+  "paginas": {
+    "02 · Acesso": {
+      "telas": 28,
+      "auditoria": 0,
+      "contraste": 0
+    },
+    "03 · Núcleo": {
+      "telas": 58,
+      "auditoria": 0,
+      "contraste": 0
+    },
+    "04 · Profissional": {
+      "telas": 40,
+      "auditoria": 0,
+      "contraste": 0
+    },
+    "05 · Pessoal": {
+      "telas": 44,
+      "auditoria": 0,
+      "contraste": 0
+    },
+    "06 · Personalizado": {
+      "telas": 9,
+      "auditoria": 0,
+      "contraste": 0
+    },
+    "07 · Fluxos": {
+      "telas": 13,
+      "auditoria": 0,
+      "contraste": 0
+    }
+  },
+  "telas": 192,
+  "problemas": []
+}

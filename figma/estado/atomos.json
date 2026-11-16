@@ -1,0 +1,53 @@
+{
+  "etapa": "atomos",
+  "ok": true,
+  "pagina": "01 · Componentes",
+  "grupo": { "nome": "Grupo · Peças do fio e ícones", "id": "16:138", "indice": 0 },
+  "blocos": [
+    { "nome": "Bloco · Marca · Elo", "id": "16:182" },
+    { "nome": "Bloco · Ícones", "id": "16:363" },
+    { "nome": "Bloco · Nó", "id": "16:387" },
+    { "nome": "Bloco · Calha", "id": "16:566" },
+    { "nome": "Bloco · Elo", "id": "16:592" },
+    { "nome": "Bloco · Seção", "id": "16:615" }
+  ],
+  "componentes": [
+    { "nome": "Marca/Símbolo", "id": "16:161", "variantes": 3, "props": ["Tipo=Padrão|Uma cor|Reduzido"] },
+    { "nome": "Marca/Assinatura", "id": "16:169", "variantes": 1, "props": [] },
+    { "nome": "Nó", "id": "16:381", "variantes": 4, "props": ["Estado=Próximo|Agora|Feito|Pendente"] },
+    { "nome": "Nó/Marcador", "id": "16:382", "variantes": 1, "props": [] },
+    { "nome": "Calha", "id": "16:510", "variantes": 25, "props": ["Fio=Contínuo|Tracejado|Início|Fim|Nenhum", "Nó=Próximo|Agora|Feito|Pendente|Sem nó"] },
+    { "nome": "Elo", "id": "16:576", "variantes": 3, "props": ["Estado=Padrão|Hover|Foco", "Rótulo (texto)"] },
+    { "nome": "Seção/Cabeçalho", "id": "16:598", "variantes": 1, "props": ["Título (texto)", "Contagem (texto)", "Mostrar contagem (booleana)"] },
+    { "nome": "Ícone/* (59 componentes de 20 × 20)", "id": "16:363", "variantes": 59, "props": [] }
+  ],
+  "icones": {
+    "mais": "16:185", "menos": "16:188", "visto": "16:191", "fechar": "16:194", "chevron-direita": "16:197", "chevron-esquerda": "16:200", "chevron-baixo": "16:203", "chevron-cima": "16:206", "seta-direita": "16:209", "seta-esquerda": "16:212", "busca": "16:215", "microfone": "16:218", "anexo": "16:221", "sino": "16:224", "casa": "16:227", "calendario": "16:230", "relogio": "16:233", "lista": "16:236", "kanban": "16:239", "pasta": "16:242", "pessoa": "16:245", "pessoas": "16:248", "alvo": "16:251", "engrenagem": "16:254", "assistente": "16:257", "livro": "16:260", "repetir": "16:263", "carteira": "16:266", "grafico": "16:269", "coracao": "16:272", "filme": "16:275", "trofeu": "16:278", "grade": "16:281", "nota": "16:284", "alerta": "16:287", "info": "16:290", "erro": "16:293", "sucesso": "16:296", "pergunta": "16:299", "lapis": "16:302", "lixeira": "16:305", "desfazer": "16:308", "tocar": "16:311", "pausar": "16:314", "mais-opcoes": "16:366", "filtro": "16:320", "arrastar": "16:369", "elo": "16:326", "enviar": "16:329", "olho": "16:332", "cadeado": "16:335", "menu": "16:338", "estrela": "16:341", "fogo": "16:344", "etiqueta": "16:347", "sol": "16:350", "lua": "16:353", "sair": "16:356", "externo": "16:359"
+  },
+  "iconesExtras": ["menos", "seta-esquerda", "sol", "lua", "sair", "externo"],
+  "auditoria": { "nos": 386, "coresSoltas": 0, "textosSemEstilo": 0, "componentesSemDescricao": 0, "nomesDuplicados": 0, "NXwarn": [] },
+  "revisaoVisual": {
+    "feita": true,
+    "correcoes": [
+      "Marca/Símbolo (Padrão e Uma cor): a diagonal começa em (5,93; 4,81) e termina em (18,07; 19,19), não em (5,25; 4) e (18,75; 20). Com o corte reto, o canto da diagonal saía 0,8 px acima do topo da haste; recuando a ponta para dentro da haste o canto fica exatamente na linha do terminal (y = 4 e y = 20). Os pontos da folga (8,37; 7,70) e (15,63; 16,30) são os pedidos.",
+      "Ícones mais-opcoes e arrastar: os pontos saíam como anéis vazados; refeitos como pontos cheios de 2,5 px.",
+      "Nó Pendente: dashPattern [3,1416; 3,1416] em vez de [3; 3], para dar 10 traços iguais na circunferência e o anel fechar sem emenda.",
+      "Calha: intervalo 0 nas variantes com nó de 20 px (a instância de 24 já traz 2 px de respiro) e intervalo 2 só no Agora (24 px). Assim a folga visível entre fio e nó é de 2 px em todos os estados, como pede a assinatura; com intervalo 2 em tudo, os nós de 20 ficavam com 4 px.",
+      "Calha Sem nó: um segmento só em Contínuo, Tracejado e Nenhum; em Início e Fim são duas metades (uma sem traço), para o fio começar ou acabar no meio da linha.",
+      "Elo Foco: o anel não aparecia. Causa 1: os estilos Efeito/Dark/Foco e Efeito/Light/Foco estavam com spread 0 (ver avisos); corrigi para 4 e 2. Causa 2: quadro sem preenchimento não projeta o anel; a variante Foco ganhou fill fundo/app e clipsContent.",
+      "Seção/Cabeçalho: o fio de 1 px caía em y = 21,5 (borrado). Virou um quadro de 2 px com traço só no topo (borda/sutil, traco/fino), em y = 21, largura FILL."
+    ]
+  },
+  "avisos": [
+    "FUNDAÇÕES: os estilos de efeito Efeito/Dark/Foco e Efeito/Light/Foco tinham spread 0 nas duas sombras (o anel de foco não renderizava em nenhum componente). Corrigi os dois estilos no arquivo para spread 4 (foco/anel) e 2 (fundo/app), com a cor ainda ligada à variável. A causa está em figma/nx-fundacoes.js: F.variables.setBoundVariableForEffect devolve o efeito sem o spread. Se alguém reexecutar NX_SRC (página recarregada), o spread volta a 0: é preciso reaplicar o spread depois do bind no script, ou repetir a correção.",
+    "O anel de foco (sombra com spread) só renderiza em quadro com preenchimento e clipsContent ligado. Componentes com estado Foco sem fundo precisam de fill (usei fundo/app no Elo).",
+    "Nó/Marcador tem 6 × 6 (não a caixa de 24): centralize-o na calha de 32 px de quem o usa.",
+    "Seis ícones além da lista mínima: menos, seta-esquerda, sol, lua, sair, externo.",
+    "No bloco Calha há um exemplo de linhas empilhadas (instâncias com 44, 56 e 64 px de altura) que comprova o fio emendando e a calha esticando.",
+    "O fio tracejado [4,4] não tem controle de fase no Figma: na emenda entre linhas o traço pode ficar com 6 px em vez de 4."
+  ],
+  "pendencias": [
+    "Corrigir o spread do estilo Foco na origem (figma/nx-fundacoes.js e NX_SRC no localStorage); nesta etapa só o estilo dentro do arquivo foi corrigido.",
+    "O painel do navegador estava estreito (screenshots de 555 × 347): a revisão foi feita com ampliações por bloco e por peça; os ícones foram conferidos um a um em 6× e 12×."
+  ]
+}

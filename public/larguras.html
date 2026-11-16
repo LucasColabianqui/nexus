@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nexus · conferência de larguras</title>
+<style>
+  /* Ferramenta de conferência: mostra o app em 390, 768 e 1024 lado a lado. Use: /larguras.html?estado=vazio&tema=dark */
+  body { margin: 16px; font: 13px/1.4 system-ui, sans-serif; background: #ddd; display: flex; gap: 16px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-bottom: 4px; }
+  iframe { border: 1px solid #999; background: #fff; }
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const estado = q.get('estado') || 'cheio';
+  const tema = q.get('tema');
+  if (tema) localStorage.setItem('nexus.tema', tema);
+  for (const [w, h] of [[390, 844], [768, 1024], [1024, 768]]) {
+    const f = document.createElement('figure');
+    f.innerHTML = `<figcaption>${w} × ${h}</figcaption><iframe width="${w}" height="${h}" src="/?estado=${estado}"></iframe>`;
+    document.body.append(f);
+  }
+</script>
+</body>
+</html>

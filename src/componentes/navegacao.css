@@ -1,0 +1,237 @@
+/* Sidebar: 248 px expandida, trilho de 64 px recolhida. O fio da navegação corre a 10 px da borda esquerda. */
+.nav-lateral {
+  --trilho: 10px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 248px;
+  height: 100dvh;
+  border-right: var(--traco-fino) solid var(--borda-sutil);
+  background: var(--fundo-app);
+}
+.nav-lateral--recolhido {
+  width: 64px;
+}
+.nav-lateral--sobreposta {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  box-shadow: var(--elevacao-modal);
+}
+
+.nav-lateral__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  padding: var(--espaco-12) var(--espaco-8) var(--espaco-8);
+}
+.nav-lateral--recolhido .nav-lateral__topo {
+  align-items: center;
+}
+.nav-lateral__marca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tamanho-alvo);
+  padding-left: var(--espaco-12);
+}
+.nav-lateral--recolhido .nav-lateral__marca {
+  padding: 0;
+}
+.assinatura {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+
+.nav-busca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-md);
+  text-align: left;
+}
+.nav-busca > .t-corpo {
+  flex: 1;
+}
+.nav-busca:hover {
+  background: var(--fundo-superficie-2);
+}
+
+.nav-lateral__miolo {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--espaco-4) var(--espaco-8) var(--espaco-8) 20px;
+}
+.nav-lateral__rodape {
+  position: relative;
+  padding: 0 var(--espaco-8) var(--espaco-8) 20px;
+}
+/* O fio: contínuo pela borda esquerda do miolo e do rodapé. */
+.nav-lateral__miolo::before,
+.nav-lateral__rodape::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--trilho);
+  width: var(--traco-fino);
+  background: var(--borda-sutil);
+}
+.nav-lateral--recolhido .nav-lateral__miolo,
+.nav-lateral--recolhido .nav-lateral__rodape {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.nav-lateral--recolhido {
+  --trilho: 4px;
+}
+
+.nav-lateral__divisor {
+  margin: var(--espaco-8) 0;
+  border: 0;
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+}
+
+.item-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  width: 100%;
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-md);
+  color: var(--texto-2);
+  text-align: left;
+}
+.item-nav__rotulo {
+  flex: 1;
+}
+.item-nav:hover {
+  background: var(--fundo-superficie);
+  color: var(--texto-1);
+}
+.item-nav--ativo,
+.item-nav--ativo:hover {
+  background: var(--marca-acento-sutil);
+  color: var(--texto-1);
+}
+/* O nó cobre do módulo ativo, sobre o fio. */
+.item-nav--ativo::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--trilho) - 20px - 3.5px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+  transform: translateY(-50%);
+}
+.nav-lateral--recolhido .item-nav {
+  justify-content: center;
+  width: var(--tamanho-alvo);
+  padding: 0;
+}
+.nav-lateral--recolhido .item-nav--ativo::before {
+  left: calc(var(--trilho) - 10px - 3.5px);
+}
+.item-nav--solto {
+  width: var(--tamanho-alvo);
+  justify-content: center;
+  padding: 0;
+}
+
+.grupo-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  width: 100%;
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-md);
+  color: var(--texto-2);
+}
+.grupo-nav__rotulo {
+  flex: 1;
+  text-align: left;
+}
+.grupo-nav:hover {
+  background: var(--fundo-superficie);
+}
+
+.captura {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tamanho-alvo);
+  height: var(--tamanho-alvo);
+  border-radius: var(--raio-md);
+  background: var(--marca-acento);
+  color: var(--marca-sobre-acento);
+}
+.captura:hover {
+  background: var(--marca-acento-hover);
+}
+.captura:active {
+  background: var(--marca-acento-pressionado);
+}
+
+/* Barra inferior do celular: 64 px + área segura; o + (56 px) sobe 8 px sobre o fio. */
+.barra-inferior {
+  position: fixed;
+  z-index: 10;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--traco-fino) solid var(--borda-forte);
+  background: var(--fundo-app);
+}
+.destino {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-4);
+  color: var(--texto-2);
+}
+.destino--ativo {
+  color: var(--texto-1);
+}
+.destino--ativo .icone svg path {
+  stroke-width: 2;
+}
+.destino--ativo::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+  transform: translateX(-50%);
+}
+.barra-inferior__captura {
+  display: grid;
+  place-items: start center;
+}
+.captura--celular {
+  width: 56px;
+  height: 56px;
+  margin-top: -16px;
+  border-radius: var(--raio-total);
+  box-shadow: 0 0 0 4px var(--fundo-app), var(--elevacao-flutuante);
+}

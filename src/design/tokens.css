@@ -1,0 +1,199 @@
+/* Nexus — tokens do Fio do Dia. Gerado por figma/ferramentas/gerar-codigo.py a partir do Figma; não edite à mão. */
+/* Fontes: https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap */
+/* Tema: claro é o padrão. <html data-theme="dark"> força o escuro; data-theme="system" segue o sistema. */
+/* Densidade: <html data-density="compact"> usa alvos de 36 px, só com ponteiro fino (mouse). No toque, o mínimo segue 44/48 px. */
+
+:root {
+  color-scheme: light;
+  --fonte-display: "Red Hat Display", system-ui, sans-serif;
+  --fonte-texto: "Red Hat Text", system-ui, sans-serif;
+  --fonte-mono: "Red Hat Mono", ui-monospace, monospace;
+
+  /* primitivos: só para as variáveis semânticas abaixo; não use direto na interface */
+  --grafite-950: #14171c;
+  --grafite-900: #1b1f26;
+  --grafite-850: #242932;
+  --grafite-800: #2b313b;
+  --grafite-500: #6b7482;
+  --grafite-400: #8f98a5;
+  --grafite-300: #b4bbc6;
+  --grafite-100: #e9ecf0;
+  --areia-50: #fcfbf9;
+  --areia-100: #f5f3ef;
+  --areia-200: #ece9e3;
+  --areia-300: #ddd9d1;
+  --tinta-500: #7c828c;
+  --tinta-600: #5e6672;
+  --tinta-700: #414853;
+  --tinta-900: #171a1f;
+  --cobre-50: #fff9f4;
+  --cobre-100: #f6e3d5;
+  --cobre-300: #ffb48a;
+  --cobre-400: #f0884a;
+  --cobre-500: #d9773c;
+  --cobre-600: #c2571a;
+  --cobre-700: #a9480f;
+  --cobre-800: #8f3b0a;
+  --cobre-850: #7a3208;
+  --cobre-900: #33261d;
+  --cobre-950: #1b1208;
+  --verde-100: #dff0e4;
+  --verde-300: #6bd699;
+  --verde-700: #1a6b42;
+  --verde-950: #1a2e24;
+  --ambar-100: #fcf3d9;
+  --ambar-300: #f2d666;
+  --ambar-700: #956200;
+  --ambar-950: #332b17;
+  --rosa-100: #fae1e4;
+  --rosa-400: #f26d7e;
+  --rosa-700: #9c1832;
+  --rosa-950: #331c21;
+  --azul-100: #e0e8f8;
+  --azul-300: #86b1f7;
+  --azul-800: #1b3a85;
+  --azul-950: #1c2a40;
+  --preto-a08: #00000014;
+  --preto-a12: #0000001f;
+  --preto-a20: #00000033;
+  --preto-a28: #00000047;
+  --grafite-950-a60: #14171c99;
+  --tinta-900-a32: #171a1f52;
+
+  /* medidas */
+  --espaco-2: 2px;
+  --espaco-4: 4px;
+  --espaco-8: 8px;
+  --espaco-12: 12px;
+  --espaco-16: 16px;
+  --espaco-20: 20px;
+  --espaco-24: 24px;
+  --espaco-32: 32px;
+  --espaco-40: 40px;
+  --espaco-48: 48px;
+  --espaco-64: 64px;
+  --espaco-80: 80px;
+  --espaco-96: 96px;
+  --raio-md: 8px;
+  --raio-xs: 2px;
+  --raio-sm: 4px;
+  --raio-lg: 12px;
+  --raio-xl: 16px;
+  --raio-total: 999px;
+  --traco-fino: 1px;
+  --traco-fio: 2px;
+  --tamanho-alvo: 44px;
+  --tamanho-linha: 44px;
+  --tamanho-linha-celular: 48px;
+  --tamanho-linha-tabela: 32px;
+  --tamanho-no: 20px;
+  --tamanho-no-agora: 24px;
+  --tamanho-calha: 32px;
+  --tamanho-icone: 20px;
+  --tamanho-icone-p: 16px;
+
+  /* cor semântica: tema claro */
+  --fundo-app: var(--areia-100);
+  --fundo-superficie: var(--areia-50);
+  --fundo-superficie-2: var(--areia-200);
+  --texto-1: var(--tinta-900);
+  --texto-2: var(--tinta-700);
+  --texto-3: var(--tinta-600);
+  --borda-sutil: var(--areia-300);
+  --borda-forte: var(--tinta-500);
+  --marca-acento: var(--cobre-700);
+  --marca-acento-hover: var(--cobre-800);
+  --marca-acento-pressionado: var(--cobre-850);
+  --marca-sobre-acento: var(--cobre-50);
+  --marca-acento-sutil: var(--cobre-100);
+  --estado-sucesso: var(--verde-700);
+  --estado-sucesso-sutil: var(--verde-100);
+  --estado-alerta: var(--ambar-700);
+  --estado-alerta-sutil: var(--ambar-100);
+  --estado-perigo: var(--rosa-700);
+  --estado-perigo-sutil: var(--rosa-100);
+  --estado-info: var(--azul-800);
+  --estado-info-sutil: var(--azul-100);
+  --foco-anel: var(--cobre-600);
+  --sombra-flutuante: var(--preto-a08);
+  --sombra-modal: var(--preto-a12);
+  --veu-fundo: var(--tinta-900-a32);
+
+  /* elevação e foco: tema claro */
+  --elevacao-flutuante: 0px 4px 16px 0px var(--sombra-flutuante);
+  --elevacao-modal: 0px 8px 32px 0px var(--sombra-modal);
+  --anel-foco: 0px 0px 0px 2px var(--fundo-app), 0px 0px 0px 4px var(--foco-anel);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fundo-app: var(--grafite-950);
+  --fundo-superficie: var(--grafite-900);
+  --fundo-superficie-2: var(--grafite-850);
+  --texto-1: var(--grafite-100);
+  --texto-2: var(--grafite-300);
+  --texto-3: var(--grafite-400);
+  --borda-sutil: var(--grafite-800);
+  --borda-forte: var(--grafite-500);
+  --marca-acento: var(--cobre-400);
+  --marca-acento-hover: var(--cobre-300);
+  --marca-acento-pressionado: var(--cobre-500);
+  --marca-sobre-acento: var(--cobre-950);
+  --marca-acento-sutil: var(--cobre-900);
+  --estado-sucesso: var(--verde-300);
+  --estado-sucesso-sutil: var(--verde-950);
+  --estado-alerta: var(--ambar-300);
+  --estado-alerta-sutil: var(--ambar-950);
+  --estado-perigo: var(--rosa-400);
+  --estado-perigo-sutil: var(--rosa-950);
+  --estado-info: var(--azul-300);
+  --estado-info-sutil: var(--azul-950);
+  --foco-anel: var(--cobre-300);
+  --sombra-flutuante: var(--preto-a20);
+  --sombra-modal: var(--preto-a28);
+  --veu-fundo: var(--grafite-950-a60);
+  --elevacao-flutuante: 0px 4px 16px 0px var(--sombra-flutuante);
+  --elevacao-modal: 0px 8px 32px 0px var(--sombra-modal);
+  --anel-foco: 0px 0px 0px 2px var(--fundo-app), 0px 0px 0px 4px var(--foco-anel);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --fundo-app: var(--grafite-950);
+    --fundo-superficie: var(--grafite-900);
+    --fundo-superficie-2: var(--grafite-850);
+    --texto-1: var(--grafite-100);
+    --texto-2: var(--grafite-300);
+    --texto-3: var(--grafite-400);
+    --borda-sutil: var(--grafite-800);
+    --borda-forte: var(--grafite-500);
+    --marca-acento: var(--cobre-400);
+    --marca-acento-hover: var(--cobre-300);
+    --marca-acento-pressionado: var(--cobre-500);
+    --marca-sobre-acento: var(--cobre-950);
+    --marca-acento-sutil: var(--cobre-900);
+    --estado-sucesso: var(--verde-300);
+    --estado-sucesso-sutil: var(--verde-950);
+    --estado-alerta: var(--ambar-300);
+    --estado-alerta-sutil: var(--ambar-950);
+    --estado-perigo: var(--rosa-400);
+    --estado-perigo-sutil: var(--rosa-950);
+    --estado-info: var(--azul-300);
+    --estado-info-sutil: var(--azul-950);
+    --foco-anel: var(--cobre-300);
+    --sombra-flutuante: var(--preto-a20);
+    --sombra-modal: var(--preto-a28);
+    --veu-fundo: var(--grafite-950-a60);
+    --elevacao-flutuante: 0px 4px 16px 0px var(--sombra-flutuante);
+    --elevacao-modal: 0px 8px 32px 0px var(--sombra-modal);
+    --anel-foco: 0px 0px 0px 2px var(--fundo-app), 0px 0px 0px 4px var(--foco-anel);
+  }
+}
+
+@media (pointer: fine) {
+  :root[data-density="compact"] {
+    --tamanho-alvo: 36px;
+    --tamanho-linha: 36px;
+  }
+}

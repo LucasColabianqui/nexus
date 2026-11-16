@@ -1,0 +1,295 @@
+[
+    {
+        "atual":  "remarcada 2 vezes",
+        "novo":  "remarcado 2 vezes",
+        "telas":  [
+                      "Revisão / Desktop / Dark / Semana",
+                      "Revisão / Celular / Dark / Semana"
+                  ],
+        "motivo":  "Concordância: sujeito é \"Orçamento de hospedagem\" (masculino).",
+        "certeza":  "alta"
+    },
+    {
+        "atual":  "entrega 27/11 · R$ 2.400,00 · 3 semanas restantes",
+        "novo":  "entrega 27/11 · R$ 2.400,00 · 10 dias restantes",
+        "telas":  [
+                      "Projetos / Desktop / Dark / Detalhe"
+                  ],
+        "motivo":  "De 17/11 a 27/11 são 10 dias, não 3 semanas.",
+        "certeza":  "alta"
+    },
+    {
+        "atual":  "sex 21/11 · faltam 5 dias",
+        "novo":  "sex 21/11 · faltam 4 dias",
+        "telas":  [
+                      "Busca / Desktop / Dark / Resultados",
+                      "Busca / Celular / Dark / Resultados"
+                  ],
+        "motivo":  "Contradiz as outras telas (hoje é 17/11; prova em 4 dias).",
+        "certeza":  "alta"
+    },
+    {
+        "atual":  "Spotify · 2 h 14 min",
+        "novo":  "Spotify · 2h14",
+        "telas":  [
+                      "Execução / Desktop / Dark / Foco",
+                      "Execução / Celular / Dark / Foco"
+                  ],
+        "motivo":  "Formato de duração adotado é 2h14.",
+        "certeza":  "alta"
+    },
+    {
+        "atual":  "Fatura do cartão vence amanhã",
+        "novo":  "Fatura do cartão vence em 25/11",
+        "telas":  [
+                      "Alertas / Desktop / Dark / Lista",
+                      "Alertas / Celular / Dark / Lista"
+                  ],
+        "motivo":  "Finanças indica fatura de 25/11; hoje é 17/11, então não vence amanhã.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Depois de 5 tentativas, a entrada fica bloqueada para proteger sua conta. Tente de novo às 15:02 ou peça uma nova chave.",
+        "novo":  "Depois de 5 tentativas, a entrada fica bloqueada para proteger sua conta. Tente de novo às 14:47 ou peça uma nova chave.",
+        "telas":  [
+                      "Entrar / Desktop / Dark / Bloqueio",
+                      "Entrar / Celular / Dark / Bloqueio"
+                  ],
+        "motivo":  "Bloqueio de 15 min a partir das 14:32 termina às 14:47.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Qua 10:00 · 45 min",
+        "novo":  "Ter 19:30 · 45 min",
+        "telas":  [
+                      "Onboarding / Desktop / Dark / 4 Assistente",
+                      "Onboarding / Celular / Dark / 4 Assistente"
+                  ],
+        "motivo":  "Na mesma tela a reunião foi movida para Qua 10:00; a tarefa criada no mesmo horário conflita (a proposta real usa Ter 19:30).",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "7 de 7 concluídas. Amanhã começa com 4 tarefas.",
+        "novo":  "7 de 7 feitas. Amanhã começa com 4 tarefas.",
+        "telas":  [
+                      "Hoje / Desktop / Dark / Tudo concluído",
+                      "Hoje / Celular / Dark / Tudo concluído"
+                  ],
+        "motivo":  "Mesma tela usa \"7 de 7 feitas\" e \"7 feitas\"; unificar o termo.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "hoje · leitura com 6 dias seguidos",
+        "novo":  "hoje · água com 6 dias seguidos",
+        "telas":  [
+                      "Dashboard / Desktop / Dark / Visão geral",
+                      "Dashboard / Celular / Dark / Visão geral"
+                  ],
+        "motivo":  "Em Hábitos a sequência de 6 é de Beber 2 L de água; Ler 20 min tem sequência 2.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "terça, 17/11 · 5 módulos ligados",
+        "novo":  "terça, 17/11 · 13 módulos ligados",
+        "telas":  [
+                      "Dashboard / Desktop / Dark / Visão geral"
+                  ],
+        "motivo":  "Configurações mostra 13 de 15 ligados. (Obs.: o cartão Clientes aparece desligado aqui, mas Configurações mostra Profissional 6 de 6.)",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "5 módulos ligados",
+        "novo":  "13 módulos ligados",
+        "telas":  [
+                      "Dashboard / Celular / Dark / Visão geral"
+                  ],
+        "motivo":  "Configurações mostra 13 de 15 ligados.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Responda 1 decisão para confirmar.",
+        "novo":  "Falta 1 decisão para confirmar.",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Com decisão",
+                      "Assistente / Celular / Dark / Com decisão",
+                      "Assistente / Desktop / Light / Com decisão",
+                      "+1"
+                  ],
+        "motivo":  "\"Responder uma decisão\" soa robótico/regência estranha.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Monte meu dia",
+        "novo":  "Montar meu dia",
+        "telas":  [
+                      "Hoje / Desktop / Dark / Dia cheio",
+                      "Hoje / Desktop / Dark / Dia vazio",
+                      "Hoje / Celular / Dark / Dia vazio",
+                      "+3"
+                  ],
+        "motivo":  "Botões usam infinitivo (Capturar tarefa, Planejar amanhã, Ver amanhã).",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Mover o estudo para 16:00",
+        "novo":  "Mover para 16:00",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Com decisão",
+                      "Assistente / Celular / Dark / Com decisão",
+                      "Assistente / Desktop / Light / Com decisão",
+                      "+1"
+                  ],
+        "motivo":  "Botão longo (5 palavras); o contexto já diz que é o estudo.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Encurtar o estudo para 30 min",
+        "novo":  "Encurtar para 30 min",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Com decisão",
+                      "Assistente / Celular / Dark / Com decisão",
+                      "Assistente / Desktop / Light / Com decisão",
+                      "+1"
+                  ],
+        "motivo":  "Botão longo (6 palavras); o contexto já diz que é o estudo.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Você amarrou 23 de 28 tarefas. A sexta ficou solta.",
+        "novo":  "Você concluiu 23 de 28 tarefas. A sexta ficou solta.",
+        "telas":  [
+                      "Revisão / Desktop / Dark / Semana",
+                      "Revisão / Celular / Dark / Semana"
+                  ],
+        "motivo":  "\"Amarrou\" é ambíguo fora do módulo Jogador; o resto da tela usa linguagem direta.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Dashboard",
+        "novo":  "Painel",
+        "telas":  [
+                      "Dashboard / Desktop / Dark / Visão geral",
+                      "Dashboard / Celular / Dark / Visão geral"
+                  ],
+        "motivo":  "O app já usa \"painel\" (Personalizar painel, Salvar painel); termo comum em pt-BR.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Avisos no celular",
+        "novo":  "Alertas no celular",
+        "telas":  [
+                      "Configurações / Desktop / Dark / Assistente"
+                  ],
+        "motivo":  "O menu chama o conceito de \"Alertas\".",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Painel \"Meu mês\" · 4 blocos · salvo às 14:20",
+        "novo":  "Painel “Meu mês” · 4 blocos · salvo às 14:20",
+        "telas":  [
+                      "Construtor / Desktop / Dark / Editar"
+                  ],
+        "motivo":  "Aspas retas; o restante do app usa aspas curvas (“ ”).",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "Site da padaria · \"pode usar a foto do forno\"",
+        "novo":  "Site da padaria · “pode usar a foto do forno”",
+        "telas":  [
+                      "Alertas / Desktop / Dark / Lista",
+                      "Alertas / Celular / Dark / Lista"
+                  ],
+        "motivo":  "Aspas retas; o restante do app usa aspas curvas.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "\"pode usar a foto do forno\" · hoje 11:15",
+        "novo":  "“pode usar a foto do forno” · hoje 11:15",
+        "telas":  [
+                      "Clientes / Desktop / Dark / Lista e ficha",
+                      "Clientes / Celular / Dark / Ficha"
+                  ],
+        "motivo":  "Aspas retas; o restante do app usa aspas curvas.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "3 alterações · 1 decisão · nada aplicado ainda",
+        "novo":  "3 mudanças · 1 decisão · nada aplicado ainda",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Com decisão",
+                      "Assistente / Celular / Dark / Com decisão",
+                      "Assistente / Desktop / Light / Com decisão",
+                      "+1"
+                  ],
+        "motivo":  "O mesmo conceito aparece como \"3 mudanças\" no título e nos alertas.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "3 alterações aplicadas",
+        "novo":  "3 mudanças aplicadas",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Aplicada",
+                      "Assistente / Celular / Dark / Aplicada"
+                  ],
+        "motivo":  "Unificar \"mudanças\" (usado em título, alertas e mensagem de resultado).",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "3 alterações · nada aplicado",
+        "novo":  "3 mudanças · nada aplicado",
+        "telas":  [
+                      "Assistente / Desktop / Dark / Erro",
+                      "Assistente / Celular / Dark / Erro"
+                  ],
+        "motivo":  "Unificar \"mudanças\".",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "R$ 1.240",
+        "novo":  "R$ 1.240,00",
+        "telas":  [
+                      "Finanças / Celular / Dark / Mês"
+                  ],
+        "motivo":  "Formato de dinheiro adotado inclui centavos.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "R$ 380",
+        "novo":  "R$ 380,00",
+        "telas":  [
+                      "Finanças / Celular / Dark / Mês"
+                  ],
+        "motivo":  "Formato de dinheiro adotado inclui centavos (desktop usa R$ 380,00).",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "R$ 375 de R$ 500",
+        "novo":  "R$ 375,00 de R$ 500,00",
+        "telas":  [
+                      "Finanças / Desktop / Dark / Mês",
+                      "Finanças / Celular / Dark / Mês"
+                  ],
+        "motivo":  "Formato de dinheiro adotado inclui centavos.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "R$ 180 de R$ 200",
+        "novo":  "R$ 180,00 de R$ 200,00",
+        "telas":  [
+                      "Finanças / Desktop / Dark / Mês",
+                      "Finanças / Celular / Dark / Mês"
+                  ],
+        "motivo":  "Formato de dinheiro adotado inclui centavos.",
+        "certeza":  "média"
+    },
+    {
+        "atual":  "R$ 230 de R$ 200",
+        "novo":  "R$ 230,00 de R$ 200,00",
+        "telas":  [
+                      "Finanças / Desktop / Dark / Mês",
+                      "Finanças / Celular / Dark / Mês"
+                  ],
+        "motivo":  "Formato de dinheiro adotado inclui centavos.",
+        "certeza":  "média"
+    }
+]

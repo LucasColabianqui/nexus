@@ -1,0 +1,13 @@
+{
+  "name": "Nexus",
+  "short_name": "Nexus",
+  "description": "Um só lugar para o dia inteiro.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F3EF",
+  "theme_color": "#F5F3EF",
+  "icons": [
+    { "src": "/marca/marca-simbolo-tipo-padrao-claro.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

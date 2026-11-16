@@ -1,0 +1,1313 @@
+{
+  "summary": "Gera 4 direções visuais para o Nexus, valida contraste por cálculo, julga por 3 lentes e sintetiza a escolha com tokens finais",
+  "agentCount": 8,
+  "logs": [
+    "Edição do Dia: 0 cor(es) ajustada(s) por contraste, 0 par(es) ainda abaixo do alvo",
+    "Régua e Agulha: 0 cor(es) ajustada(s) por contraste, 0 par(es) ainda abaixo do alvo",
+    "Margem Calma: 0 cor(es) ajustada(s) por contraste, 0 par(es) ainda abaixo do alvo",
+    "Fio do Dia: 0 cor(es) ajustada(s) por contraste, 0 par(es) ainda abaixo do alvo",
+    "Edição do Dia: notas 8 / 7.5 / 8 → média 7.83",
+    "Régua e Agulha: notas 7.5 / 7 / 6 → média 6.83",
+    "Margem Calma: notas 6.5 / 8 / 6.5 → média 7",
+    "Fio do Dia: notas 8.5 / 6 / 8.5 → média 7.67",
+    "Especificação final: 0 ajuste(s) de contraste, 0 par(es) abaixo do alvo"
+  ],
+  "result": {
+    "concepts": [
+      {
+        "angle": "editorial",
+        "concept": {
+          "name": "Edição do Dia",
+          "principle": "O dia é uma edição: lê-se de cima para baixo, em ordem numerada, com tinta sobre papel, fios finos e uma única cor de marca.",
+          "tone": "Jornal da manhã, não painel de controle: sóbrio, literário, direto, com humor seco.",
+          "dark": {
+            "bg": "#171512",
+            "surface": "#1F1C18",
+            "surface2": "#292520",
+            "text1": "#ECE5D6",
+            "text2": "#C0B7A6",
+            "text3": "#9A9182",
+            "border": "#353029",
+            "borderStrong": "#7A7163",
+            "accent": "#8CA8F0",
+            "onAccent": "#14120F",
+            "accentSubtle": "#232A40",
+            "success": "#7DBD8A",
+            "warning": "#E8BC4A",
+            "danger": "#E8695A",
+            "info": "#A6DCE8",
+            "focus": "#A9BEF7"
+          },
+          "light": {
+            "bg": "#F2EDE2",
+            "surface": "#FAF6EE",
+            "surface2": "#E9E2D3",
+            "text1": "#1C1915",
+            "text2": "#4A443B",
+            "text3": "#655D50",
+            "border": "#DDD5C4",
+            "borderStrong": "#857C6A",
+            "accent": "#2445C2",
+            "onAccent": "#FAF6EE",
+            "accentSubtle": "#DEE4F6",
+            "success": "#184E2D",
+            "warning": "#744900",
+            "danger": "#BA2A20",
+            "info": "#0F3A4C",
+            "focus": "#3355DD"
+          },
+          "typography": {
+            "display": {
+              "family": "Newsreader",
+              "usage": "Cabeçalho do dia (56 px no desktop, 40 px no celular, peso 500), títulos de seção (28 px), título do cartão Agora (32 px), numerais de margem 01–07 (28 px, peso 400) e título das propostas da IA. Itálico só em chamadas curtas, como 'Agora' e 'Mais tarde'. Nunca abaixo de 20 px."
+            },
+            "text": {
+              "family": "Schibsted Grotesk",
+              "usage": "Toda a interface: títulos de item (15 px, peso 600), corpo (15/22), metadados (13 px), botões, campos, navegação. Rótulos de seção em caixa alta, 11 px, peso 600, espaçamento 0,08 em."
+            },
+            "mono": {
+              "family": "IBM Plex Mono",
+              "usage": "Tudo o que é número alinhável: horas (09:30), durações (5h20), R$, contadores (4 de 9), datas DD/MM em tabela, frações ao lado do anel, glifos do diff (+ → ~) e atalhos (Ctrl+K). 13 px no corpo, 12 px em tabela, sempre alinhado à direita em colunas."
+            },
+            "notes": "Três famílias, papéis sem sobreposição: serifa nomeia, grotesca explica, mono conta. Os numerais de margem ficam em Newsreader porque têm sempre dois dígitos numa coluna fixa alinhada à direita, então não dependem de algarismo tabular. Qualquer número que varia de largura vai para a mono. Escala curta: 11, 13, 15, 20, 28, 40, 56."
+          },
+          "shape": {
+            "radiusSmPx": 2,
+            "radiusMdPx": 4,
+            "radiusLgPx": 6,
+            "borderWidthPx": 1,
+            "elevation": "Sem sombra em nenhum tema. Camadas se separam por fio e por tom: bg é a página, surface é a folha (painel lateral, agenda do dia), surface2 é a linha em destaque, o popover e o modal. No dark o modal ganha contorno de 1 px em borderStrong e véu escuro atrás; no light, o mesmo contorno sobre papel mais escuro. Fio de 2 px em text1 abre seção; fio de 1 px em border separa itens.",
+            "density": "Linha de lista com 44 px de altura mínima (56 px quando tem segunda linha de metadados). Grade de 8 px. 48 px entre seções, 12 px entre título de seção e primeiro item, margem de numeração de 56 px no desktop e 36 px no celular. Coluna de leitura de 700 px no desktop; gutters de 16 px no celular."
+          },
+          "signature": "O numeral pendurado: todo item ordenável leva um 01, 02, 03 em serifa grande, pendurado numa coluna de margem à esquerda, sob um fio fino. A página inteira parece o sumário de uma publicação, e o cabeçalho fecha a ideia com a data em serifa de 56 px e a linha de fólio em mono: 'Edição nº 319 · Planejado 5h20 de 6h · 4 de 9 feitas'.",
+          "hierarchyDevice": "Quatro níveis, sem caixa. (1) Cabeçalho do dia em Newsreader 56 px com a linha de fólio em mono logo abaixo. (2) Seção: fio de 2 px em tinta, rótulo em caixa alta de 11 px e título em Newsreader 28 px. (3) Item: numeral de margem em serifa + título em grotesca 15 px peso 600, separado do vizinho por fio de 1 px. (4) Metadado em 13 px (text2 e text3) e números em mono à direita. O espaço faz o resto: 48 px entre seções, 0 entre itens. A numeração recomeça a cada seção, nunca recebe cor e só existe onde a ordem é explicável; listas sem ordem usam travessão. Cor entra só como estado (ícone + texto) e no nó da marca.",
+          "taskCard": "Não é cartão, é uma linha entre dois fios. Da esquerda para a direita: numeral de margem (01) em Newsreader, caixa de marcar de 20 px dentro de alvo de 44 px, título em grotesca 15 px peso 600 e, à direita, hora ou duração em mono. Segunda linha em 13 px: projeto ou cliente · anel de 16 px com fração ('2/5') · estado em ícone + texto ('Atrasada há 2 dias' em danger, 'Aguardando Marina' em text2). Concluída: título riscado em text3 com ícone de visto; linha selecionada ou em foco vira surface2. No Kanban a mesma linha ganha fundo surface e raio de 4 px, a única exceção com caixa.",
+          "aiCard": "É uma errata, não uma bolha: o único bloco do sistema com contorno completo (1 px em borderStrong), para que 'pendente de você' seja reconhecível de longe. Ordem: rótulo 'PROPOSTA DO ASSISTENTE · nº 12', título em Newsreader 20 px ('Reorganizar a tarde de quinta'), depois as linhas do diff numeradas na margem, cada uma com glifo em mono + rótulo ('+ criada', '→ movida', '~ alterada'), o antes riscado em text3 e o depois em text1. Abaixo de um fio de 2 px vem 'Precisa da sua decisão' com as perguntas em aberto, e o rodapé com Confirmar (preenchido em accent), Editar (contorno) e Cancelar (texto); depois de aplicada, o contorno some, entra o carimbo 'Aplicada às 14:32' e cada linha ganha 'Desfazer'.",
+          "navigation": "A sidebar é o sumário da publicação: 232 px, fundo surface, separada por um fio vertical. Topo fixo: logo Elo, Hoje, Busca (Ctrl+K) e Assistente; rodapé fixo: Configurações. Item = ícone de 18 px + nome em 14 px + contador em mono à direita; ativo = fundo accentSubtle, fio de 2 px em accent à esquerda e peso 600. Com 3 módulos: lista corrida, sem rótulos de grupo, sem rolagem. Com 15: dois grupos, 'PESSOAL' e 'PROFISSIONAL', em caixa alta de 11 px sobre fio, recolhíveis, com rolagem só no miolo; recolhe para 56 px de ícones com dica de nome ao foco. No celular, barra inferior de 64 px com rótulo sempre visível: Hoje, dois destinos fixados, botão + central (círculo em accent, 56 px) e mais um destino + 'Mais'. Com 3 módulos, a barra mostra Hoje e os próprios módulos e 'Mais' abre só Assistente e Configurações; com 15, o usuário escolhe os fixados e 'Mais' abre uma folha em tela cheia com o sumário nos dois grupos, em linhas de 48 px.",
+          "jogador": "É o caderno de passatempos do jornal: mesma grade, mesmas três famílias, mesmos fios. O nível é um numeral gigante em Newsreader ('Nível 07'), o XP vai em mono ('1.240 de 2.000 XP') sobre um fio de progresso de 2 px em accent, e as missões são uma lista numerada com títulos de manchete bem-humorada ('Missão 03: sobreviver à segunda-feira'). O personagem é um desenho de traço único a nanquim, na cor do texto, com o nó do Elo em accent no peito; conquistas são carimbos em contorno, datados em DD/MM. A graça vem do texto e do traço: nada de brilho, barra colorida ou cor fora de marca e estado.",
+          "eloLogo": "O N vira duas hastes verticais firmes na cor do texto, ligadas por uma diagonal em fio fino que se interrompe no meio; no intervalo fica o nó, um ponto cheio em accent, o único lugar onde a cor de marca aparece sozinha. É o mesmo par fio + ponto que organiza as páginas. Ao lado, 'Nexus' em Newsreader peso 500. O nó se repete como marcador do item 'Agora' e do horário atual na agenda. Em 16 px a diagonal some e ficam as duas hastes e o nó (mínimo 4 px); versão monocromática com o nó vazado para uso sobre accent.",
+          "risks": [
+            "Serifa em tamanho pequeno renderiza mal em telas de baixa densidade, sobretudo clara sobre escuro. A Newsreader fica restrita a 20 px ou mais; se alguém a levar para o corpo de texto, a leitura cai.",
+            "Sem caixas, telas muito densas (Kanban, Dashboard, Finanças, Construtor de painéis) podem perder agrupamento. Elas pedem exceções com fundo surface, e essas exceções precisam de regra rígida para não virarem um segundo sistema.",
+            "O azul de marca fica próximo do info, e no tema claro as quatro cores de estado são todas escuras, com diferença de luminosidade pequena (cerca de 6 pontos de L* entre vizinhas). Ícone + texto em todo estado é obrigatório, não enfeite.",
+            "Numerar demais vira ruído e sugere prioridade onde não há; e a coluna de margem custa 36 px num celular de 390. A numeração tem de ficar só em listas com ordem explicável.",
+            "O tom de jornal pode soar sério demais para parte dos estudantes; o Jogador e a linguagem dos textos carregam sozinhos a leveza."
+          ]
+        },
+        "adjustments": [],
+        "failing": []
+      },
+      {
+        "angle": "instrumento",
+        "concept": {
+          "name": "Régua e Agulha",
+          "principle": "O dia é uma escala graduada e o app é o instrumento que mostra, com uma única agulha laranja, onde você está nela.",
+          "tone": "Frio, exato, silencioso; caderno técnico, sem ornamento.",
+          "dark": {
+            "bg": "#101316",
+            "surface": "#171B1F",
+            "surface2": "#1F242A",
+            "text1": "#E8ECF0",
+            "text2": "#B4BCC6",
+            "text3": "#8993A0",
+            "border": "#262C33",
+            "borderStrong": "#66707C",
+            "accent": "#FF6B2C",
+            "onAccent": "#101316",
+            "accentSubtle": "#33221A",
+            "success": "#52CC92",
+            "warning": "#F0D060",
+            "danger": "#F25584",
+            "info": "#68A4F2",
+            "focus": "#E8ECF0"
+          },
+          "light": {
+            "bg": "#EEF1F4",
+            "surface": "#F9FAFB",
+            "surface2": "#E5E9ED",
+            "text1": "#14181C",
+            "text2": "#3D4650",
+            "text3": "#5C6670",
+            "border": "#D5DAE0",
+            "borderStrong": "#77818C",
+            "accent": "#B93A08",
+            "onAccent": "#FAFBFC",
+            "accentSubtle": "#FBE9E0",
+            "success": "#0D5A34",
+            "warning": "#7D6300",
+            "danger": "#B0104F",
+            "info": "#173F8F",
+            "focus": "#14181C"
+          },
+          "typography": {
+            "display": {
+              "family": "IBM Plex Sans",
+              "usage": "Títulos de página (28/32 SemiBold, tracking -1%) e título do cartão Agora (22/28 SemiBold). Só dois tamanhos. As leituras grandes (tempo restante, saldo, hora) não são display: são mono."
+            },
+            "text": {
+              "family": "IBM Plex Sans",
+              "usage": "Corpo e interface: 14/20 Regular no desktop, 15/22 no celular; títulos de item em Medium; texto secundário 13/20. Nunca abaixo de 13 px."
+            },
+            "mono": {
+              "family": "IBM Plex Mono",
+              "usage": "Todo número tabular (R$, horas, datas DD/MM, contadores, frações, numeração 01–07) alinhado à direita, e rótulos de seção em caixa alta 11/16 Medium com tracking +6% (\"01 AGORA\", \"PESSOAL\"). Leituras grandes em 32/36 Medium. Glifos do diff (+ → ~ −)."
+            },
+            "notes": "Duas famílias apenas, da mesma superfamília: a disciplina faz parte do ângulo. Mono fica restrito a números e rótulos de até duas palavras; frases nunca vão em mono. Hierarquia por peso (Regular, Medium, SemiBold) e por três tons de texto, nunca por cor. Zero cortado com ponto do Plex Mono reforça a leitura de instrumento."
+          },
+          "shape": {
+            "radiusSmPx": 2,
+            "radiusMdPx": 4,
+            "radiusLgPx": 6,
+            "borderWidthPx": 1,
+            "elevation": "Sem sombra em nenhum tema. No dark, a camada sobe clareando (bg → surface → surface2) e ganha fio de 1 px; modal e popover usam contorno borderStrong e véu escuro atrás. No light, as camadas se separam por fio de 1 px; surface2 marca linha em destaque, cabeçalho de tabela e popover, sempre com contorno borderStrong. Seções da tela Hoje não são caixas: são faixas separadas por fio e 24 px de respiro.",
+            "density": "Grade de 4 px. Linha interativa de lista: 44 px no desktop (uma linha) e 56 px no celular (duas linhas). Linha de tabela só de leitura: 32 px. Padding interno de cartão 16 px; margens de 24 px no desktop e 16 px no celular. Coluna do Hoje com 704 px e trilho da agenda com 320 px. Calha fixa de 32 px à esquerda para numeração e marcações."
+          },
+          "signature": "A régua do dia: uma escala vertical graduada na calha esquerda do Hoje (traço longo a cada hora, curto a cada 15 min, horas em mono) com uma única agulha laranja marcando o agora. A mesma escala graduada substitui toda barra de progresso do app (orçamento, XP, Pomodoro, planejado x feito), sempre com o número ao lado.",
+          "hierarchyDevice": "Tipografia: três níveis fixos — rótulo mono 11 px em caixa alta com índice (\\\"02 COMPROMISSOS\\\"), título em Plex Sans Medium ou SemiBold, corpo Regular; três tons de texto e nenhum colorido. Espaço: grade de 4 px com intervalos só de 8, 16, 24 e 40 px; seção nova = fio de 1 px + 24 px, sem caixa em volta. Numeração: calha fixa de 32 px com 01–07 em mono à esquerda e coluna fixa de valores em mono alinhados à direita, de modo que o olho desce por duas colunas retas. Estado sempre como ícone + texto (\\\"há 2 dias\\\", \\\"4 de 9 feitas\\\"); a cor apenas reforça.",
+          "taskCard": "É uma linha de grade, não uma caixa: calha com o número em mono (01), caixa de seleção quadrada de 20 px (raio 2, alvo de 44 px), título em Plex Sans 14 Medium numa linha e, abaixo, legenda text3 com projeto e o motivo da posição (\\\"vence hoje\\\", \\\"Ana esperando\\\"). À direita, coluna mono alinhada: hora ou duração (\\\"14:30\\\", \\\"45 min\\\") e, se houver, estado em ícone + texto (\\\"! há 2 dias\\\" em danger). Linhas separadas por fio de 1 px; ao concluir, o título fica riscado em text3 com \\\"feita 10:42\\\"; no foco ou hover surgem Iniciar foco e Reagendar.",
+          "aiCard": "Uma folha de alteração, sem avatar nem bolha: cabeçalho em mono (\\\"PROPOSTA 014 · 3 alterações · nada aplicado ainda\\\"), depois uma tabela em que cada linha traz glifo mono + rótulo (\\\"+ criada\\\", \\\"→ movida\\\", \\\"~ alterada\\\"), o item e o antes → depois (valor antigo riscado em text3, novo em text1). Abaixo de um fio forte vem o bloco \\\"Precisa da sua decisão\\\" com opções de escolha, e no rodapé Confirmar (preenchido em accent), Editar e Cancelar. Depois de aplicada, o cabeçalho vira \\\"APLICADA 14:32\\\" e cada linha ganha \\\"Desfazer\\\".",
+          "navigation": "Sidebar de 232 px, recolhível para 56 px só com ícones e dica de texto no foco. Topo fixo: Elo, campo de busca Ctrl+K, Hoje, Assistente e Alertas com contador em mono; rodapé fixo: Configurações. Com 3 módulos: lista plana sem rótulos de grupo, itens de 44 px e um link discreto \\\"Ativar módulos\\\" no fim. Com 15: grupos PESSOAL e PROFISSIONAL com rótulo mono, recolhíveis, rolando entre topo e rodapé fixos; o item ativo recebe fundo accentSubtle, marca de 2 px em accent à esquerda e peso Medium. Celular: barra inferior com 4 destinos + Mais (Hoje, Tarefas, Agenda, Assistente, Mais), ícone + rótulo, alvos de 78 x 56 px, e o botão + quadrado de 56 px centralizado, flutuando 12 px acima da barra. Com 3 módulos, a barra mostra Hoje + os 3 ativos + Mais; com 15, Hoje + 3 fixados pelo usuário, e Mais abre uma folha de tela cheia com busca e a lista agrupada em Pessoal / Profissional.",
+          "jogador": "O módulo vira a ficha técnica do personagem: boneco em desenho de linha com cotas e vistas, nível como leitura mono (\\\"NV 07\\\") e XP na mesma régua graduada com a agulha. Missões são ordens de serviço numeradas (\\\"OS 012\\\") com texto bem-humorado (\\\"Lavar a louça antes que ela crie consciência\\\"); conquistas são carimbos de calibração monocromáticos, só o atual em accent. Sem confete nem brilho: ao subir de nível a agulha varre a escala uma vez (parada se o usuário reduz movimento) e o personagem ganha uma peça nova no desenho.",
+          "eloLogo": "N construído sobre módulo quadrado, traço uniforme e terminais retos, em text1. A diagonal é interrompida por um vão igual à espessura do traço, e no vão fica o nó: um círculo cheio em accent com diâmetro de duas espessuras — o único ponto laranja da marca e a mesma forma da cabeça da agulha na régua. Em 16 px a diagonal vira dois tocos e o nó permanece. Ícone do app: fundo grafite, N claro, nó laranja. A versão com marcas de construção (traços de escala nas bordas) aparece só na abertura.",
+          "risks": [
+            "Pode parecer frio e intimidador, com cara de software de engenharia, para o estudante sobrecarregado; o acolhimento depende todo da microcópia e do módulo Jogador.",
+            "O acento laranja fica perto de alerta e de atraso: o usuário pode ler marca como aviso, e no tema claro ele escurece para ferrugem e perde o fio. Exige danger puxado para o rosa, warning para o amarelo e estado sempre com ícone + texto.",
+            "Mono em excesso alarga o texto e cansa: rótulos longos em pt-BR em caixa alta estouram em 390 px. A regra de mono só para números e rótulos de até duas palavras precisa ser vigiada.",
+            "Fios de 1 px e traços de escala somem em telas de baixa densidade e viram ruído se usados como enfeite; toda marcação precisa ser uma escala real, e sem sombra o popover do tema claro depende só do contorno."
+          ]
+        },
+        "adjustments": [],
+        "failing": []
+      },
+      {
+        "angle": "acolhedor",
+        "concept": {
+          "name": "Margem Calma",
+          "principle": "Cada tela é uma folha macia de caderno com margem à esquerda: o que importa agora ganha um nó na margem e todo o resto espera em pauta, sem gritar.",
+          "tone": "Morno, macio, paciente e legível; caderno de planejamento, não painel de controle.",
+          "dark": {
+            "bg": "#1F1B18",
+            "surface": "#2A2521",
+            "surface2": "#352F2A",
+            "text1": "#F3ECE2",
+            "text2": "#CFC4B6",
+            "text3": "#A69A8C",
+            "border": "#3B342E",
+            "borderStrong": "#857768",
+            "accent": "#EBA983",
+            "onAccent": "#2A1A12",
+            "accentSubtle": "#3D2D25",
+            "success": "#96C295",
+            "warning": "#EBCB6E",
+            "danger": "#F2809A",
+            "info": "#7797C6",
+            "focus": "#F7D4B5"
+          },
+          "light": {
+            "bg": "#F5EEE4",
+            "surface": "#FDF9F3",
+            "surface2": "#ECE3D6",
+            "text1": "#2B2420",
+            "text2": "#4F453C",
+            "text3": "#6B5F54",
+            "border": "#E3D9CB",
+            "borderStrong": "#8A7D6E",
+            "accent": "#9E4C2A",
+            "onAccent": "#FFF7EE",
+            "accentSubtle": "#F4DFCF",
+            "success": "#386238",
+            "warning": "#8A5F0A",
+            "danger": "#8A1F38",
+            "info": "#213A63",
+            "focus": "#7A3519"
+          },
+          "typography": {
+            "display": {
+              "family": "Fraunces",
+              "usage": "Um título por tela e nada mais: cabeçalho do dia em Hoje (\"Domingo, 15 de novembro\"), título do cartão Agora, nome do módulo, título da proposta da IA e nível do Jogador. Peso 500–600, 28/34 no desktop e 24/30 no celular; 18/24 em títulos de cartão. Nunca em listas, botões ou números de tabela."
+            },
+            "text": {
+              "family": "Atkinson Hyperlegible Next",
+              "usage": "Todo o resto da interface: títulos de tarefa 15/22 peso 500, texto de apoio 13/18 peso 400, rótulos de seção 13/18 peso 600 em caixa normal (sem versalete, sem tracking), botões 15/20 peso 600. Mínimo 12 px, só em legendas."
+            },
+            "mono": {
+              "family": "Atkinson Hyperlegible Mono",
+              "usage": "Todo número que precisa alinhar: numeração 01–07 e horas na margem, valores em R$ alinhados à direita, durações (25 min, 5h20), frações (4 de 9), contadores, datas DD/MM em tabela, XP. 13/18 em linhas e 15/22 em totais; peso 400, 600 só no total."
+            },
+            "notes": "Três famílias, papéis rígidos. A mono é da mesma família de desenho da sans de texto, então os números tabulares não ficam com cara de terminal dentro de um caderno. Fraunces entra como a única voz \"de capa\": se aparecer duas vezes na mesma tela, está errado. Hierarquia vem de tamanho e peso (400/500/600), nunca de cor."
+          },
+          "shape": {
+            "radiusSmPx": 10,
+            "radiusMdPx": 16,
+            "radiusLgPx": 24,
+            "borderWidthPx": 1,
+            "elevation": "Sem sombra no dark: as camadas se separam por degrau de luminosidade quente (bg → surface → surface2) mais um fio de 1 px em border. No light, a folha é mais clara que a mesa (surface sobre bg) com o mesmo fio; só popover, modal e a folha \"Mais\" ganham uma sombra marrom difusa e baixa (0 8 24, 8%). Raios aninham sempre 24 > 16 > 10: folha 24, cartão interno 16, campo, chip e linha em destaque 10.",
+            "density": "Pauta de 44 px no desktop e 48 px no celular para toda linha interativa; tabela de Finanças em 44 px com texto de 13 px e linhas só de leitura em 36 px. Margem esquerda fixa de 56 px (48 no celular). Respiro vai entre seções (32 px) e na borda da folha (24 desktop, 16 celular), não entre linhas: linhas se separam por fio, sem cartão individual."
+          },
+          "signature": "O nó na margem. Toda lista vive numa folha de cantos largos com uma margem esquerda de 56 px, onde ficam em mono a numeração e as horas; a linha vertical dessa margem é interrompida por um nó pêssego exatamente no item de agora, com o rótulo \"Agora\" ao lado. É o gesto do logo (um traço interrompido por um nó) transformado em ritmo de página: você bate o olho na margem e sabe onde está no dia.",
+          "hierarchyDevice": "Três níveis, sem cor. (1) Um título em Fraunces por tela diz onde você está. (2) Rótulos de seção em 13 px peso 600 com a contagem em mono ao lado (\"Para hoje · 4 de 9 feitas\"), precedidos de 32 px de respiro. (3) A margem: 01–07 e horas em mono text3 alinhados numa coluna só, de modo que a ordem se lê na vertical antes do texto. Peso 600 só no item Agora e nos totais; concluído cai para text3 riscado. Seções vazias somem em vez de mostrar estado vazio. Cor aparece apenas no nó (marca) e em ícone + texto de estado.",
+          "taskCard": "É uma linha de pauta, não um cartão solto. Na margem, o número (\"03\") ou a hora (\"14:30\") em mono; depois o círculo de marcar de 20 px com alvo de 44; depois o título em 15 px numa linha (duas no celular). Abaixo, uma linha de 13 px em text2: contexto (projeto ou módulo) · duração em mono · estado com ícone e texto (\"vence hoje\", \"há 2 dias\", \"Ana está esperando\"); à direita, anel de 16 px sempre com a fração (\"2/5\") quando há subtarefas. Foco e seleção viram uma pílula surface2 de raio 10; concluída fica riscada em text3 com \"feita 14:10\".",
+          "aiCard": "Uma folha de proposta, com cara de página e não de bolha. No topo, \"Proposta do Nexus\" em Fraunces 18, o pedido original citado em text2 e um resumo de uma linha (\"3 mudanças na sua terça\"). Em seguida as linhas do diff na mesma margem: glifo em mono (+ → ~ −) com rótulo por extenso (\"criada\", \"movida\", \"alterada\"), o antes riscado em text3 e o depois em text1; depois o bloco \"Precisa da sua decisão\" contornado em borderStrong com opções de escolha; no rodapé, Confirmar (preenchido accent), Editar (contorno) e Cancelar (texto). A linha da margem fica pontilhada enquanto é proposta e vira contínua ao confirmar, quando cada linha ganha \"Desfazer\" e o cabeçalho passa a \"Aplicada às 09:42\".",
+          "navigation": "Desktop: sidebar de 248 px (recolhe para 64 px só com ícones e dica no foco), em bg, sem cartão. Ordem: Elo + \"Nexus\", campo \"Buscar ou capturar · Ctrl K\", Hoje fixo no topo, grupos Pessoal e Profissional, e no pé Assistente, Alertas e Configurações. Itens de 44 px com ícone de traço 1,5 px e rótulo; o ativo ganha pílula accentSubtle de raio 10, peso 600 e o nó à esquerda (forma, não só cor). Com 3 módulos: lista corrida sem rótulos de grupo e um link discreto \"Ligar módulos\" no fim. Com 15: os dois grupos com rótulo e contagem, cada um recolhível, cabendo em 900 px de altura sem rolagem (15 × 44). Celular: barra inferior de 64 px com rótulo sempre visível: Hoje · destino 2 · [+] · destino 3 · Mais, e o Assistente como quarto destino quando há espaço de módulos; o + é um círculo accent de 56 px que sobe 8 px da barra. Com 3 módulos, \"Mais\" some e o Assistente ocupa o lugar. Com 15, Hoje e os três destinos fixados pelo usuário ficam na barra e \"Mais\" abre uma folha inferior de raio 24 com busca no topo e os mesmos grupos Pessoal / Profissional em duas colunas.",
+          "jogador": "Mesma folha, mesma margem, mesmas três fontes. O personagem é o próprio Nó: uma continha redonda de traço 1,5 px com preenchimento accent e expressões desenhadas a linha, que muda de postura conforme a sequência (sem armadura, sem brilho). Nível em Fraunces com título bem-humorado (\"Nível 7 · Sobrevivente de semana de provas\"), XP em mono (\"340 de 500 XP\") sobre barra neutra com trecho accent. Missões são uma lista numerada igual à de Hoje, e a graça está no texto (\"Beber água antes do café · +10 XP\"). Conquistas são carimbos de caderno: contorno circular, texto em arco, girados 3 graus (o único lugar do app onde algo sai do eixo), com uma batida de 200 ms ao ganhar. Sequência em mapa de calor de um matiz só, com legenda em texto.",
+          "eloLogo": "N de traço único com pontas arredondadas, espessura 2,5 em grade de 24, hastes em text1. A diagonal para antes do centro, abre um respiro de 2 px de cada lado e ali fica o nó: um círculo cheio em accent, 1,6× a espessura do traço. Versão de uma cor: o nó vira anel vazado, para o conceito sobreviver sem cor. Ícone do app: quadrado surface de cantos 28% com N creme e nó pêssego (no light, N marrom e nó terracota). Assinatura com \"Nexus\" em Fraunces 600; na sidebar recolhida fica só o símbolo. O mesmo nó, no mesmo tamanho relativo, é o marcador de \"Agora\" na margem e o corpo do personagem do Jogador.",
+          "risks": [
+            "O pêssego da marca mora entre o amarelo de alerta e o rosa de atraso. Se algum estado aparecer sem ícone e texto, ou se o accent for usado para status, a leitura embaralha, sobretudo para daltônicos.",
+            "As três superfícies quentes do dark têm degraus pequenos de luminosidade. Em tela ruim ou com brilho baixo, folha e fundo se fundem, e a separação passa a depender só do fio de 1 px.",
+            "Raio 24, margem de 56 px e pauta de 44 px custam densidade: uma tabela de Finanças mostra cerca de 14 linhas em 900 px e, no celular, a margem come 12% da largura. Vai exigir um modo compacto bem definido para não quebrar o ritmo.",
+            "Fraunces mais números em mono pode escorregar para o fofo ou editorial se a regra de um título por tela afrouxar; e a mono é mais larga que o texto, o que aperta colunas de R$ em 390 px."
+          ]
+        },
+        "adjustments": [],
+        "failing": []
+      },
+      {
+        "angle": "elo",
+        "concept": {
+          "name": "Fio do Dia",
+          "principle": "Tudo o que acontece no dia passa por um único fio, e cada coisa é um nó: feito, agora ou próximo.",
+          "tone": "Geométrico, calmo, preciso; cobre sobre grafite azulado.",
+          "dark": {
+            "bg": "#14171C",
+            "surface": "#1B1F26",
+            "surface2": "#242932",
+            "text1": "#E9ECF0",
+            "text2": "#B4BBC6",
+            "text3": "#8F98A5",
+            "border": "#2B313B",
+            "borderStrong": "#6B7482",
+            "accent": "#F0884A",
+            "onAccent": "#1B1208",
+            "accentSubtle": "#33261D",
+            "success": "#6BD699",
+            "warning": "#F2D666",
+            "danger": "#F26D7E",
+            "info": "#86B1F7",
+            "focus": "#FFB48A"
+          },
+          "light": {
+            "bg": "#F5F3EF",
+            "surface": "#FCFBF9",
+            "surface2": "#ECE9E3",
+            "text1": "#171A1F",
+            "text2": "#414853",
+            "text3": "#5E6672",
+            "border": "#DDD9D1",
+            "borderStrong": "#7C828C",
+            "accent": "#A9480F",
+            "onAccent": "#FFF9F4",
+            "accentSubtle": "#F6E3D5",
+            "success": "#1A6B42",
+            "warning": "#956200",
+            "danger": "#9C1832",
+            "info": "#1B3A85",
+            "focus": "#C2571A"
+          },
+          "typography": {
+            "display": {
+              "family": "Red Hat Display",
+              "usage": "Um título por tela (28/32 no desktop, 22/28 no celular), o item do cartão \"Agora\" (22, peso 600) e os números grandes de resumo que não ficam em coluna. Pesos 500 e 600 apenas. As formas circulares do \"o\" e do \"a\" repetem o nó."
+            },
+            "text": {
+              "family": "Red Hat Text",
+              "usage": "Toda a interface: títulos de item 15/22 peso 500, corpo 14/20, metadados 13/18, rótulos de seção 12/16 peso 600 com espaçamento de 4%. Botões e chips em 14 peso 500."
+            },
+            "mono": {
+              "family": "Red Hat Mono",
+              "usage": "Todo número que alinha ou conta: horas (09:30), datas DD/MM, R$, durações (1h20), frações (4 de 9), numeração 01–07, XP e os valores antes → depois no diff da IA. Sempre alinhado à direita em coluna; 13 px ao lado de texto 14–15."
+            },
+            "notes": "Três famílias da mesma superfamília, então a troca para mono não quebra a textura. Escala fechada: 12, 13, 14, 15, 18, 22, 28. Só três pesos: 400, 500, 600. Mono nunca em frase corrida, só em colunas, contadores e chips. Rótulo de seção em caixa normal, nunca em versalete gritado."
+          },
+          "shape": {
+            "radiusSmPx": 4,
+            "radiusMdPx": 8,
+            "radiusLgPx": 12,
+            "borderWidthPx": 1,
+            "elevation": "No dark, camada é degrau de luminosidade (bg → surface → surface2) mais borda de 1 px; nenhuma sombra, nenhum brilho. No light, borda de 1 px faz o trabalho e só modal e popover ganham uma sombra curta e neutra (0 4 16, 8% de opacidade). O fio tem 2 px para nunca se confundir com divisor de 1 px. Nós são sempre círculos perfeitos; cantos são contidos (4/8/12) para o círculo ser a única forma redonda da tela.",
+            "density": "Grade de 4 px. Linha de lista com 40 px no desktop e 48 px no celular (alvo de toque de 44 px ou mais em volta do nó). Calha fixa de 24 px à esquerda para o fio. 8 px entre itens do mesmo grupo, 24 px entre grupos, 16 px de respiro interno nos cartões. Coluna de Hoje com 700 px no desktop e agenda do dia de 360 px ao lado."
+          },
+          "signature": "O fio com nós: uma linha vertical de 2 px na calha esquerda de toda lista com sequência (o dia, um projeto, um histórico, um diff da IA), interrompida por nós circulares exatamente como a diagonal do logo. O estado se lê pela forma do nó, não pela cor: cheio com check = feito; anel duplo com centro cobre = agora (o único nó colorido da tela); vazado = próximo; trecho tracejado = sem hora ou ainda não confirmado. Vínculos entre módulos aparecem como \"elos\": um chip com mini-nó à esquerda (\\\"● Cliente Ana Paula\\\", \\\"● Cálculo II\\\") que leva ao outro módulo. Onde não há sequência (tabela de Finanças, CRM em grade), o fio não aparece; ficam só os elos.",
+          "hierarchyDevice": "Três alavancas, nesta ordem. Tipografia: um único título em Red Hat Display por tela; o item \\\"Agora\\\" é o segundo maior texto; todo o resto fica em 14–15 com peso 500 para título e 400 para detalhe. Numeração: \\\"Para hoje\\\" vai de 01 a 07 em mono text3, colada ao fio, e a ordem é explicável num toque (\\\"por que 03?\\\"). Espaço: o fio é contínuo dentro de um grupo e abre um intervalo de 24 px no rótulo de seção (\\\"Compromissos · 3\\\", \\\"Para hoje · 4 de 9\\\"), então o agrupamento se vê sem caixa. Tamanho do nó completa a escala: 16 px no Agora, 12 px nos itens, 8 px em subitens e histórico. Cor nunca sobe de nível: só o nó do Agora é cobre; atraso é ícone + \\\"há 2 dias\\\" em danger; progresso é fração em mono ao lado de uma fileira de nós (até 12) ou do anel de 16 px.",
+          "taskCard": "Linha sem caixa presa ao fio, lida da esquerda para a direita: nó de 12 px na calha (é a caixa de marcar, alvo de 44 px) → número 01–07 em mono text3 → título em 15/500 text1 → à direita, hora ou estimativa em mono alinhada (\\\"14:30\\\", \\\"45 min\\\"). Segunda linha em 13 text2: elo do contexto com mini-nó (projeto, cliente ou disciplina) · subtarefas como fração (\\\"2 de 5\\\") · estado com ícone e texto (\\\"há 2 dias\\\", \\\"Ana esperando\\\"). Só o item \\\"Agora\\\" vira cartão de fato: surface com borda, nó de 16 px em cobre, título em Display 22, tempo restante em mono e os botões Concluir / Pausar / Adiar; ao concluir, o nó enche, ganha check e o título cai para text3 com risco.",
+          "aiCard": "Documento, não bolha: bloco surface2 com borda de 1 px e raio 12, cabeçalho com o nó do Elo, \\\"Proposta do assistente\\\" e o resumo em mono (\\\"3 alterações · 1 decisão\\\"). O corpo é um fio tracejado (tracejado = ainda não aconteceu) em que cada alteração é um nó vazado com glifo e rótulo (\\\"+ criada\\\", \\\"→ movida\\\", \\\"~ alterada\\\", \\\"− removida\\\") seguido de antes riscado → depois em mono; abaixo, o bloco \\\"Precisa da sua decisão\\\" com ícone de alerta, contorno warning e opções explícitas. Rodapé fixo com Confirmar (preenchido cobre), Editar (contorno) e Cancelar (texto); depois de aplicar, o fio vira contínuo, os nós enchem e cada linha ganha \\\"Desfazer\\\".",
+          "navigation": "Sidebar de 248 px, recolhível para 64 px só com ícones e dica no foco. Um fio fino corre pela borda esquerda da sidebar e o módulo ativo é marcado por um nó cobre nesse fio mais fundo accentSubtle e peso 600 (forma + fundo + peso, nunca só cor). Topo fixo: logo, Busca (Ctrl+K), Hoje, Assistente; rodapé fixo: Alertas com contador em mono e Configurações. Com 3 módulos: lista única sem rótulos de grupo, sem rolagem, e um convite discreto \\\"Ligar módulos\\\" no fim. Com 15 módulos: grupos Pessoal e Profissional com rótulo de 12 px e contagem, cada um recolhível, rolagem só na área do meio, itens de 36 px. Celular: barra inferior de 64 px com cinco colunas de 78 px — Hoje, um destino fixável, o + central, Assistente e Mais. A borda superior da barra é um fio horizontal e o + é o nó que o interrompe: círculo cobre de 56 px, toque = captura, toque longo = voz. Com 3 módulos, o destino fixável é o primeiro módulo ativo e Mais abre uma folha curta com os outros dois e Configurações. Com 15, o destino fixável é escolha do usuário (padrão Agenda) e Mais abre uma folha em tela cheia com os mesmos grupos Pessoal / Profissional e busca no topo.",
+          "jogador": "Mesma grade, mesmas três famílias, mesma paleta: nenhuma cor nova. O nível é uma trilha, ou seja, o próprio fio com nós maiores nos marcos; XP e sequência em mono (\\\"1.240 XP · faltam 260\\\"). Missões são nós a amarrar, e a sequência de hábitos vira \\\"7 nós seguidos\\\". O personagem é o Nó: um círculo sobre um traço diagonal, com dois pontos de olhos, desenhado em linha de 2 px em neutro e cobre, que muda de postura (frouxo, firme, laçado) conforme a semana. A graça está no texto (\\\"Você amarrou a terça inteira.\\\", \\\"Nó frouxo: 2 missões soltas.\\\") e no desenho, não em brilho; fora do módulo Jogador só aparece uma linha discreta na Revisão da semana.",
+          "eloLogo": "N geométrico em monolinha: duas hastes verticais em text1 e a diagonal interrompida no centro por um nó circular cobre, com folga dos dois lados igual à espessura do traço. Diâmetro do nó = 2,5 × o traço, a mesma proporção do nó \\\"Agora\\\" na interface, então o logo e o produto são literalmente a mesma peça. Ícone do app: fundo grafite #14171C, N off-white, nó cobre. Em 16 px ou menos, reduz para diagonal + nó. No light, hastes em #171A1F e nó em #A9480F. Sem gradiente, sem sombra, sem versão em contorno luminoso.",
+          "risks": [
+            "O fio pode virar enfeite: em telas sem sequência (Finanças, CRM, Kanban, calendário mensal) ele não tem função. A regra \"só onde há ordem no tempo ou em etapas\" precisa ser seguida à risca, e nessas telas a assinatura fica reduzida aos elos, o que dilui a identidade.",
+            "Cobre é uma cor quente vizinha de alerta (amarelo) e de atraso (vermelho). No dark a distância é razoável; no light os três escurecem para tons terrosos parecidos. Depende de o estado vir sempre com ícone e texto e de o cobre nunca ser usado para estado.",
+            "A calha de 24 px do fio custa largura no celular de 390 px e, em listas longas, uma fileira de nós pode pesar mais que uma lista simples. Exige nós de 8 px em listas densas e um único nó colorido por tela.",
+            "Ler estado pela forma do nó (cheio, anel duplo, vazado, tracejado) tem curva de aprendizado: nas primeiras sessões é preciso legenda em texto, e o nó de 12 px como caixa de marcar só funciona com área de toque invisível de 44 px bem implementada."
+          ]
+        },
+        "adjustments": [],
+        "failing": []
+      }
+    ],
+    "totals": [
+      {
+        "name": "Edição do Dia",
+        "angle": "editorial",
+        "scores": [
+          8,
+          7.5,
+          8
+        ],
+        "avg": 7.83
+      },
+      {
+        "name": "Régua e Agulha",
+        "angle": "instrumento",
+        "scores": [
+          7.5,
+          7,
+          6
+        ],
+        "avg": 6.83
+      },
+      {
+        "name": "Margem Calma",
+        "angle": "acolhedor",
+        "scores": [
+          6.5,
+          8,
+          6.5
+        ],
+        "avg": 7
+      },
+      {
+        "name": "Fio do Dia",
+        "angle": "elo",
+        "scores": [
+          8.5,
+          6,
+          8.5
+        ],
+        "avg": 7.67
+      }
+    ],
+    "judges": [
+      {
+        "lens": "Princípios do produto",
+        "ranking": [
+          "Fio do Dia",
+          "Edição do Dia",
+          "Régua e Agulha",
+          "Margem Calma"
+        ],
+        "comment": "Pela lente dos princípios, Fio do Dia vence porque é a única em que a resposta ao 'o que faço agora?' é estrutural: um só nó colorido, um só cartão, estado por forma, e a mesma gramática explica a confirmação da IA e a captura. Edição do Dia tem a hierarquia tipográfica mais limpa e o melhor cartão de IA, mas dá o maior destaque da tela à data e ainda não tem regra para telas densas. Régua e Agulha é a mais forte em densidade, porém mistura eixo de tempo com ordem de prioridade e arrisca virar textura de instrumento. Margem Calma é a mais gentil e a menos viável em Finanças, Kanban e calendário. Caminho recomendado: Fio do Dia como base, importando de Edição do Dia o contorno exclusivo do cartão de IA e de Régua e Agulha a linha de tabela de 32 px e o 'nada aplicado ainda'.",
+        "scores": [
+          {
+            "name": "Fio do Dia",
+            "score": 8.5,
+            "strengths": [
+              "Hoje responde em 5 s pelo desenho: em hierarchyDevice só o nó do Agora é cobre, o Agora é o único cartão de fato (taskCard: surface com borda, Display 22, tempo restante e Concluir/Pausar/Adiar) e a ordem 01-07 é explicável num toque ('por que 03?').",
+              "Estado lido por forma e não por cor (signature: cheio com check, anel duplo, vazado, tracejado) e a mesma gramática serve ao aiCard: fio tracejado = ainda não aconteceu, vira contínuo ao aplicar, com 'Desfazer' por linha. É documento revisável e ainda explica a confirmação sem texto.",
+              "Captura melhor resolvida do painel: navigation põe o + como nó que interrompe o fio da barra, toque = captura e toque longo = voz, com Assistente fixo na barra; 3 e 15 módulos estão especificados em desktop e celular."
+            ],
+            "weaknesses": [
+              "Itens de 36 px na sidebar com 15 módulos e linha de 40 px no desktop (density) ficam abaixo do alvo de 44 px exigido; o nó de 12 px como caixa de marcar depende de área invisível.",
+              "O bloco 'Precisa da sua decisão' usa contorno warning no aiCard: cor de estado aplicada a algo que não é alerta, e competindo com o Confirmar em cobre, vizinho cromático (risks já admite a proximidade).",
+              "Em Finanças, CRM, Kanban e calendário o fio some (signature e risks) e não há regra de agrupamento alternativa descrita: a calma em tela densa fica por definir. A fileira de até 12 nós para progresso tende a ruído."
+            ],
+            "mustFix": [
+              "Subir itens da sidebar para 44 px (ou declarar modo compacto só com ponteiro) e garantir alvo de 44 px em toda linha.",
+              "Trocar o contorno warning do bloco de decisão por borderStrong + ícone e texto, reservando warning para alerta real.",
+              "Escrever a regra de telas sem sequência: como se agrupa tabela, kanban e calendário sem fio (fio de seção, surface, coluna mono) e limitar a fileira de nós a casos curtos, com a fração sempre ao lado."
+            ]
+          },
+          {
+            "name": "Edição do Dia",
+            "score": 8,
+            "strengths": [
+              "Hierarquia mais pura por tipografia, espaço e numeração: hierarchyDevice define quatro níveis sem caixa (56 px, fio de 2 px + 28 px, numeral de margem, metadado em mono), com 48 px entre seções e 0 entre itens, e a numeração nunca recebe cor.",
+              "Melhor aiCard do painel: é o único bloco com contorno completo, logo 'pendente de você' se reconhece de longe; tem número de proposta, diff numerado com glifo + rótulo, 'Precisa da sua decisão' abaixo de fio de 2 px e carimbo 'Aplicada às 14:32' com Desfazer.",
+              "Cor estritamente contida: accent aparece só no nó, no item ativo e no Confirmar; estados sempre ícone + texto. A linha de fólio em mono ('Planejado 5h20 de 6h · 4 de 9 feitas') dá o contexto do dia de uma vez."
+            ],
+            "weaknesses": [
+              "O cabeçalho de 56 px com a data é o maior elemento da tela e não responde 'o que faço agora'; o cartão Agora (32 px) vem depois de data + fólio, e no celular (40 px + fólio) empurra a resposta para baixo. 'Edição nº 319' é ornamento.",
+              "Telas densas são o ponto fraco confesso (risks): sem caixas, Kanban, Dashboard, Finanças e Construtor pedem exceções em surface ainda sem regra; coluna de leitura de 700 px e numeral de 28 px não escalam para tabela.",
+              "A barra do celular não garante o Assistente (com 3 módulos ele vai para 'Mais') e voz não é citada na captura; a margem de numeração de 36 px pesa em 390."
+            ],
+            "mustFix": [
+              "Inverter o peso no Hoje: o cartão Agora tem de ser o primeiro e mais forte bloco acima da dobra em 390 e 1440; reduzir o cabeçalho de data no celular e tirar o número de edição.",
+              "Definir a regra única das exceções com surface para Kanban, Finanças, Dashboard e calendário (quando há caixa, qual raio, qual fio) antes de qualquer tela.",
+              "Dar lugar fixo ao Assistente e à voz no celular (por exemplo, toque longo no +)."
+            ]
+          },
+          {
+            "name": "Régua e Agulha",
+            "score": 7.5,
+            "strengths": [
+              "Aguenta melhor a densidade: grade de 4 px, linha de tabela de leitura em 32 px, calha de 32 px e duas colunas mono retas (hierarchyDevice) servem diretamente a Finanças e Investimentos sem perder ordem.",
+              "A agulha única na régua do dia (signature) responde 'onde estou' de imediato, e a legenda da linha traz o motivo da posição ('vence hoje', 'Ana esperando') no taskCard, o que sustenta a numeração explicável.",
+              "aiCard como folha de alteração em tabela, com cabeçalho 'PROPOSTA 014 · 3 alterações · nada aplicado ainda': a frase 'nada aplicado ainda' é a melhor tradução do princípio de confirmação visível entre as quatro."
+            ],
+            "weaknesses": [
+              "A régua graduada de 15 em 15 min na calha conflita com a lista numerada 01-07 na mesma calha de 32 px: escala de tempo e ordem de prioridade são eixos diferentes e o conceito não diz como convivem; risco de responder 'que horas são' em vez de 'o que faço'.",
+              "Substituir toda barra de progresso por escala graduada (orçamento, XP, Pomodoro) multiplica traços finos: em Dashboard e Finanças vira textura de instrumento, o oposto de calmo; risks já admite que traços viram ruído.",
+              "Accent laranja saturado (#FF6B2C) é o mais próximo de alerta do painel e o tom frio pode intimidar o estudante (risks); o + quadrado flutuando sobre a barra com cinco destinos aperta a barra do celular."
+            ],
+            "mustFix": [
+              "Separar régua e numeração: régua só no trilho da agenda (320 px), numeração 01-07 na calha da lista; o Agora precisa de bloco próprio, não só da agulha.",
+              "Restringir a escala graduada a medidas de tempo; progresso simples usa fração em mono com fio único.",
+              "Definir em quais superfícies o laranja pode aparecer (nó, agulha, Confirmar, item ativo) para não ser lido como aviso."
+            ]
+          },
+          {
+            "name": "Margem Calma",
+            "score": 6.5,
+            "strengths": [
+              "Regra de hierarquia clara e verificável: 'um título em Fraunces por tela' e margem de 56 px com numeração e horas em mono numa coluna só; o nó na margem com o rótulo 'Agora' localiza o momento sem depender de cor.",
+              "aiCard cita o pedido original e resume em uma linha ('3 mudanças na sua terça'), com margem pontilhada que vira contínua ao confirmar: revisável e muito legível para quem está cansado.",
+              "Navegação honesta nos extremos: 15 × 44 px cabe em 900 px sem rolagem, 'Mais' some com 3 módulos, alvos de 44/48 px em toda linha; busca e captura unidas no campo 'Buscar ou capturar'."
+            ],
+            "weaknesses": [
+              "É a que pior aguenta telas densas, e o próprio conceito admite: raio 24, margem de 56 px e pauta de 44 px dão cerca de 14 linhas de Finanças em 900 px e comem 12% da largura no celular; 'modo compacto' é prometido, não desenhado.",
+              "Folhas de raio 24 com cartões de raio 16 aninhados reintroduzem a caixa como dispositivo de hierarquia, contra o princípio de tipografia, espaço e numeração; no dark os degraus de superfície são pequenos (risks).",
+              "Assistente no pé da sidebar e só 'quando há espaço' na barra do celular rebaixa a IA-colega; o pêssego fica entre warning e danger, e o Jogador tem barra com trecho accent, carimbos girados e mascote, o mais perto de fofo do painel."
+            ],
+            "mustFix": [
+              "Especificar o modo compacto de verdade (altura de linha, margem reduzida, raio menor) para Finanças, Kanban e calendário, em 1440 e 390.",
+              "Eliminar o aninhamento folha/cartão: uma única folha por tela, agrupamento interno só por fio e espaço.",
+              "Fixar o Assistente no topo da sidebar e na barra do celular em qualquer contagem de módulos."
+            ]
+          }
+        ]
+      },
+      {
+        "lens": "Acessibilidade e construção no Figma",
+        "ranking": [
+          "Margem Calma",
+          "Edição do Dia",
+          "Régua e Agulha",
+          "Fio do Dia"
+        ],
+        "comment": "Nenhuma paleta precisou de correção nem reprova AA, então a diferença está em legibilidade, alvos e custo de construção. Margem Calma vence porque é a única que resolve texto pequeno e alvos de 44 px por regra (Atkinson, rótulos de 13 px em caixa normal, pauta de 44/48); o preço é a sombra só no light e os raios aninhados. Edição do Dia é a mais simples de manter em coleções gêmeas e a única com marca longe de alerta e atraso, mas tropeça nos rótulos de 11 px em caixa alta. Régua e Agulha é a mais enxuta de construir, porém tem a barra do celular com alvos sobrepostos e marca colada no danger. Fio do Dia tem a melhor ideia de estado por forma, mas a executa em 12 e 8 px, descumpre 44 px em lista e sidebar e é a mais trabalhosa de componentizar. Em todas, o tema claro deixa os estados com luminâncias quase iguais e o anel de foco tem pouco contraste sobre o botão preenchido em accent: ícone + texto e foco com vão de 2 px são obrigatórios. As luminâncias de accent e os contrastes de foco citados são estimativas minhas, não vêm da tabela calculada.",
+        "scores": [
+          {
+            "name": "Margem Calma",
+            "score": 8,
+            "strengths": [
+              "Melhor legibilidade de texto pequeno e de pt-BR acentuado: typography.text em Atkinson Hyperlegible Next, rótulos de seção em 13 px caixa normal sem tracking, mínimo de 12 px só em legenda; a mono é da mesma família de desenho, então os números tabulares não quebram a textura.",
+              "Alvos resolvidos na própria grade: shape.density fixa pauta de 44 px no desktop e 48 px no celular para toda linha interativa, itens de sidebar de 44 px (15 × 44 cabem sem rolagem) e barra inferior de 5 colunas com rótulo sempre visível.",
+              "Estado por forma além da cor: item ativo com pílula + peso 600 + nó, logo de uma cor com nó vazado, linha da margem pontilhada (proposta) que vira contínua (aplicada), anel sempre com fração; paleta sem nenhuma correção nem reprovação."
+            ],
+            "weaknesses": [
+              "Os dois temas não são estruturalmente gêmeos: shape.elevation dá sombra marrom só no light (popover, modal, folha Mais) e nenhuma no dark; no Starter isso vira estilos de efeito duplicados ou uma variável de cor de sombra zerada no dark, ponto clássico de divergência.",
+              "No dark, o accent pêssego (#EBA983, luminância por volta de 0,48) cai em cima do success (0,47) e perto do warning (0,61); danger (0,37) e info (0,30) também ficam a 0,07 um do outro. Em escala de cinza, marca e estados se confundem, e os degraus bg/surface/surface2 são pequenos (risco admitido).",
+              "Custo de construção maior: raios aninhados 24 > 16 > 10 exigem disciplina em cada variante, Fraunces é variável com eixos ópticos que precisam ser travados, e a margem de 48 px mais mono larga aperta colunas de R$ em 390 px."
+            ],
+            "mustFix": [
+              "Definir a sombra do light como variável de cor (transparente na coleção Dark) para manter um único conjunto de componentes nos dois temas.",
+              "Anel de foco com 2 px de afastamento em bg: o focus #F7D4B5 sobre botão preenchido em accent #EBA983 fica perto de 1,5:1 sem esse vão.",
+              "Especificar o modo compacto (margem e colunas mono) para Finanças em 390 px antes de montar os componentes de tabela.",
+              "Travar os eixos da Fraunces (opsz, SOFT, WONK) nos estilos de texto e decidir se o Assistente entra ou não na barra do celular; 'quando há espaço' não é regra construível."
+            ]
+          },
+          {
+            "name": "Edição do Dia",
+            "score": 7.5,
+            "strengths": [
+              "Estrutura idêntica nos dois temas: shape.elevation sem sombra em nenhum, só fio e tom, raios 2/4/6. As coleções gêmeas Dark e Light diferem só nos valores, o cenário mais fácil de manter no Starter.",
+              "É a única direção cujo accent (azul #8CA8F0 / #2445C2) não é vizinho de warning e danger; no dark os estados têm boa separação de luminância (0,28 / 0,43 / 0,54 / 0,65), sem correções nem reprovações.",
+              "Componentes simples: a tarefa é uma linha entre dois fios com alvo de 44 px (linha de 44/56), e o cartão de IA é o único bloco com contorno completo, reconhecível por forma, com glifo + rótulo no diff."
+            ],
+            "weaknesses": [
+              "Rótulos de seção em caixa alta de 11 px com tracking 0,08 em são o menor texto funcional do conjunto; acentos em maiúsculas (PROFISSIONAL, ORGANIZAÇÃO, EXECUÇÃO) ficam apertados e rótulos longos estouram em 390 px.",
+              "No light, as luminâncias de estado ficam coladas (0,04 / 0,06 / 0,08 / 0,12) e o info fica no mesmo matiz do accent; a distinção depende 100% de ícone + texto, como o próprio risco admite.",
+              "Numerais de margem em Newsreader não são tabulares, contrariando a regra de número tabular só em mono; e as exceções com caixa (Kanban, Dashboard, Finanças) ainda não têm regra, o que tende a gerar um segundo sistema de componentes."
+            ],
+            "mustFix": [
+              "Subir os rótulos de seção para 12 px ou mais, ou trocar para caixa normal com peso 600.",
+              "Escrever a regra de exceção com fundo surface (quando, raio, padding) antes de construir Kanban, Dashboard e Finanças.",
+              "Afastar o info do accent (matiz ou forma do ícone) e exigir anel de foco com vão de 2 px; focus #A9BEF7 sobre accent #8CA8F0 fica perto de 1,3:1.",
+              "Fixar a largura da coluna dos numerais de margem (dois dígitos, alinhado à direita) ou passar os numerais para a mono."
+            ]
+          },
+          {
+            "name": "Régua e Agulha",
+            "score": 7,
+            "strengths": [
+              "A construção mais enxuta: só duas famílias da superfamília Plex, três pesos, sem sombra em nenhum tema, grade de 4 px com intervalos fechados (8/16/24/40) e focus como alias de text1; coleções gêmeas triviais.",
+              "Alvos explícitos: linha interativa de 44 px no desktop e 56 px no celular, caixa de marcar de 20 px em alvo de 44 px, itens de sidebar de 44 px, alvos de 78 × 56 px na barra; corpo nunca abaixo de 13 px.",
+              "Toda régua de progresso vem com o número ao lado e todo estado com texto, e paleta sem correções nem reprovações."
+            ],
+            "weaknesses": [
+              "No dark, o accent laranja (#FF6B2C, luminância por volta de 0,32) fica entre danger (0,27) e info (0,36): três papéis diferentes em 0,09 de luminância, e marca e atraso também são vizinhos de matiz. No light os estados ficam entre 0,06 e 0,13.",
+              "A barra do celular não fecha: 5 destinos de 78 px ocupam os 390 px inteiros e o + quadrado de 56 px 'centralizado, flutuando 12 px acima' cai sobre o destino central (Agenda), com alvos sobrepostos.",
+              "Rótulos mono em caixa alta de 11 px com tracking de 6% são frágeis em pt-BR acentuado e em 390 px; a régua graduada (traços de 1 px a cada 15 min) como substituta de toda barra de progresso é um componente trabalhoso e some em tela de baixa densidade; o '!' como ícone de atraso é fraco."
+            ],
+            "mustFix": [
+              "Redesenhar a barra inferior: 4 destinos + o + em coluna própria, ou + ancorado fora da grade de destinos, sem sobreposição de alvos.",
+              "Afastar o accent do danger em luminância ou matiz e padronizar ícones de estado com formas distintas (não um '!' tipográfico).",
+              "Rótulos mono com no mínimo 12 px e limite de caracteres testado com os nomes reais dos módulos.",
+              "Definir a régua como um componente único com poucas variantes (densidade de traços e comprimento) e traço mínimo de 1,5 px em 1x."
+            ]
+          },
+          {
+            "name": "Fio do Dia",
+            "score": 6,
+            "strengths": [
+              "O melhor sistema de estado independente de cor no conceito: signature define nó cheio com check, anel duplo, vazado e trecho tracejado; ativo na navegação é nó + fundo + peso.",
+              "Melhor espalhamento de luminância de estados no dark (0,31 / 0,43 / 0,54 / 0,68) e o melhor do conjunto no light (0,05 a 0,15); sem correções nem reprovações.",
+              "Três famílias da mesma superfamília Red Hat, escala fechada e rótulos em caixa normal de 12 px; a troca para mono não quebra a textura."
+            ],
+            "weaknesses": [
+              "Viola o princípio de 44 px na própria especificação: shape.density dá linha de 40 px no desktop e navigation dá itens de 36 px com 15 módulos; a caixa de marcar é um nó de 12 px que depende de área de toque invisível.",
+              "As formas que carregam o estado são pequenas demais: check dentro de nó de 12 px e nós de 8 px em subitens não deixam cheio, anel duplo e vazado distinguíveis para baixa visão; o próprio risco admite a necessidade de legenda.",
+              "A construção mais cara no Figma: nó com estado × tamanho (16/12/8) × tema, segmentos de fio contínuo e tracejado que precisam emendar entre linhas de auto layout, intervalo de 24 px no rótulo de seção, fileiras de até 12 nós; além de sombra só no light, que quebra a simetria das coleções gêmeas."
+            ],
+            "mustFix": [
+              "Subir a linha de lista para 44 px no desktop e os itens de sidebar para 44 px (aceitando rolagem com 15 módulos).",
+              "Nó de marcar com no mínimo 20 px visíveis e check legível; eliminar o nó de 8 px como portador de estado.",
+              "Construir o fio como borda esquerda da própria linha (variante contínuo/tracejado/sem) para não depender de alinhamento manual entre instâncias.",
+              "Anel de foco com vão de 2 px: focus #FFB48A sobre o botão cobre #F0884A fica abaixo de 3:1; o bloco de decisão com contorno warning precisa do ícone + rótulo sempre presentes."
+            ]
+          }
+        ]
+      },
+      {
+        "lens": "Marca e público",
+        "ranking": [
+          "Fio do Dia",
+          "Edição do Dia",
+          "Margem Calma",
+          "Régua e Agulha"
+        ],
+        "comment": "Pela lente de marca e público, vence 'Fio do Dia': é a única em que o logo Elo vira o próprio sistema (fio + nó na lista, na navegação, no cartão da IA e no Jogador), o que a torna própria mesmo com uma paleta que, isolada, não é rara. 'Edição do Dia' é a mais memorável e a que melhor envelhece, mas o Elo ali é coadjuvante e o tom de jornal arrisca distância com o universitário; se o nó passar a estruturar a página, ela disputa o primeiro lugar. 'Margem Calma' acerta o afeto e usa bem o nó, porém veste a estética cozy mais datável do painel (raio 24, Fraunces, pêssego). 'Régua e Agulha' é rigorosa, mas cai no template de dev tool (Plex + mono em caixa alta + laranja) e é a que menos conversa com o público e com o conceito do logo. Caminho recomendado: base 'Fio do Dia', emprestando de 'Edição do Dia' a secura tipográfica e o humor de manchete para sustentar a identidade nas telas onde o fio não aparece.",
+        "scores": [
+          {
+            "name": "Fio do Dia",
+            "score": 8.5,
+            "strengths": [
+              "O Elo deixa de ser logo e vira sistema: 'signature' (fio de 2 px com nós), 'eloLogo' (nó = 2,5x o traço, mesma proporção do nó Agora) e 'navigation' (o + é o nó que interrompe o fio da barra) são literalmente a mesma peça. É a única direção cuja identidade não existiria em outro produto.",
+              "Jogador nasce da própria marca, sem cor nova: trilha de nós, 'o Nó' como personagem com posturas (frouxo, firme, laçado) e microcópia própria ('Você amarrou a terça inteira'). Divertido e coerente, com vocabulário que só o Nexus tem.",
+              "Foge dos clichês de IA: sem gradiente, sem vidro, sem brilho ('elevation'), raios contidos 4/8/12 para o círculo ser a única forma redonda; cobre sobre grafite azulado é confortável por horas no escuro e Red Hat é uma superfamília pouco batida."
+            ],
+            "weaknesses": [
+              "Cobre/laranja sobre grafite azul-escuro já é uma combinação comum em ferramentas de produtividade e dev; a paleta sozinha não é própria, quem carrega a marca é o fio. Onde o fio some (Finanças, CRM, Kanban, calendário, conforme 'risks'), sobra um app dark genérico com chips.",
+              "Linha vertical com nós é parente de timeline/stepper de biblioteca de componentes; se o desenho do nó (anel duplo, tracejado) não for muito bem resolvido, lê-se como template de 'activity feed'.",
+              "Metáfora verbal de nó/amarrar pode cansar em 2 a 3 anos se repetida em toda microcópia ('7 nós seguidos', 'missões soltas'); e Red Hat Display tem cara levemente corporativa-tech, pouco calorosa para o universitário."
+            ],
+            "mustFix": [
+              "Definir como a identidade sobrevive nas telas sem sequência (tabelas, grade, Kanban): hoje só restam os 'elos' em chip, e isso é pouco para sustentar a marca em metade dos módulos.",
+              "Dosar a metáfora do nó na microcópia: reservar os trocadilhos para o Jogador e a Revisão da semana.",
+              "Dar ao nó um desenho proprietário (proporção, anel duplo, folga) documentado, para não cair no stepper genérico."
+            ]
+          },
+          {
+            "name": "Edição do Dia",
+            "score": 8,
+            "strengths": [
+              "A mais memorável e a menos 'cara de IA' do painel: 'signature' (numeral pendurado em Newsreader + linha de fólio 'Edição nº 319') e 'aiCard' como errata com carimbo 'Aplicada às 14:32' formam uma voz que nenhum concorrente tem. Raios 2/4/6 e zero sombra passam longe de qualquer template.",
+              "Envelhece melhor que todas: tinta sobre papel, fios e serifa são convenção de um século, não moda de 2026. Dark morno (#171512 com texto #ECE5D6) é dos mais descansados para horas de uso noturno.",
+              "Jogador como 'caderno de passatempos' é uma solução elegante: mesma grade, humor seco nas manchetes ('Missão 03: sobreviver à segunda-feira'), personagem a nanquim com o nó no peito, carimbos datados. Não destoa em nada."
+            ],
+            "weaknesses": [
+              "O Elo é coadjuvante: o conceito central é o jornal, não o nó. Em 'eloLogo' o nó aparece como marcador do Agora e da hora atual, mas o gesto 'diagonal interrompida' não estrutura a página; e a 16 px a diagonal some, restando duas hastes e um ponto, o que apaga justamente o conceito.",
+              "Tom de jornal sóbrio e literário pode soar distante ou 'de gente mais velha' para o universitário brasileiro de 19 a 24 anos (admitido em 'risks'); o Jogador com fio de 2 px e traço a nanquim é charmoso, mas pouco recompensador para quem espera gamificação.",
+              "Accent azul-pervinca (#8CA8F0) é a cor de marca menos distintiva do conjunto, vizinha do azul padrão de SaaS e do próprio info; a metáfora 'Edição nº' corre risco de virar fantasia se aplicada em Finanças, CRM e Dashboard."
+            ],
+            "mustFix": [
+              "Fazer o Elo trabalhar na página: a interrupção do fio pelo nó precisa ser regra do sistema (por exemplo, o fio de seção que se interrompe no Agora), não só um ponto colorido; e a redução de 16 px tem de manter a diagonal interrompida.",
+              "Calibrar a microcópia para um registro brasileiro jovem e direto, sem afetação literária, e dar ao Jogador um momento de recompensa visível dentro da linguagem (carimbo com batida, manchete de primeira página).",
+              "Rever o azul de marca: afastá-lo do info e dar a ele um matiz mais próprio."
+            ]
+          },
+          {
+            "name": "Margem Calma",
+            "score": 6.5,
+            "strengths": [
+              "Melhor ajuste emocional ao público sobrecarregado: 'tone' morno e paciente, dark marrom quente (#1F1B18) e Atkinson Hyperlegible tornam horas de uso noturno confortáveis e acolhedoras.",
+              "O Elo aparece com sentido real: 'signature' leva a linha da margem interrompida por um nó no item de agora, o mesmo nó é o item ativo da sidebar e o corpo do personagem do Jogador ('eloLogo').",
+              "Jogador é o mais simpático do painel: a 'continha' com expressões, títulos como 'Sobrevivente de semana de provas' e o carimbo girado 3 graus como única quebra de eixo. Divertido sem trair o sistema."
+            ],
+            "weaknesses": [
+              "É a direção mais datável: raios 10/16/24, pílulas, pêssego sobre marrom e Fraunces são exatamente a estética 'cozy/wellness' de 2022 a 2025, hoje associada a apps de bem-estar e a assistentes de IA de tom caloroso. Em 2 a 3 anos tende a parecer de época.",
+              "Fraunces é hoje uma das serifas mais usadas em landing pages 'aconchegantes'; somada ao pêssego e aos cantos largos, a soma lê-se como template bem-feito, não como marca própria.",
+              "Para o autônomo com clientes e dinheiro, a maciez pode parecer pouco séria: caderno fofo para CRM e Finanças, e o personagem-bolinha escorrega para o infantil. A assinatura é a mesma ideia do 'Fio do Dia', porém mais diluída."
+            ],
+            "mustFix": [
+              "Reduzir os raios (algo como 6/10/14) e cortar as pílulas para sair do território wellness.",
+              "Trocar ou restringir muito a Fraunces e repensar o pêssego por um matiz menos de tendência.",
+              "Dar ao personagem e ao tom um registro que funcione também nos módulos profissionais."
+            ]
+          },
+          {
+            "name": "Régua e Agulha",
+            "score": 6,
+            "strengths": [
+              "Disciplina rara e conceito funcional forte: em 'signature' a régua graduada substitui toda barra de progresso do app, com uma única agulha laranja. É um gesto próprio e serve bem a quem passa horas no app.",
+              "Sem modismo: zero sombra, raios 2/4/6, hierarquia só por peso e tom ('typography.notes'). Não datará por enfeite.",
+              "Jogador como ficha técnica com cotas, 'OS 012' e humor seco ('Lavar a louça antes que ela crie consciência') é coerente com o ângulo e tem graça."
+            ],
+            "weaknesses": [
+              "IBM Plex Sans + Plex Mono, rótulos mono em caixa alta com índice ('02 COMPROMISSOS') e laranja sobre grafite são a assinatura de dezenas de ferramentas de desenvolvedor e dashboards técnicos: é o outro template, o 'dev tool'. A fonte carrega a marca de outra empresa no nome.",
+              "Erra o público: 'tone' frio, exato e silencioso para um universitário sobrecarregado tende a intimidar (o próprio 'risks' admite cara de software de engenharia). Para Saúde, Hábitos e Dieta, a linguagem de instrumento soa clínica.",
+              "O Elo é o mais fraco: o nó vira 'cabeça da agulha', uma equivalência forçada. A metáfora dominante é régua, não elo; o conceito do logo fica decorativo. Jogador com 'ordens de serviço' diverte pouco e a recompensa (agulha varrendo a escala) é fria."
+            ],
+            "mustFix": [
+              "Trocar a família tipográfica por algo sem a carga IBM/dev e reduzir o mono em caixa alta.",
+              "Aquecer o tom (cor de fundo, microcópia, personagem) para não afastar o estudante.",
+              "Amarrar o Elo de verdade: a interrupção com nó precisa aparecer na régua como conceito, não só como coincidência de forma."
+            ]
+          }
+        ]
+      }
+    ],
+    "synth": {
+      "presented": [
+        "Fio do Dia",
+        "Edição do Dia",
+        "Margem Calma"
+      ],
+      "winner": "Fio do Dia",
+      "justification": [
+        "Hoje primeiro por estrutura: um único cartão Agora, um único nó cobre e ordem 01–07 explicável respondem o que fazer em 5 s.",
+        "O Elo vira sistema: fio e nó dão estado por forma, confirmação da IA (tracejado vira contínuo) e captura, sem cor extra.",
+        "Diverge da média (7,67 contra 7,83) porque as falhas eram de medida, já corrigidas: 44 px, nó de 20 px, fio como borda da linha."
+      ],
+      "whyNotOthers": [
+        {
+          "name": "Edição do Dia",
+          "reason": "Tem a maior média (7,83), a hierarquia tipográfica mais limpa e o melhor cartão de IA, e é a que melhor envelhece. Não foi escolhida porque o conceito central é o jornal, não o Elo: o nó fica como coadjuvante, o cabeçalho de data de 56 px disputa com o cartão Agora (fere o Hoje primeiro, sobretudo em 390 px), a serifa clara sobre escuro abaixo de 20 px é frágil e o tom literário arrisca distância com o universitário. Perde-se a voz mais memorável do painel e a paleta com a marca longe de alerta e atraso; ganha-se uma identidade que só o Nexus pode ter. O que ela tem de melhor entra como enxerto: contorno exclusivo e número da proposta, linha de fólio em mono e humor de manchete."
+        },
+        {
+          "name": "Margem Calma",
+          "reason": "Vence a lente de acessibilidade (Atkinson, rótulos de 13 px em caixa normal, pauta de 44/48 px) e é a mais acolhedora para quem está sobrecarregado. Não foi escolhida porque é a mais datável (raio 24, pílulas, pêssego, Fraunces: estética cozy de 2022 a 2025), reintroduz caixa aninhada como hierarquia, aguenta mal Finanças, Kanban e calendário (cerca de 14 linhas em 900 px) e pode parecer pouco séria para o autônomo com clientes. A assinatura dela é a mesma ideia do fio com nó, só que diluída. Perde-se calor e a melhor legibilidade de texto pequeno; ganha-se densidade e longevidade. As regras de alvo de 44 px, a citação do pedido original no cartão da IA e o logo de uma cor com nó vazado foram enxertados."
+        },
+        {
+          "name": "Régua e Agulha",
+          "reason": "É a mais enxuta de construir e a que melhor aguenta densidade, mas tem a menor média (6,83), cai no modelo de ferramenta de desenvolvedor (Plex, mono em caixa alta, laranja sobre grafite), intimida o estudante, mistura eixo de tempo com ordem de prioridade na mesma calha e trata o Elo como coincidência de forma. Também ficou fora das três apresentadas porque a paleta é quase gêmea da do Fio do Dia (grafite frio com laranja): não seria uma alternativa realmente diferente para o dono avaliar. Perde-se o rigor de instrumento; ganha-se um produto com público e marca certos. Entram como enxerto a linha de tabela de 32 px, as duas colunas mono retas, o motivo da posição na legenda e o texto \"nada aplicado ainda\"."
+        }
+      ],
+      "grafts": [
+        "De Edição do Dia: o cartão de proposta da IA é o único contêiner do sistema com contorno completo em borderStrong, para que \"pendente de você\" se reconheça de longe; ganha número de proposta e, depois de aplicado, o registro \"Aplicada às 14:32\" com Desfazer por linha.",
+        "De Edição do Dia: linha de fólio em mono logo abaixo do título do Hoje (\"Planejado 5h20 de 6h · 4 de 9 feitas\"), sem número de edição, para dar o contexto do dia de uma vez.",
+        "De Edição do Dia: humor seco de manchete na microcópia do Jogador e da Revisão da semana (\"Missão 03: sobreviver à segunda-feira\"), no lugar de repetir a metáfora do nó em todo o app.",
+        "De Edição do Dia: secura nas telas sem sequência — sem caixa por item, agrupamento por rótulo de seção, fio horizontal de 1 px e espaço; superfície só em três casos com regra fixa (coluna de Kanban, cartão de Dashboard, célula de calendário).",
+        "De Régua e Agulha: linha de tabela só de leitura em 32 px e duas colunas mono retas (numeração à esquerda, valores alinhados à direita) para Finanças, Investimentos e CRM.",
+        "De Régua e Agulha: o resumo \"nada aplicado ainda\" no cabeçalho da proposta da IA e o motivo da posição na legenda da tarefa (\"vence hoje\", \"Ana esperando\").",
+        "De Régua e Agulha: indicador de agora na Agenda como linha horizontal fina com o nó cobre na ponta, a mesma peça do fio.",
+        "De Margem Calma: toda linha interativa com 44 px no desktop e 48 px no celular, itens de sidebar com 44 px, rótulos de seção em caixa normal e barra inferior com rótulo sempre visível.",
+        "De Margem Calma: o cartão da IA cita o pedido original em text2 e resume em uma linha (\"3 mudanças na sua terça\") antes do diff.",
+        "De Margem Calma: versão de uma cor do logo com o nó em anel vazado e campo único \"Buscar ou capturar · Ctrl+K\" no topo da sidebar.",
+        "De Margem Calma (correção do júri): sombra com a mesma geometria nos dois temas e cor em variável, para manter um único conjunto de componentes em Dark e Light."
+      ],
+      "finalSpec": {
+        "name": "Fio do Dia",
+        "principle": "Tudo o que acontece no dia passa por um único fio, e cada coisa é um nó: feito, agora ou próximo. Cor só no nó do agora, na ação principal e em estado.",
+        "dark": {
+          "bg": "#14171C",
+          "surface": "#1B1F26",
+          "surface2": "#242932",
+          "text1": "#E9ECF0",
+          "text2": "#B4BBC6",
+          "text3": "#8F98A5",
+          "border": "#2B313B",
+          "borderStrong": "#6B7482",
+          "accent": "#F0884A",
+          "onAccent": "#1B1208",
+          "accentSubtle": "#33261D",
+          "success": "#6BD699",
+          "warning": "#F2D666",
+          "danger": "#F26D7E",
+          "info": "#86B1F7",
+          "focus": "#FFB48A",
+          "successSubtle": "#1A2E24",
+          "warningSubtle": "#332B17",
+          "dangerSubtle": "#331C21",
+          "infoSubtle": "#1C2A40"
+        },
+        "light": {
+          "bg": "#F5F3EF",
+          "surface": "#FCFBF9",
+          "surface2": "#ECE9E3",
+          "text1": "#171A1F",
+          "text2": "#414853",
+          "text3": "#5E6672",
+          "border": "#DDD9D1",
+          "borderStrong": "#7C828C",
+          "accent": "#A9480F",
+          "onAccent": "#FFF9F4",
+          "accentSubtle": "#F6E3D5",
+          "success": "#1A6B42",
+          "warning": "#956200",
+          "danger": "#9C1832",
+          "info": "#1B3A85",
+          "focus": "#C2571A",
+          "successSubtle": "#DFF0E4",
+          "warningSubtle": "#FCF3D9",
+          "dangerSubtle": "#FAE1E4",
+          "infoSubtle": "#E0E8F8"
+        },
+        "families": {
+          "display": "Red Hat Display",
+          "text": "Red Hat Text",
+          "mono": "Red Hat Mono"
+        },
+        "typeScale": [
+          {
+            "role": "display",
+            "family": "Red Hat Display",
+            "weight": 600,
+            "sizePx": 28,
+            "lineHeightPx": 32,
+            "letterSpacingPct": -1,
+            "usage": "O único título da tela no desktop (data no Hoje, nome do módulo). Um por tela; no celular a tela usa o papel title."
+          },
+          {
+            "role": "title",
+            "family": "Red Hat Display",
+            "weight": 600,
+            "sizePx": 22,
+            "lineHeightPx": 28,
+            "letterSpacingPct": -0.5,
+            "usage": "Item do cartão Agora, título de tela no celular, título de modal e de folha inferior."
+          },
+          {
+            "role": "subtitle",
+            "family": "Red Hat Text",
+            "weight": 600,
+            "sizePx": 18,
+            "lineHeightPx": 24,
+            "letterSpacingPct": 0,
+            "usage": "Título do cartão de proposta da IA, cabeçalho de painel, cartão de Dashboard e coluna de Kanban."
+          },
+          {
+            "role": "body",
+            "family": "Red Hat Text",
+            "weight": 400,
+            "sizePx": 15,
+            "lineHeightPx": 22,
+            "letterSpacingPct": 0,
+            "usage": "Texto corrido, descrições, campos. Título de item de lista usa este mesmo estilo em peso 500 (variante documentada \"body forte\")."
+          },
+          {
+            "role": "bodySmall",
+            "family": "Red Hat Text",
+            "weight": 400,
+            "sizePx": 13,
+            "lineHeightPx": 18,
+            "letterSpacingPct": 0,
+            "usage": "Segunda linha do item (contexto, estado em ícone + texto), ajuda de campo, texto de elo."
+          },
+          {
+            "role": "caption",
+            "family": "Red Hat Text",
+            "weight": 500,
+            "sizePx": 12,
+            "lineHeightPx": 16,
+            "letterSpacingPct": 1,
+            "usage": "Menor texto do sistema: rótulo da barra inferior, legendas, dicas de ferramenta, cabeçalho de coluna de tabela. Nunca abaixo de 12 px."
+          },
+          {
+            "role": "label",
+            "family": "Red Hat Text",
+            "weight": 600,
+            "sizePx": 14,
+            "lineHeightPx": 20,
+            "letterSpacingPct": 0,
+            "usage": "Rótulos de seção em caixa normal (\"Para hoje\"), botões, chips, abas e item ativo da navegação; item inativo usa o mesmo estilo em peso 500. Nunca em caixa alta."
+          },
+          {
+            "role": "numberLg",
+            "family": "Red Hat Mono",
+            "weight": 500,
+            "sizePx": 28,
+            "lineHeightPx": 32,
+            "letterSpacingPct": -1,
+            "usage": "Leituras grandes: tempo restante no Agora, cronômetro de foco, saldo e totais de resumo."
+          },
+          {
+            "role": "numberMd",
+            "family": "Red Hat Mono",
+            "weight": 500,
+            "sizePx": 15,
+            "lineHeightPx": 22,
+            "letterSpacingPct": 0,
+            "usage": "Totais de tabela, valor em linha em destaque, XP, fração principal (\"4 de 9\") ao lado do rótulo de seção."
+          },
+          {
+            "role": "numberSm",
+            "family": "Red Hat Mono",
+            "weight": 400,
+            "sizePx": 13,
+            "lineHeightPx": 18,
+            "letterSpacingPct": 0,
+            "usage": "Horas (14:30), datas DD/MM, durações, R$ em célula, contadores, numeração 01–07, glifos do diff (+ → ~ −) e atalhos. Alinhado à direita em coluna; nunca em frase corrida."
+          }
+        ],
+        "spacingPx": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          32,
+          40,
+          48,
+          64
+        ],
+        "radiusPx": {
+          "xs": 2,
+          "sm": 4,
+          "md": 8,
+          "lg": 12,
+          "xl": 16
+        },
+        "borderWidthPx": 1,
+        "elevation": [
+          {
+            "level": "cartão",
+            "usage": "Cartão Agora, cartão de Dashboard, coluna de Kanban, cartão de proposta. Sem sombra em nenhum tema: fundo surface sobre bg mais borda de 1 px (border; borderStrong só na proposta pendente).",
+            "darkYPx": 0,
+            "darkBlurPx": 0,
+            "darkAlpha": 0,
+            "lightYPx": 0,
+            "lightBlurPx": 0,
+            "lightAlpha": 0
+          },
+          {
+            "level": "flutuante",
+            "usage": "Popover, menu, dica, paleta Ctrl+K, botão + no celular. Fundo surface2 com borda de 1 px em borderStrong. Mesma geometria nos dois temas; a cor da sombra é uma variável (preto), só a opacidade muda. No dark a sombra é quase invisível de propósito: quem separa é a superfície mais clara e a borda.",
+            "darkYPx": 4,
+            "darkBlurPx": 16,
+            "darkAlpha": 0.2,
+            "lightYPx": 4,
+            "lightBlurPx": 16,
+            "lightAlpha": 0.08
+          },
+          {
+            "level": "modal",
+            "usage": "Modal, folha inferior e folha \"Mais\". Fundo surface2, borda de 1 px em borderStrong, raio xl e véu atrás na cor bg a 60%. Mesma geometria nos dois temas, opacidade em variável.",
+            "darkYPx": 8,
+            "darkBlurPx": 32,
+            "darkAlpha": 0.28,
+            "lightYPx": 8,
+            "lightBlurPx": 32,
+            "lightAlpha": 0.12
+          }
+        ],
+        "listRowHeightPx": 44,
+        "signature": "O fio com nós. Toda lista com sequência (o dia, as etapas de um projeto, um histórico, o diff da IA) tem uma calha de 32 px à esquerda com uma linha vertical de 2 px em borderStrong, interrompida por nós circulares com folga de 2 px acima e abaixo, exatamente como a diagonal do logo. O estado se lê pela forma, com nó de 20 px visíveis: anel vazado = próximo; cheio em neutro com visto = feito; anel + folga + centro cobre, em 24 px = agora (o único nó colorido da tela); anel e trecho tracejados = sem hora ou ainda não confirmado. Atraso não mora no nó: vem como ícone + texto na linha. Não existe nó menor que 20 px carregando estado; em subitens e histórico o marcador é um ponto de 6 px só posicional. No Figma o fio é parte da própria linha (componente Calha, variantes de fio: contínuo, tracejado, início, fim, nenhum; variantes de nó: próximo, agora, feito, pendente), e as linhas empilham com intervalo zero para o fio emendar sozinho. Nas primeiras sessões uma legenda de uma linha explica as quatro formas. Onde não há sequência o fio vertical não entra, e a identidade continua por quatro peças: (1) elos, chips com mini-nó que levam a outro módulo (\"● Cliente Ana Paula\"); (2) cabeçalho de seção com fio horizontal de 1 px que parte de um nó vazado; (3) o marcador de hoje e de agora em Agenda e calendário é uma linha fina com o nó cobre; (4) as colunas do Kanban são etapas, e o cabeçalho de cada uma leva o nó da etapa (vazado, agora, cheio). O cobre só aparece em: nó do Agora, marca do item ativo na navegação, botão + de captura e o botão principal do contexto. Nunca em estado.",
+        "hierarchyDevice": "Três alavancas, nesta ordem, e nenhuma delas é cor. Tipografia: um único título em Red Hat Display por tela; o item do cartão Agora é o segundo maior texto; todo o resto fica em 15 px (peso 500 para título de item, 400 para detalhe) e 13 px para metadado. Numeração: \"Para hoje\" vai de 01 a 07 em mono text3, numa coluna reta ao lado do fio, e a ordem se explica num toque (\"por que 03?\"); do outro lado, uma coluna mono alinhada à direita com hora ou duração. Listas sem ordem não recebem número. Espaço: linhas de 44 px sem intervalo dentro do grupo, 24 px entre grupos, 40 px entre blocos da tela; o fio é contínuo dentro do grupo e se interrompe no rótulo de seção (\"Para hoje · 4 de 9\"), então o agrupamento se vê sem caixa. No Hoje, a ordem é fixa: título com a data e a linha de fólio em mono (\"Planejado 5h20 de 6h · 4 de 9 feitas\"), e logo abaixo o cartão Agora, sempre acima da dobra em 1440 e em 390 (no celular o título cai para 22 px para o Agora começar nos primeiros 160 px). Telas sem sequência têm regra única: tabela usa linha de leitura de 32 px (44 px quando a linha é clicável), cabeçalho em caption text3, números em mono à direita e total acima de um fio de 1 px em borderStrong; Kanban usa coluna em surface com raio lg e cartões separados por fio, sem sombra; calendário usa células em bg com fio de 1 px e o dia de hoje marcado pelo nó cobre mais o número em peso 600; Dashboard usa cartões surface com borda e 16 px de respiro. Progresso é sempre fração em mono ao lado de um anel de 16 px; fileira de nós só para séries de até 7 (os dias da semana), sempre com a fração. Estado é sempre ícone de forma própria + texto (\"há 2 dias\", \"vence hoje\"), e a cor apenas reforça; os fundos tingidos de estado ficam para avisos e faixas, nunca para linhas de lista. Foco: anel de 2 px na cor focus com vão de 2 px na cor do fundo, o que mantém o contraste também sobre o botão cobre.",
+        "taskCard": "Linha sem caixa presa ao fio, com 44 px no desktop e 48 px no celular (56 px quando há segunda linha). Da esquerda para a direita: calha de 32 px com o nó de 20 px, que é a caixa de marcar e tem alvo de 44 × 44 px; número 01–07 em mono text3 numa coluna de 24 px; título em 15 px peso 500 text1 (uma linha no desktop, até duas no celular); à direita, coluna mono alinhada com hora ou estimativa (\"14:30\", \"45 min\"). Segunda linha em 13 px text2: elo do contexto com mini-nó (projeto, cliente ou disciplina) · motivo da posição (\"vence hoje\", \"Ana esperando\") · subtarefas como anel de 16 px + fração (\"2 de 5\") · estado em ícone + texto (\"há 2 dias\" em danger). Passar o ponteiro ou focar pinta a linha de surface2 e mostra Iniciar foco e Reagendar; no celular essas ações ficam no deslizar e no menu da linha. Concluída: o nó enche em neutro com visto, o título fica riscado em text3 e a coluna da direita mostra \"feita 10:42\". Só o item Agora vira cartão de fato: surface com borda de 1 px e raio lg, nó de 24 px com centro cobre, título em Display 22, tempo restante em mono 28 e os botões Concluir (preenchido cobre), Pausar e Adiar, todos com 44 px de altura. No Kanban a mesma linha perde a calha e o número e ganha o elo e a data em mono.",
+        "aiCard": "Documento, não bolha, e o único contêiner do sistema com contorno completo de 1 px em borderStrong (fundo surface, raio lg), para que \"pendente de você\" se reconheça de longe. Cabeçalho: nó do Elo, \"Proposta do assistente · nº 14\" e o resumo em mono \"3 alterações · 1 decisão · nada aplicado ainda\". Abaixo, o pedido original citado em text2 e uma frase de resumo (\"3 mudanças na sua terça\"). O corpo é um fio tracejado (tracejado = ainda não aconteceu) em que cada alteração é um nó tracejado de 20 px com glifo em mono e rótulo por extenso (\"+ criada\", \"→ movida\", \"~ alterada\", \"− removida\"), seguido do antes riscado em text3 e do depois em text1, com os valores em mono. Depois de um fio horizontal vem o bloco \"Precisa da sua decisão\": ícone de pergunta, rótulo em peso 600 e opções de escolha em linhas de 44 px, sem cor de estado (warning fica reservado para alerta real). Rodapé fixo com Confirmar (preenchido cobre), Editar (contorno em borderStrong) e Cancelar (texto); enquanto houver decisão em aberto, Confirmar fica desabilitado com o motivo escrito ao lado (\"Responda 1 decisão para confirmar\"). Editar abre cada linha para ajuste no próprio cartão. Depois de aplicar: o fio vira contínuo, os nós enchem com visto, o cabeçalho passa a \"Aplicada às 14:32\", o contorno cai para border e cada linha ganha \"Desfazer\". Nada muda nos dados antes do Confirmar, e isso está escrito no cartão. No celular o cartão ocupa a largura toda, com Confirmar e Editar lado a lado em 48 px e Cancelar abaixo.",
+        "navigation": "Desktop: sidebar de 248 px em bg, separada por fio, recolhível para 64 px só com ícones e nome na dica (ao passar o ponteiro e ao focar). Todos os itens têm 44 px. Um fio fino corre pela borda esquerda e o módulo ativo é marcado por um nó cobre nesse fio, fundo accentSubtle de raio md e peso 600 (forma, fundo e peso, nunca só cor). Topo fixo: Elo + \"Nexus\", campo \"Buscar ou capturar · Ctrl+K\" com botão + ao lado, Hoje e Assistente. Rodapé fixo: Alertas com contador em mono e Configurações. Com 3 módulos: lista única, sem rótulos de grupo, sem rolagem, e um convite discreto \"Ligar módulos\" no fim. Com 15: grupos Pessoal e Profissional com rótulo em caixa normal e contagem em mono, cada um recolhível; a rolagem acontece só no miolo, entre topo e rodapé fixos, e um fio de 1 px aparece quando há conteúdo rolado. Um modo compacto de 36 px pode existir como preferência apenas para uso com ponteiro; o padrão é 44 px. Celular: barra inferior de 64 px (mais a área segura) com cinco colunas de 78 px e rótulo sempre visível em 12 px: Hoje, um destino fixável, o + central, Assistente e Mais. A borda superior da barra é um fio horizontal e o + é o nó que o interrompe: círculo cobre de 56 px que sobe 8 px. Toque no + abre a folha de captura com o campo já em foco, botão de microfone visível e tipos em chips (tarefa, nota, gasto, evento); toque longo vai direto para a voz, mas a voz nunca depende só do gesto. O destino ativo leva ícone preenchido, rótulo em peso 600 e um nó de 6 px sobre o fio. Alertas ficam no sino do cabeçalho, com contador em mono. Com 3 módulos, o destino fixável é o primeiro módulo ativo e Mais abre uma folha curta com os outros dois e Configurações. Com 15, o destino fixável é escolha do usuário (padrão Agenda) e Mais abre uma folha em tela cheia com busca no topo e os grupos Pessoal e Profissional em linhas de 48 px.",
+        "jogador": "Mesma grade, mesmas três famílias, mesma paleta: nenhuma cor nova, nenhum brilho, nenhum confete. O nível é uma trilha, o próprio fio na horizontal com nós maiores nos marcos; os marcos alcançados são nós cheios com a data em mono (DD/MM), o atual é o nó cobre, os futuros são vazados. XP e sequência em mono (\"1.240 XP · faltam 260\"), sempre com a fração escrita. Missões são uma lista numerada igual à de Hoje, com título de manchete bem-humorada (\"Missão 03: sobreviver à segunda-feira\", \"Lavar a louça antes que ela crie consciência · +10 XP\"). O personagem é o Nó: um círculo sobre um traço diagonal, com dois pontos de olhos, desenhado em linha de 2 px em neutro com o centro cobre, que muda de postura (frouxo, firme, laçado) conforme a semana e funciona tanto para o estudante quanto para o autônomo por ser um sinal gráfico, não um mascote. Momento de recompensa: ao subir de nível, o trecho do fio até o novo marco passa de tracejado a contínuo, o nó enche e aparece uma linha de manchete (\"Você amarrou a terça inteira.\"); com movimento reduzido, a troca é instantânea. A metáfora de nó e amarrar na microcópia fica restrita ao Jogador e à Revisão da semana, onde aparece uma única linha discreta; no resto do app o texto é direto. O mapa de calor de Hábitos usa uma escala de um matiz só, em tons neutros, com legenda em texto e o número do dia dentro da célula.",
+        "eloLogo": "N geométrico em monolinha, terminais retos: duas hastes verticais em text1 e a diagonal interrompida no centro por um nó circular cobre. Desenho proprietário documentado: sobre grade de 24, traço de 2,5; a diagonal para antes do centro deixando folga igual à espessura do traço de cada lado; o nó é um círculo cheio com diâmetro de 2,5 × o traço. O que o logo e a interface compartilham é a construção, não a medida: traço, folga igual ao traço, nó circular; é a mesma regra do fio de 2 px com folga de 2 px em volta dos nós. A variante \"agora\" do nó (anel, folga, centro cobre) é exclusiva da interface e do ícone animado de abertura. Em 16 px ou menos as hastes somem e ficam a diagonal interrompida e o nó, para o conceito sobreviver. Versão de uma cor: o nó vira anel vazado. Ícone do app: fundo grafite #14171C, N em #E9ECF0, nó em #F0884A; no tema claro, hastes em #171A1F e nó em #A9480F. Assinatura com \"Nexus\" em Red Hat Display peso 600 ao lado do símbolo; na sidebar recolhida fica só o símbolo. Sem gradiente, sem sombra, sem contorno luminoso.",
+        "openQuestions": [
+          "Cor da marca: o cobre fica perto de alerta (amarelo) e de atraso (vermelho), sobretudo no tema claro. O dono aceita essa vizinhança, controlada por ícone + texto em todo estado, ou prefere testar um matiz mais distante (por exemplo, o azul da Edição do Dia)?",
+          "Barra do celular: o Assistente ocupa sempre uma das quatro posições, deixando só um destino fixável? E qual é o destino fixável padrão: Agenda ou Tarefas?",
+          "Captura por voz: toque longo no + como atalho e microfone dentro da folha de captura. O dono quer voz já na primeira versão, e a transcrição pode sair do aparelho?",
+          "Modo compacto com ponteiro (linhas e itens de sidebar com 36 px): entra como preferência no desktop ou o produto mantém 44 px sempre?",
+          "Limite de 7 itens numerados em \"Para hoje\": a ordem padrão é proposta pela IA (com explicação) ou definida à mão pelo usuário?",
+          "Jogador: vem ligado para perfis novos? Pode aparecer fora do módulo além da linha única na Revisão da semana? O nome do personagem (\"o Nó\") e o tom das manchetes estão aprovados?",
+          "Quais módulos vêm ligados no primeiro acesso para o perfil estudante e para o perfil autônomo, e quem decide a divisão entre Pessoal e Profissional?",
+          "Tema: dark fixo como padrão ou seguir o tema do sistema no primeiro acesso?",
+          "Logo: o redesenho do Elo (monolinha, nó cobre, redução para diagonal + nó em 16 px) e a assinatura em Red Hat Display estão aprovados, ou a marca terá letreiro próprio?",
+          "Três direções serão mostradas ao dono (Fio do Dia, Edição do Dia, Margem Calma). Se ele preferir o tom da Edição do Dia, vale uma rodada extra testando o fio com a tipografia serifada no título?"
+        ]
+      }
+    },
+    "finalAudit": {
+      "invalidHex": [],
+      "adjustments": [],
+      "failing": [],
+      "darkTable": [
+        {
+          "pair": "text1 sobre bg/surface/surface2",
+          "worstRatio": 12.32,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text2 sobre bg/surface/surface2",
+          "worstRatio": 7.55,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text3 sobre bg/surface/surface2",
+          "worstRatio": 5.01,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "accent sobre bg/surface",
+          "worstRatio": 6.55,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "success sobre bg/surface",
+          "worstRatio": 9.21,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "warning sobre bg/surface",
+          "worstRatio": 11.48,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "danger sobre bg/surface",
+          "worstRatio": 5.72,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "info sobre bg/surface",
+          "worstRatio": 7.59,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "borderStrong sobre bg/surface",
+          "worstRatio": 3.5,
+          "target": 3,
+          "pass": true
+        },
+        {
+          "pair": "focus sobre bg/surface",
+          "worstRatio": 9.56,
+          "target": 3,
+          "pass": true
+        },
+        {
+          "pair": "onAccent sobre accent",
+          "worstRatio": 7.32,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text1 sobre accentSubtle",
+          "worstRatio": 12.34,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "success sobre successSubtle",
+          "worstRatio": 8.02,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "warning sobre warningSubtle",
+          "worstRatio": 9.73,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "danger sobre dangerSubtle",
+          "worstRatio": 5.47,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "info sobre infoSubtle",
+          "worstRatio": 6.63,
+          "target": 4.5,
+          "pass": true
+        }
+      ],
+      "lightTable": [
+        {
+          "pair": "text1 sobre bg/surface/surface2",
+          "worstRatio": 14.4,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text2 sobre bg/surface/surface2",
+          "worstRatio": 7.61,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text3 sobre bg/surface/surface2",
+          "worstRatio": 4.79,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "accent sobre bg/surface",
+          "worstRatio": 5.23,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "success sobre bg/surface",
+          "worstRatio": 5.87,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "warning sobre bg/surface",
+          "worstRatio": 4.71,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "danger sobre bg/surface",
+          "worstRatio": 7.32,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "info sobre bg/surface",
+          "worstRatio": 9.52,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "borderStrong sobre bg/surface",
+          "worstRatio": 3.49,
+          "target": 3,
+          "pass": true
+        },
+        {
+          "pair": "focus sobre bg/surface",
+          "worstRatio": 4.06,
+          "target": 3,
+          "pass": true
+        },
+        {
+          "pair": "onAccent sobre accent",
+          "worstRatio": 5.55,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "text1 sobre accentSubtle",
+          "worstRatio": 14.01,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "success sobre successSubtle",
+          "worstRatio": 5.49,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "warning sobre warningSubtle",
+          "worstRatio": 4.71,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "danger sobre dangerSubtle",
+          "worstRatio": 6.55,
+          "target": 4.5,
+          "pass": true
+        },
+        {
+          "pair": "info sobre infoSubtle",
+          "worstRatio": 8.57,
+          "target": 4.5,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Conceitos"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Júri"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Síntese"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "conceito:editorial",
+      "phaseIndex": 1,
+      "phaseTitle": "Conceitos",
+      "agentId": "a39b4a22afb3d5a7b",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767397953,
+      "queuedAt": 1794767396566,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Edição do Dia",
+      "promptPreview": "Você é diretor(a) de arte de produto digital. Proponha UMA direção visual completa para o Nexus, seguindo à risca o ângulo abaixo. Outros três designers estão propondo direções por ângulos diferentes; a sua tem de ser inconfundível e radicalmente fiel ao seu ângulo, não um meio-termo.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrec…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767650147,
+      "tokens": 54738,
+      "toolCalls": 1,
+      "durationMs": 249067,
+      "resultPreview": "{\"name\":\"Edição do Dia\",\"principle\":\"O dia é uma edição: lê-se de cima para baixo, em ordem numerada, com tinta sobre papel, fios finos e uma única cor de marca.\",\"tone\":\"Jornal da manhã, não painel de controle: sóbrio, literário, direto, com humor seco.\",\"dark\":{\"bg\":\"#171512\",\"surface\":\"#1F1C18\",\"surface2\":\"#292520\",\"text1\":\"#ECE5D6\",\"text2\":\"#C0B7A6\",\"text3\":\"#9A9182\",\"border\":\"#353029\",\"border…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "conceito:instrumento",
+      "phaseIndex": 1,
+      "phaseTitle": "Conceitos",
+      "agentId": "a6c44591bdc764a08",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767398023,
+      "queuedAt": 1794767396566,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Régua e Agulha",
+      "promptPreview": "Você é diretor(a) de arte de produto digital. Proponha UMA direção visual completa para o Nexus, seguindo à risca o ângulo abaixo. Outros três designers estão propondo direções por ângulos diferentes; a sua tem de ser inconfundível e radicalmente fiel ao seu ângulo, não um meio-termo.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrec…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767607162,
+      "tokens": 54716,
+      "toolCalls": 1,
+      "durationMs": 206081,
+      "resultPreview": "{\"name\":\"Régua e Agulha\",\"principle\":\"O dia é uma escala graduada e o app é o instrumento que mostra, com uma única agulha laranja, onde você está nela.\",\"tone\":\"Frio, exato, silencioso; caderno técnico, sem ornamento.\",\"dark\":{\"bg\":\"#101316\",\"surface\":\"#171B1F\",\"surface2\":\"#1F242A\",\"text1\":\"#E8ECF0\",\"text2\":\"#B4BCC6\",\"text3\":\"#8993A0\",\"border\":\"#262C33\",\"borderStrong\":\"#66707C\",\"accent\":\"#FF6B2C\"…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "conceito:acolhedor",
+      "phaseIndex": 1,
+      "phaseTitle": "Conceitos",
+      "agentId": "a3bf3950701c582c9",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767397942,
+      "queuedAt": 1794767396566,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Margem Calma",
+      "promptPreview": "Você é diretor(a) de arte de produto digital. Proponha UMA direção visual completa para o Nexus, seguindo à risca o ângulo abaixo. Outros três designers estão propondo direções por ângulos diferentes; a sua tem de ser inconfundível e radicalmente fiel ao seu ângulo, não um meio-termo.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrec…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767620261,
+      "tokens": 54736,
+      "toolCalls": 1,
+      "durationMs": 219183,
+      "resultPreview": "{\"name\":\"Margem Calma\",\"principle\":\"Cada tela é uma folha macia de caderno com margem à esquerda: o que importa agora ganha um nó na margem e todo o resto espera em pauta, sem gritar.\",\"tone\":\"Morno, macio, paciente e legível; caderno de planejamento, não painel de controle.\",\"dark\":{\"bg\":\"#1F1B18\",\"surface\":\"#2A2521\",\"surface2\":\"#352F2A\",\"text1\":\"#F3ECE2\",\"text2\":\"#CFC4B6\",\"text3\":\"#A69A8C\",\"bord…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "conceito:elo",
+      "phaseIndex": 1,
+      "phaseTitle": "Conceitos",
+      "agentId": "ac797f0a048a0cf2f",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767397840,
+      "queuedAt": 1794767396566,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Fio do Dia",
+      "promptPreview": "Você é diretor(a) de arte de produto digital. Proponha UMA direção visual completa para o Nexus, seguindo à risca o ângulo abaixo. Outros três designers estão propondo direções por ângulos diferentes; a sua tem de ser inconfundível e radicalmente fiel ao seu ângulo, não um meio-termo.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrec…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767606378,
+      "tokens": 54755,
+      "toolCalls": 1,
+      "durationMs": 208538,
+      "resultPreview": "{\"name\":\"Fio do Dia\",\"principle\":\"Tudo o que acontece no dia passa por um único fio, e cada coisa é um nó: feito, agora ou próximo.\",\"tone\":\"Geométrico, calmo, preciso; cobre sobre grafite azulado.\",\"dark\":{\"bg\":\"#14171C\",\"surface\":\"#1B1F26\",\"surface2\":\"#242932\",\"text1\":\"#E9ECF0\",\"text2\":\"#B4BBC6\",\"text3\":\"#8F98A5\",\"border\":\"#2B313B\",\"borderStrong\":\"#6B7482\",\"accent\":\"#F0884A\",\"onAccent\":\"#1B1208\"…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "juri:principios",
+      "phaseIndex": 2,
+      "phaseTitle": "Júri",
+      "agentId": "ab31a79b919f50458",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767650173,
+      "queuedAt": 1794767650155,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Princípios do produto",
+      "promptPreview": "Você é jurado(a) num painel de direção de arte. Julgue as direções visuais abaixo APENAS pela sua lente. Seja exigente e específico: cite o campo do conceito que sustenta cada ponto. Não premie o meio-termo; premie a direção que melhor resolve a sua lente.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrecarregado (estuda, trabalha ou…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767688161,
+      "tokens": 67055,
+      "toolCalls": 1,
+      "durationMs": 37987,
+      "resultPreview": "{\"lens\":\"Princípios do produto\",\"scores\":[{\"name\":\"Fio do Dia\",\"score\":8.5,\"strengths\":[\"Hoje responde em 5 s pelo desenho: em hierarchyDevice só o nó do Agora é cobre, o Agora é o único cartão de fato (taskCard: surface com borda, Display 22, tempo restante e Concluir/Pausar/Adiar) e a ordem 01-07 é explicável num toque ('por que 03?').\",\"Estado lido por forma e não por cor (signature: cheio com …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "juri:acessibilidade",
+      "phaseIndex": 2,
+      "phaseTitle": "Júri",
+      "agentId": "a481ef051a235b58a",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767650173,
+      "queuedAt": 1794767650155,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Acessibilidade e construção no Figma",
+      "promptPreview": "Você é jurado(a) num painel de direção de arte. Julgue as direções visuais abaixo APENAS pela sua lente. Seja exigente e específico: cite o campo do conceito que sustenta cada ponto. Não premie o meio-termo; premie a direção que melhor resolve a sua lente.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrecarregado (estuda, trabalha ou…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767725752,
+      "tokens": 67137,
+      "toolCalls": 1,
+      "durationMs": 72249,
+      "resultPreview": "{\"lens\":\"Acessibilidade e construção no Figma\",\"scores\":[{\"name\":\"Margem Calma\",\"score\":8,\"strengths\":[\"Melhor legibilidade de texto pequeno e de pt-BR acentuado: typography.text em Atkinson Hyperlegible Next, rótulos de seção em 13 px caixa normal sem tracking, mínimo de 12 px só em legenda; a mono é da mesma família de desenho, então os números tabulares não quebram a textura.\",\"Alvos resolvidos…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "juri:marca",
+      "phaseIndex": 2,
+      "phaseTitle": "Júri",
+      "agentId": "ac41ae97637655d2a",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767650173,
+      "queuedAt": 1794767650155,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Marca e público",
+      "promptPreview": "Você é jurado(a) num painel de direção de arte. Julgue as direções visuais abaixo APENAS pela sua lente. Seja exigente e específico: cite o campo do conceito que sustenta cada ponto. Não premie o meio-termo; premie a direção que melhor resolve a sua lente.\n\nPRODUTO: Nexus — organizador pessoal e profissional com assistente de IA. Público: estudante universitário sobrecarregado (estuda, trabalha ou…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767696635,
+      "tokens": 67044,
+      "toolCalls": 1,
+      "durationMs": 43131,
+      "resultPreview": "{\"lens\":\"Marca e público\",\"scores\":[{\"name\":\"Fio do Dia\",\"score\":8.5,\"strengths\":[\"O Elo deixa de ser logo e vira sistema: 'signature' (fio de 2 px com nós), 'eloLogo' (nó = 2,5x o traço, mesma proporção do nó Agora) e 'navigation' (o + é o nó que interrompe o fio da barra) são literalmente a mesma peça. É a única direção cuja identidade não existiria em outro produto.\",\"Jogador nasce da própria m…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "sintese:lider",
+      "phaseIndex": 3,
+      "phaseTitle": "Síntese",
+      "agentId": "a562a17d3abc7a09f",
+      "model": "claude-fable-5-2",
+      "state": "done",
+      "startedAt": 1794767726617,
+      "queuedAt": 1794767725756,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Fio do Dia",
+      "promptPreview": "Você é o(a) designer líder do redesenho do Nexus. Quatro direções foram propostas e julgadas por três lentes. Decida:\n1. presented: quais 3 direções mostrar ao dono do produto (as três têm de ser realmente diferentes entre si), em ordem de recomendação.\n2. winner: a direção escolhida. A média das notas orienta, mas não decide sozinha: explique se divergir.\n3. justification: exatamente 3 linhas cur…",
+      "promptFramed": true,
+      "lastProgressAt": 1794767975216,
+      "tokens": 82204,
+      "toolCalls": 1,
+      "durationMs": 248598,
+      "resultPreview": "{\"presented\":[\"Fio do Dia\",\"Edição do Dia\",\"Margem Calma\"],\"winner\":\"Fio do Dia\",\"justification\":[\"Hoje primeiro por estrutura: um único cartão Agora, um único nó cobre e ordem 01–07 explicável respondem o que fazer em 5 s.\",\"O Elo vira sistema: fio e nó dão estado por forma, confirmação da IA (tracejado vira contínuo) e captura, sem cor extra.\",\"Diverge da média (7,67 contra 7,83) porque as falha…"
+    }
+  ],
+  "totalTokens": 502385,
+  "totalToolCalls": 8
+}

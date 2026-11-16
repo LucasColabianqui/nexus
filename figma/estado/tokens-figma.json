@@ -1,0 +1,1757 @@
+{
+  "colecoes": [
+    {
+      "nome": "Medidas",
+      "variaveis": [
+        {
+          "nome": "espaco/2",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 2
+        },
+        {
+          "nome": "espaco/4",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 4
+        },
+        {
+          "nome": "espaco/8",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 8
+        },
+        {
+          "nome": "espaco/12",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 12
+        },
+        {
+          "nome": "espaco/16",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 16
+        },
+        {
+          "nome": "espaco/20",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 20
+        },
+        {
+          "nome": "espaco/24",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 24
+        },
+        {
+          "nome": "espaco/32",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 32
+        },
+        {
+          "nome": "espaco/40",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 40
+        },
+        {
+          "nome": "espaco/48",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 48
+        },
+        {
+          "nome": "espaco/64",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 64
+        },
+        {
+          "nome": "espaco/80",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 80
+        },
+        {
+          "nome": "espaco/96",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "GAP"
+          ],
+          "valor": 96
+        },
+        {
+          "nome": "raio/md",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 8
+        },
+        {
+          "nome": "raio/xs",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 2
+        },
+        {
+          "nome": "raio/sm",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 4
+        },
+        {
+          "nome": "raio/lg",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 12
+        },
+        {
+          "nome": "raio/xl",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 16
+        },
+        {
+          "nome": "raio/total",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "CORNER_RADIUS"
+          ],
+          "valor": 999
+        },
+        {
+          "nome": "traco/fino",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "STROKE_FLOAT"
+          ],
+          "valor": 1
+        },
+        {
+          "nome": "traco/fio",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "STROKE_FLOAT"
+          ],
+          "valor": 2
+        },
+        {
+          "nome": "tamanho/alvo",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 44
+        },
+        {
+          "nome": "tamanho/linha",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 44
+        },
+        {
+          "nome": "tamanho/linha-celular",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 48
+        },
+        {
+          "nome": "tamanho/linha-tabela",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 32
+        },
+        {
+          "nome": "tamanho/no",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 20
+        },
+        {
+          "nome": "tamanho/no-agora",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 24
+        },
+        {
+          "nome": "tamanho/calha",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 32
+        },
+        {
+          "nome": "tamanho/icone",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 20
+        },
+        {
+          "nome": "tamanho/icone-p",
+          "tipo": "FLOAT",
+          "descricao": "",
+          "escopos": [
+            "WIDTH_HEIGHT"
+          ],
+          "valor": 16
+        }
+      ]
+    },
+    {
+      "nome": "Primitivos",
+      "variaveis": [
+        {
+          "nome": "grafite/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#14171c"
+        },
+        {
+          "nome": "grafite/900",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1b1f26"
+        },
+        {
+          "nome": "grafite/850",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#242932"
+        },
+        {
+          "nome": "grafite/800",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#2b313b"
+        },
+        {
+          "nome": "grafite/500",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#6b7482"
+        },
+        {
+          "nome": "grafite/400",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#8f98a5"
+        },
+        {
+          "nome": "grafite/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#b4bbc6"
+        },
+        {
+          "nome": "grafite/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#e9ecf0"
+        },
+        {
+          "nome": "areia/50",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#fcfbf9"
+        },
+        {
+          "nome": "areia/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#f5f3ef"
+        },
+        {
+          "nome": "areia/200",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#ece9e3"
+        },
+        {
+          "nome": "areia/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#ddd9d1"
+        },
+        {
+          "nome": "tinta/500",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#7c828c"
+        },
+        {
+          "nome": "tinta/600",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#5e6672"
+        },
+        {
+          "nome": "tinta/700",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#414853"
+        },
+        {
+          "nome": "tinta/900",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#171a1f"
+        },
+        {
+          "nome": "cobre/50",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#fff9f4"
+        },
+        {
+          "nome": "cobre/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#f6e3d5"
+        },
+        {
+          "nome": "cobre/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#ffb48a"
+        },
+        {
+          "nome": "cobre/400",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#f0884a"
+        },
+        {
+          "nome": "cobre/500",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#d9773c"
+        },
+        {
+          "nome": "cobre/600",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#c2571a"
+        },
+        {
+          "nome": "cobre/700",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#a9480f"
+        },
+        {
+          "nome": "cobre/800",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#8f3b0a"
+        },
+        {
+          "nome": "cobre/850",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#7a3208"
+        },
+        {
+          "nome": "cobre/900",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#33261d"
+        },
+        {
+          "nome": "cobre/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1b1208"
+        },
+        {
+          "nome": "verde/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#dff0e4"
+        },
+        {
+          "nome": "verde/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#6bd699"
+        },
+        {
+          "nome": "verde/700",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1a6b42"
+        },
+        {
+          "nome": "verde/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1a2e24"
+        },
+        {
+          "nome": "ambar/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#fcf3d9"
+        },
+        {
+          "nome": "ambar/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#f2d666"
+        },
+        {
+          "nome": "ambar/700",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#956200"
+        },
+        {
+          "nome": "ambar/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#332b17"
+        },
+        {
+          "nome": "rosa/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#fae1e4"
+        },
+        {
+          "nome": "rosa/400",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#f26d7e"
+        },
+        {
+          "nome": "rosa/700",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#9c1832"
+        },
+        {
+          "nome": "rosa/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#331c21"
+        },
+        {
+          "nome": "azul/100",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#e0e8f8"
+        },
+        {
+          "nome": "azul/300",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#86b1f7"
+        },
+        {
+          "nome": "azul/800",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1b3a85"
+        },
+        {
+          "nome": "azul/950",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#1c2a40"
+        },
+        {
+          "nome": "preto/a08",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#00000014"
+        },
+        {
+          "nome": "preto/a12",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#0000001f"
+        },
+        {
+          "nome": "preto/a20",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#00000033"
+        },
+        {
+          "nome": "preto/a28",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#00000047"
+        },
+        {
+          "nome": "grafite/950-a60",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#14171c99"
+        },
+        {
+          "nome": "tinta/900-a32",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [],
+          "cor": "#171a1f52"
+        }
+      ]
+    },
+    {
+      "nome": "Cor · Dark",
+      "variaveis": [
+        {
+          "nome": "fundo/app",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "fundo/superficie",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "grafite/900",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "fundo/superficie-2",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "grafite/850",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/1",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/2",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/3",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/400",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "borda/sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/800",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "borda/forte",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "grafite/500",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/400",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-hover",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-pressionado",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/500",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/sobre-acento",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "cobre/900",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/sucesso",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "verde/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/sucesso-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "verde/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/alerta",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "ambar/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/alerta-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "ambar/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/perigo",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "rosa/400",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/perigo-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "rosa/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/info",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "azul/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/info-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "azul/950",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "foco/anel",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "sombra/flutuante",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "preto/a20",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "sombra/modal",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "preto/a28",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "veu/fundo",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "grafite/950-a60",
+            "colecao": "Primitivos"
+          }
+        }
+      ]
+    },
+    {
+      "nome": "Cor · Light",
+      "variaveis": [
+        {
+          "nome": "fundo/app",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "areia/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "fundo/superficie",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "areia/50",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "fundo/superficie-2",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "areia/200",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/1",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "tinta/900",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/2",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "tinta/700",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "texto/3",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "tinta/600",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "borda/sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "areia/300",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "borda/forte",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "tinta/500",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/700",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-hover",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/800",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-pressionado",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/850",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/sobre-acento",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/50",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "marca/acento-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "cobre/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/sucesso",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "verde/700",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/sucesso-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "verde/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/alerta",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "ambar/700",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/alerta-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "ambar/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/perigo",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "rosa/700",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/perigo-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "rosa/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/info",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "alias": {
+            "nome": "azul/800",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "estado/info-sutil",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "azul/100",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "foco/anel",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "cobre/600",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "sombra/flutuante",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "preto/a08",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "sombra/modal",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "EFFECT_COLOR"
+          ],
+          "alias": {
+            "nome": "preto/a12",
+            "colecao": "Primitivos"
+          }
+        },
+        {
+          "nome": "veu/fundo",
+          "tipo": "COLOR",
+          "descricao": "",
+          "escopos": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "alias": {
+            "nome": "tinta/900-a32",
+            "colecao": "Primitivos"
+          }
+        }
+      ]
+    }
+  ],
+  "texto": [
+    {
+      "nome": "Display",
+      "descricao": "O único título da tela no desktop.",
+      "familia": "Red Hat Display",
+      "estilo": "SemiBold",
+      "tamanho": 28,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 32
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": -1
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Título",
+      "descricao": "Item do cartão Agora, título de tela no celular, modal.",
+      "familia": "Red Hat Display",
+      "estilo": "SemiBold",
+      "tamanho": 22,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": -0.5
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Subtítulo",
+      "descricao": "Cabeçalho de painel, cartão de proposta, coluna de Kanban.",
+      "familia": "Red Hat Text",
+      "estilo": "SemiBold",
+      "tamanho": 18,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Corpo",
+      "descricao": "Texto corrido, descrições, campos.",
+      "familia": "Red Hat Text",
+      "estilo": "Regular",
+      "tamanho": 15,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Corpo forte",
+      "descricao": "Título de item de lista.",
+      "familia": "Red Hat Text",
+      "estilo": "Medium",
+      "tamanho": 15,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Corpo pequeno",
+      "descricao": "Segunda linha do item, ajuda de campo, elo.",
+      "familia": "Red Hat Text",
+      "estilo": "Regular",
+      "tamanho": 13,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Legenda",
+      "descricao": "Menor texto do sistema. Nunca abaixo de 12 px.",
+      "familia": "Red Hat Text",
+      "estilo": "Medium",
+      "tamanho": 12,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 1
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Rótulo",
+      "descricao": "Botões, chips, abas, rótulo de seção, item ativo. Nunca em caixa alta.",
+      "familia": "Red Hat Text",
+      "estilo": "SemiBold",
+      "tamanho": 14,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Rótulo médio",
+      "descricao": "Item inativo de navegação.",
+      "familia": "Red Hat Text",
+      "estilo": "Medium",
+      "tamanho": 14,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Corpo forte riscado",
+      "descricao": "Título de tarefa concluída.",
+      "familia": "Red Hat Text",
+      "estilo": "Medium",
+      "tamanho": 15,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "STRIKETHROUGH",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Corpo pequeno riscado",
+      "descricao": "Valor antigo em texto no antes → depois da proposta do assistente.",
+      "familia": "Red Hat Text",
+      "estilo": "Regular",
+      "tamanho": 13,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "STRIKETHROUGH",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Legenda forte",
+      "descricao": "Rótulo do destino ativo na barra inferior do celular (com o nó e o ícone mais forte).",
+      "familia": "Red Hat Text",
+      "estilo": "SemiBold",
+      "tamanho": 12,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 1
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Número/G",
+      "descricao": "Leituras grandes: tempo restante, cronômetro, saldo.",
+      "familia": "Red Hat Mono",
+      "estilo": "Medium",
+      "tamanho": 28,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 32
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": -1
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Número/M",
+      "descricao": "Totais de tabela, XP, fração principal.",
+      "familia": "Red Hat Mono",
+      "estilo": "Medium",
+      "tamanho": 15,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Número/P",
+      "descricao": "Horas, datas DD/MM, R$, contadores, numeração 01–07.",
+      "familia": "Red Hat Mono",
+      "estilo": "Regular",
+      "tamanho": 13,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "NONE",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    },
+    {
+      "nome": "Número/P riscado",
+      "descricao": "Valor antigo em número no antes → depois da proposta do assistente.",
+      "familia": "Red Hat Mono",
+      "estilo": "Regular",
+      "tamanho": 13,
+      "alturaLinha": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "espacamento": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "decoracao": "STRIKETHROUGH",
+      "caixa": "ORIGINAL",
+      "recursos": null
+    }
+  ],
+  "efeito": [
+    {
+      "nome": "Efeito/Dark/Flutuante",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "sombra/flutuante",
+            "colecao": "Cor · Dark"
+          },
+          "x": 0,
+          "y": 4,
+          "raio": 16,
+          "spread": 0,
+          "visivel": true
+        }
+      ]
+    },
+    {
+      "nome": "Efeito/Dark/Modal",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "sombra/modal",
+            "colecao": "Cor · Dark"
+          },
+          "x": 0,
+          "y": 8,
+          "raio": 32,
+          "spread": 0,
+          "visivel": true
+        }
+      ]
+    },
+    {
+      "nome": "Efeito/Dark/Foco",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "foco/anel",
+            "colecao": "Cor · Dark"
+          },
+          "x": 0,
+          "y": 0,
+          "raio": 0,
+          "spread": 4,
+          "visivel": true
+        },
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "fundo/app",
+            "colecao": "Cor · Dark"
+          },
+          "x": 0,
+          "y": 0,
+          "raio": 0,
+          "spread": 2,
+          "visivel": true
+        }
+      ]
+    },
+    {
+      "nome": "Efeito/Light/Flutuante",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "sombra/flutuante",
+            "colecao": "Cor · Light"
+          },
+          "x": 0,
+          "y": 4,
+          "raio": 16,
+          "spread": 0,
+          "visivel": true
+        }
+      ]
+    },
+    {
+      "nome": "Efeito/Light/Modal",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "sombra/modal",
+            "colecao": "Cor · Light"
+          },
+          "x": 0,
+          "y": 8,
+          "raio": 32,
+          "spread": 0,
+          "visivel": true
+        }
+      ]
+    },
+    {
+      "nome": "Efeito/Light/Foco",
+      "descricao": "",
+      "efeitos": [
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "foco/anel",
+            "colecao": "Cor · Light"
+          },
+          "x": 0,
+          "y": 0,
+          "raio": 0,
+          "spread": 4,
+          "visivel": true
+        },
+        {
+          "tipo": "DROP_SHADOW",
+          "cor": "#00000033",
+          "corVar": {
+            "nome": "fundo/app",
+            "colecao": "Cor · Light"
+          },
+          "x": 0,
+          "y": 0,
+          "raio": 0,
+          "spread": 2,
+          "visivel": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+/* Estilos de texto do Fio do Dia. Gerado; não edite à mão. Requer tokens.css. */
+
+/* O único título da tela no desktop. */
+.t-display {
+  font-family: var(--fonte-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+/* Item do cartão Agora, título de tela no celular, modal. */
+.t-titulo {
+  font-family: var(--fonte-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+}
+
+/* Cabeçalho de painel, cartão de proposta, coluna de Kanban. */
+.t-subtitulo {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0em;
+}
+
+/* Texto corrido, descrições, campos. */
+.t-corpo {
+  font-family: var(--fonte-texto);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0em;
+}
+
+/* Título de item de lista. */
+.t-corpo-forte {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0em;
+}
+
+/* Segunda linha do item, ajuda de campo, elo. */
+.t-corpo-pequeno {
+  font-family: var(--fonte-texto);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0em;
+}
+
+/* Menor texto do sistema. Nunca abaixo de 12 px. */
+.t-legenda {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+
+/* Botões, chips, abas, rótulo de seção, item ativo. Nunca em caixa alta. */
+.t-rotulo {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0em;
+}
+
+/* Item inativo de navegação. */
+.t-rotulo-medio {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0em;
+}
+
+/* Título de tarefa concluída. */
+.t-corpo-forte-riscado {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0em;
+  text-decoration: line-through;
+}
+
+/* Valor antigo em texto no antes → depois da proposta do assistente. */
+.t-corpo-pequeno-riscado {
+  font-family: var(--fonte-texto);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0em;
+  text-decoration: line-through;
+}
+
+/* Rótulo do destino ativo na barra inferior do celular (com o nó e o ícone mais forte). */
+.t-legenda-forte {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+
+/* Leituras grandes: tempo restante, cronômetro, saldo. */
+.t-numero-g {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Totais de tabela, XP, fração principal. */
+.t-numero-m {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horas, datas DD/MM, R$, contadores, numeração 01–07. */
+.t-numero-p {
+  font-family: var(--fonte-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Valor antigo em número no antes → depois da proposta do assistente. */
+.t-numero-p-riscado {
+  font-family: var(--fonte-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0em;
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+}

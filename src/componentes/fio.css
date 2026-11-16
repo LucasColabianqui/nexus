@@ -1,0 +1,83 @@
+/* O fio e o nó: a assinatura do Fio do Dia. */
+.calha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  flex: none;
+  width: var(--tamanho-calha);
+}
+
+.calha__seg {
+  flex: 1;
+  width: var(--traco-fio);
+  min-height: var(--espaco-2);
+  background: var(--borda-forte);
+}
+.calha__seg--cima {
+  margin-bottom: var(--espaco-2);
+}
+.calha__seg--baixo {
+  margin-top: var(--espaco-2);
+}
+
+.calha--tracejado .calha__seg {
+  background: repeating-linear-gradient(to bottom, var(--borda-forte) 0 4px, transparent 4px 8px);
+}
+.calha--inicio .calha__seg--cima,
+.calha--fim .calha__seg--baixo,
+.calha--nenhum .calha__seg {
+  visibility: hidden;
+}
+
+.no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tamanho-no);
+  height: var(--tamanho-no);
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--fundo-app);
+  color: var(--fundo-app);
+}
+
+/* Agora: anel, folga e centro cobre em 24 px. O único nó colorido da tela. */
+.no--agora {
+  width: var(--tamanho-no-agora);
+  height: var(--tamanho-no-agora);
+  border-color: var(--marca-acento);
+  background: radial-gradient(circle, var(--marca-acento) 0 6px, var(--fundo-app) 6.5px);
+}
+
+.no--feito {
+  border-color: var(--texto-2);
+  background: var(--texto-2);
+}
+
+.no--pendente {
+  border-style: dashed;
+}
+
+.no--pequeno {
+  width: 12px;
+  height: 12px;
+}
+
+/* O nó como caixa de marcar: a área de toque passa de 44 × 44 sem mexer no desenho do fio. */
+.no-acao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.no-acao::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--tamanho-no) - var(--tamanho-alvo)) / 2);
+  border-radius: 50%;
+}
+.no-acao:hover .no--proximo,
+.no-acao:hover .no--pendente {
+  border-color: var(--texto-1);
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-density="comfortable">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nexus</title>
+    <meta name="description" content="Um só lugar para o dia inteiro: o que fazer hoje, estudo, dinheiro e trabalho." />
+    <meta name="theme-color" content="#F5F3EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14171C" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/marca/marca-simbolo-tipo-padrao-claro.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" />
+    <script>
+      // Aplica tema e densidade salvos antes da primeira pintura (evita piscar o tema errado).
+      try {
+        var t = localStorage.getItem('nexus.tema'); if (t) document.documentElement.dataset.theme = t;
+        var d = localStorage.getItem('nexus.densidade'); if (d) document.documentElement.dataset.density = d;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

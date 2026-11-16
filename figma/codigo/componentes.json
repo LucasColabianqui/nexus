@@ -1,0 +1,4240 @@
+{
+  "grupos": [
+    {
+      "nome": "Peças do fio e ícones",
+      "componentes": [
+        {
+          "nome": "Marca/Símbolo",
+          "tipo": "conjunto",
+          "descricao": "N cuja diagonal é interrompida por um nó. Construção: traço, folga igual ao traço, nó circular. Padrão: hastes em texto/1 e nó cobre. Uma cor: o nó vira anel vazado. Reduzido: para 16 px ou menos, só a diagonal interrompida e o nó.",
+          "variantes": 3,
+          "largura": 24,
+          "altura": 24,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Uma cor",
+                "Reduzido"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "marca/acento",
+            "texto/1"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Marca/Assinatura",
+          "tipo": "componente",
+          "descricao": "Símbolo padrão + \"Nexus\" em Red Hat Display 600. Na sidebar recolhida fica só o símbolo.",
+          "variantes": 1,
+          "largura": 94,
+          "altura": 28,
+          "props": [],
+          "variaveis": [
+            "espaco/8",
+            "marca/acento",
+            "texto/1"
+          ],
+          "estilosTexto": [
+            "Título"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/mais",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/menos",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/visto",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/fechar",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/chevron-direita",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/chevron-esquerda",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/chevron-baixo",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/chevron-cima",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/seta-direita",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/seta-esquerda",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/busca",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/microfone",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/anexo",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/sino",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/casa",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/calendario",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/relogio",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/lista",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/kanban",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/pasta",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/pessoa",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/pessoas",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/alvo",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/engrenagem",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/assistente",
+          "tipo": "componente",
+          "descricao": "Nó do Elo: o sinal do assistente. Nunca estrela nem brilho.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/livro",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/repetir",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/carteira",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/grafico",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/coracao",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/filme",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/trofeu",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/grade",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/nota",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/alerta",
+          "tipo": "componente",
+          "descricao": "Estado de alerta: triângulo com !. Sempre com texto ao lado.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/info",
+          "tipo": "componente",
+          "descricao": "Estado informativo: círculo com i. Sempre com texto ao lado.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/erro",
+          "tipo": "componente",
+          "descricao": "Estado de erro ou perigo: octógono com x. Sempre com texto ao lado.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/sucesso",
+          "tipo": "componente",
+          "descricao": "Estado de sucesso: círculo com visto. Sempre com texto ao lado.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/pergunta",
+          "tipo": "componente",
+          "descricao": "Decisão pendente ou ajuda: círculo com ?.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/lapis",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/lixeira",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/desfazer",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/tocar",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/pausar",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/mais-opcoes",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/filtro",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/arrastar",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/elo",
+          "tipo": "componente",
+          "descricao": "Vínculo entre itens de módulos diferentes.",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/enviar",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/olho",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/cadeado",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/menu",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/estrela",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/fogo",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/etiqueta",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/sol",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/lua",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/sair",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Ícone/externo",
+          "tipo": "componente",
+          "descricao": "Ícone de 20 × 20, traço de 1,5 com pontas arredondadas. A cor vem da variável (texto/2 por padrão).",
+          "variantes": 1,
+          "largura": 20,
+          "altura": 20,
+          "props": [],
+          "variaveis": [],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nó",
+          "tipo": "conjunto",
+          "descricao": "O estado se lê pela forma, nunca só pela cor. Próximo: anel vazado. Agora: anel, folga e centro cobre em 24 px (o único nó colorido da tela). Feito: disco neutro com visto. Pendente: anel tracejado (sem hora ou ainda não confirmado). Atraso não mora no nó: vem como ícone + texto na linha. O alvo de toque de 44 × 44 fica na linha que usa o nó.",
+          "variantes": 4,
+          "largura": 24,
+          "altura": 24,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Próximo",
+                "Agora",
+                "Feito",
+                "Pendente"
+              ],
+              "padrao": "Próximo"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "fundo/app",
+            "marca/acento",
+            "traco/fio"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nó/Marcador",
+          "tipo": "componente",
+          "descricao": "Ponto de 6 px para subitens e histórico. Marca só a posição no fio, nunca um estado.",
+          "variantes": 1,
+          "largura": 6,
+          "altura": 6,
+          "props": [],
+          "variaveis": [
+            "borda/forte"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Calha",
+          "tipo": "conjunto",
+          "descricao": "Coluna de 32 px que leva o fio e o nó de cada linha. Empilhe as linhas com intervalo zero para o fio emendar sozinho. Tracejado = ainda não aconteceu ou não foi confirmado. Início e Fim abrem e fecham um grupo; Nenhum deixa só o nó. A folga entre fio e nó é sempre de 2 px. A calha estica na vertical com a linha: os segmentos crescem e o nó fica no meio.",
+          "variantes": 25,
+          "largura": 32,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Fio",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Contínuo",
+                "Tracejado",
+                "Início",
+                "Fim",
+                "Nenhum"
+              ],
+              "padrao": "Contínuo"
+            },
+            {
+              "nome": "Nó",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Próximo",
+                "Agora",
+                "Feito",
+                "Pendente",
+                "Sem nó"
+              ],
+              "padrao": "Próximo"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/2",
+            "fundo/app",
+            "marca/acento",
+            "traco/fio"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Elo",
+          "tipo": "conjunto",
+          "descricao": "Vínculo com outro módulo (projeto, cliente, disciplina). Leva ao item de origem.",
+          "variantes": 3,
+          "largura": 80,
+          "altura": 26,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Cálculo II"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "raio/sm",
+            "texto/1",
+            "texto/2",
+            "texto/3"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Seção/Cabeçalho",
+          "tipo": "componente",
+          "descricao": "Cabeçalho de seção: nó vazado na calha de 32 px, rótulo em caixa normal, contagem em mono e um fio horizontal de 1 px até o fim da linha. É onde o fio vertical se interrompe entre grupos (24 px entre grupos). Nunca em caixa alta.",
+          "variantes": 1,
+          "largura": 640,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Para hoje"
+            },
+            {
+              "nome": "Contagem",
+              "tipo": "TEXT",
+              "padrao": "4 de 9"
+            },
+            {
+              "nome": "Mostrar contagem",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/8",
+            "texto/1",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        }
+      ]
+    },
+    {
+      "nome": "Ações e tarefa",
+      "componentes": [
+        {
+          "nome": "Botão",
+          "tipo": "conjunto",
+          "descricao": "Ação em um toque, sempre com 44 px de altura. Primário: a ação principal, em cobre; um único Primário por contexto (tela, cartão, modal ou folha). Secundário: ação alternativa ao lado do Primário (Pausar, Editar). Texto: ação de baixa ênfase ou de saída (Adiar, Cancelar) e ações dentro de linha. Perigo: ação destrutiva que pede confirmação (Excluir). Carregando troca o ícone pelo anel de progresso e mantém o rótulo. Desabilitado sempre vem com o motivo escrito ao lado.",
+          "variantes": 24,
+          "largura": 100,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Confirmar"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/mais",
+              "preferidos": []
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Primário",
+                "Secundário",
+                "Texto",
+                "Perigo"
+              ],
+              "padrao": "Primário"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Ativo",
+                "Desabilitado",
+                "Carregando"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/16",
+            "espaco/8",
+            "estado/perigo",
+            "estado/perigo-sutil",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "marca/acento-hover",
+            "marca/acento-pressionado",
+            "marca/sobre-acento",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Rótulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Tarefa/Linha",
+          "tipo": "conjunto",
+          "descricao": "Linha de tarefa presa ao fio, sem caixa. O nó é a caixa de marcar (alvo de 44 × 44). Altura: 44 px no desktop e 48 px no celular; 56 px com a linha de contexto. Empilhe com intervalo zero para o fio emendar; na primeira linha do grupo use Calha Fio=Início e na última, Fio=Fim. Atraso vem em ícone + texto, nunca só em cor. No celular as ações ficam no deslizar e no menu da linha; a variante Hover vale como toque.",
+          "variantes": 12,
+          "largura": 700,
+          "altura": 56,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Revisar lista 3 de Cálculo II"
+            },
+            {
+              "nome": "Número",
+              "tipo": "TEXT",
+              "padrao": "03"
+            },
+            {
+              "nome": "Hora",
+              "tipo": "TEXT",
+              "padrao": "14:30"
+            },
+            {
+              "nome": "Motivo",
+              "tipo": "TEXT",
+              "padrao": "vence hoje"
+            },
+            {
+              "nome": "Atraso",
+              "tipo": "TEXT",
+              "padrao": "há 2 dias"
+            },
+            {
+              "nome": "Fração",
+              "tipo": "TEXT",
+              "padrao": "2 de 5"
+            },
+            {
+              "nome": "Mostrar contexto",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar número",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar subtarefas",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Próxima",
+                "Agora",
+                "Feita",
+                "Atrasada",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Próxima"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/2",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "raio/lg",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte",
+            "Corpo forte riscado",
+            "Corpo pequeno",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Tarefa/Feitas",
+          "tipo": "conjunto",
+          "descricao": "As tarefas concluídas do dia, recolhidas numa linha no fim de \"Para hoje\", para o próximo item pendente ficar logo abaixo do cartão Agora. Recolhida: presa ao fio com o nó feito (Fio=Fim), 44 px no desktop e 48 no celular; a linha inteira é o botão de expandir (aria-expanded), com seta e texto. Aberta: as feitas riscadas, sem número, com \"feita 08:40\" à direita, e o fio termina na última. As pendentes acima são numeradas a partir de 01.",
+          "variantes": 12,
+          "largura": 700,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "2 feitas"
+            },
+            {
+              "nome": "Aberto",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte riscado",
+            "Corpo pequeno",
+            "Número/P",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Agora/Cartão",
+          "tipo": "conjunto",
+          "descricao": "O único cartão de fato da tela Hoje: um por tela. Leva o único nó cobre da tela, o tempo restante em mono e a ação principal (Concluir). Superfície com borda de 1 px, sem sombra. A lista abaixo recua 16 px (12 no celular) para o fio passar pelo centro do nó.",
+          "variantes": 2,
+          "largura": 700,
+          "altura": 186,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Revisar lista 3 de Cálculo II"
+            },
+            {
+              "nome": "Tempo",
+              "tipo": "TEXT",
+              "padrao": "24:10"
+            },
+            {
+              "nome": "Motivo",
+              "tipo": "TEXT",
+              "padrao": "vence hoje"
+            },
+            {
+              "nome": "Fração",
+              "tipo": "TEXT",
+              "padrao": "2 de 5"
+            },
+            {
+              "nome": "Mostrar subtarefas",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/16",
+            "espaco/2",
+            "espaco/20",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/lg",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Legenda",
+            "Número/G",
+            "Número/P",
+            "Rótulo",
+            "Título"
+          ],
+          "estilosEfeito": []
+        }
+      ]
+    },
+    {
+      "nome": "Formulário e ações",
+      "componentes": [
+        {
+          "nome": "Botão/Ícone",
+          "tipo": "conjunto",
+          "descricao": "Botão só com ícone, 44 × 44. Sempre com nome acessível: dica ao passar o ponteiro e ao focar, e rótulo para leitor de tela. Primário só na ação principal do contexto; Secundário para ações frequentes; Texto em barras de ferramentas e no menu da linha (mais-opções). Troque o ícone pela propriedade Ícone: a cor acompanha a troca.",
+          "variantes": 15,
+          "largura": 44,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/mais",
+              "preferidos": []
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Primário",
+                "Secundário",
+                "Texto"
+              ],
+              "padrao": "Primário"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Ativo",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "marca/acento-hover",
+            "marca/acento-pressionado",
+            "marca/sobre-acento",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Botão/Captura",
+          "tipo": "conjunto",
+          "descricao": "O + de captura, em toda tela. Desktop: 44 × 44 ao lado do campo \"Buscar ou capturar\" (Ctrl K). Celular: círculo de 56 no centro da barra inferior, subindo 8 px sobre o fio, com sombra Flutuante. Toque abre a folha de captura com o campo em foco e o microfone visível; toque longo vai direto para a voz. Rótulo acessível: \"Capturar\".",
+          "variantes": 8,
+          "largura": 44,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Ativo"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "foco/anel",
+            "fundo/app",
+            "marca/acento",
+            "marca/acento-hover",
+            "marca/acento-pressionado",
+            "marca/sobre-acento",
+            "raio/md",
+            "raio/total",
+            "sombra/flutuante",
+            "tamanho/alvo",
+            "traco/fio"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante",
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Tecla",
+          "tipo": "componente",
+          "descricao": "Tecla de atalho em mono, uma por tecla, com 4 px entre elas (Ctrl K). Aparece no campo de busca, em menus, dicas e na paleta de comandos. O atalho nunca é o único caminho para uma ação.",
+          "variantes": 1,
+          "largura": 42,
+          "altura": 20,
+          "props": [
+            {
+              "nome": "Tecla",
+              "tipo": "TEXT",
+              "padrao": "Ctrl"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/4",
+            "fundo/superficie",
+            "raio/sm",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Menu/Item",
+          "tipo": "conjunto",
+          "descricao": "Item de menu, select e menu da linha: 44 px. Selecionado = visto à direita + peso 600, sem cor. Atalho em mono à direita, opcional. Para ações destrutivas use Menu/Item perigo, sempre por último e depois de um separador.",
+          "variantes": 5,
+          "largura": 232,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Editar"
+            },
+            {
+              "nome": "Atalho",
+              "tipo": "TEXT",
+              "padrao": "Ctrl E"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar atalho",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/lapis",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Selecionado",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "foco/anel",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Menu/Item perigo",
+          "tipo": "conjunto",
+          "descricao": "Ação destrutiva em menu (Excluir, Remover). Cor de perigo + ícone de lixeira; a ação pede confirmação ou oferece Desfazer.",
+          "variantes": 4,
+          "largura": 232,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Excluir"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/lixeira",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "estado/perigo",
+            "foco/anel",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Menu",
+          "tipo": "componente",
+          "descricao": "Menu flutuante (menu da linha, mais-opções). Superfície 2, borda forte e sombra Flutuante. Itens de 44 px; a ação destrutiva vai por último, depois de um separador. Fecha com Esc e devolve o foco a quem abriu.",
+          "variantes": 1,
+          "largura": 240,
+          "altura": 195,
+          "props": [],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "estado/perigo",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "sombra/flutuante",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Número/P"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Campo/Texto",
+          "tipo": "conjunto",
+          "descricao": "Campo de texto com rótulo sempre visível acima (nunca só o exemplo). Caixa de 44 px no desktop e 48 no celular, borda forte de 1 px. Erro: borda de 2 px + ícone + mensagem que diz como corrigir; não depende só da cor. Exemplo em texto 3, valor em texto 1.",
+          "variantes": 12,
+          "largura": 320,
+          "altura": 98,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "E-mail"
+            },
+            {
+              "nome": "Exemplo",
+              "tipo": "TEXT",
+              "padrao": "voce@exemplo.com"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "TEXT",
+              "padrao": "ana.souza@email.com"
+            },
+            {
+              "nome": "Ajuda",
+              "tipo": "TEXT",
+              "padrao": "Usamos só para avisos da conta."
+            },
+            {
+              "nome": "Mensagem de erro",
+              "tipo": "TEXT",
+              "padrao": "Confira o formato: nome@dominio.com"
+            },
+            {
+              "nome": "Mostrar rótulo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar ajuda",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/busca",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Preenchido",
+                "Erro",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/md",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Campo/Select",
+          "tipo": "conjunto",
+          "descricao": "Escolha de uma opção numa lista curta. Aberto: lista flutuante logo abaixo, com a opção atual marcada por visto e peso 600. No celular abre uma folha inferior com linhas de 48 px. Mais de 10 opções: use busca dentro da lista.",
+          "variantes": 5,
+          "largura": 320,
+          "altura": 72,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Disciplina"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "TEXT",
+              "padrao": "Cálculo II"
+            },
+            {
+              "nome": "Mostrar rótulo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Aberto",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "sombra/flutuante",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante",
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Checkbox",
+          "tipo": "conjunto",
+          "descricao": "Marcação independente. Caixa de 20 dentro de uma linha de 44 (o rótulo também marca). Marcado = caixa cheia em texto 1 com visto; Misto = traço, para \"alguns marcados\" em listas. Sem cobre: marcado não é ação principal. Para tarefas, use o Nó da linha de tarefa.",
+          "variantes": 12,
+          "largura": 192,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Lembrar deste aparelho"
+            },
+            {
+              "nome": "Mostrar rótulo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Marcado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim",
+                "Misto"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Rádio",
+          "tipo": "conjunto",
+          "descricao": "Uma escolha entre opções que se excluem (2 a 5). Círculo de 20 numa linha de 44; selecionado = anel e ponto em texto 1. Usado no bloco \"Precisa da sua decisão\" da proposta do assistente.",
+          "variantes": 8,
+          "largura": 169,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Mover só esta tarefa"
+            },
+            {
+              "nome": "Mostrar rótulo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Selecionado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "foco/anel",
+            "fundo/superficie-2",
+            "raio/total",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Toggle",
+          "tipo": "conjunto",
+          "descricao": "Liga e desliga com efeito imediato (módulos, avisos, tema). Rótulo à esquerda, trilho de 40 × 24 à direita, linha de 44. Ligado = trilho cheio em texto 1 e botão à direita: posição e preenchimento, nunca só cor. Se a mudança precisa de Salvar, use Checkbox.",
+          "variantes": 8,
+          "largura": 320,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Avisos no celular"
+            },
+            {
+              "nome": "Mostrar rótulo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Ligado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "raio/total",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Chip",
+          "tipo": "conjunto",
+          "descricao": "Filtro e escolha de tipo (filtros de Tarefas, tipos na captura: tarefa, nota, gasto, evento). Pílula de 32 dentro de alvo de 44. Selecionado = superfície 2, visto e peso 600, sem cor. Contagem em mono, opcional.",
+          "variantes": 8,
+          "largura": 67,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Tarefa"
+            },
+            {
+              "nome": "Contagem",
+              "tipo": "TEXT",
+              "padrao": "12"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Mostrar contagem",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/nota",
+              "preferidos": []
+            },
+            {
+              "nome": "Selecionado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/total",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Tag",
+          "tipo": "conjunto",
+          "descricao": "Etiqueta de estado, não clicável, 24 px. Cada tom tem ícone de forma própria (triângulo = alerta, octógono = perigo, círculo com visto = sucesso, círculo com i = info) e o texto diz o estado. Fundo tingido só aqui e em avisos, nunca em linha de lista.",
+          "variantes": 5,
+          "largura": 73,
+          "altura": 24,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Status"
+            },
+            {
+              "nome": "Tom",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Neutro",
+                "Sucesso",
+                "Alerta",
+                "Perigo",
+                "Info"
+              ],
+              "padrao": "Neutro"
+            }
+          ],
+          "variaveis": [
+            "espaco/4",
+            "espaco/8",
+            "estado/alerta",
+            "estado/alerta-sutil",
+            "estado/info",
+            "estado/info-sutil",
+            "estado/perigo",
+            "estado/perigo-sutil",
+            "estado/sucesso",
+            "estado/sucesso-sutil",
+            "fundo/superficie-2",
+            "raio/sm",
+            "texto/2"
+          ],
+          "estilosTexto": [
+            "Legenda"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Prioridade",
+          "tipo": "conjunto",
+          "descricao": "Prioridade em barras (1, 2 ou 3 cheias) + o nome do nível. Só Urgente usa cor de perigo, e troca as barras pelo triângulo de alerta. O nome do nível sempre aparece.",
+          "variantes": 4,
+          "largura": 52,
+          "altura": 24,
+          "props": [
+            {
+              "nome": "Nível",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Baixa",
+                "Média",
+                "Alta",
+                "Urgente"
+              ],
+              "padrao": "Baixa"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/2",
+            "espaco/4",
+            "estado/perigo",
+            "raio/xs",
+            "texto/2"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Avatar",
+          "tipo": "conjunto",
+          "descricao": "Pessoa ou cliente: iniciais em neutro (sem cor por pessoa) ou ícone quando não há nome. 24 em listas densas, 32 em linhas, 44 em fichas e no cabeçalho. Foto, quando houver, entra como preenchimento de imagem.",
+          "variantes": 6,
+          "largura": 24,
+          "altura": 24,
+          "props": [
+            {
+              "nome": "Iniciais",
+              "tipo": "TEXT",
+              "padrao": "AP"
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Iniciais",
+                "Ícone"
+              ],
+              "padrao": "Iniciais"
+            },
+            {
+              "nome": "Tamanho",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "24",
+                "32",
+                "44"
+              ],
+              "padrao": "24"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "fundo/superficie-2",
+            "raio/total",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Rótulo",
+            "Subtítulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Segmentado/Item",
+          "tipo": "conjunto",
+          "descricao": "Item do Segmentado. 40 px dentro do contêiner de 44: a área de toque inclui o respiro de 2 px. Selecionado = fundo do app, borda forte e peso 600.",
+          "variantes": 8,
+          "largura": 85,
+          "altura": 40,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Semana"
+            },
+            {
+              "nome": "Selecionado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/16",
+            "foco/anel",
+            "fundo/app",
+            "raio/md",
+            "raio/sm",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Segmentado",
+          "tipo": "componente",
+          "descricao": "Troca de vista no mesmo conteúdo, 2 a 4 opções (Dia, Semana, Mês). Para trocar de conteúdo, use Abas. Setas do teclado movem a seleção.",
+          "variantes": 1,
+          "largura": 209,
+          "altura": 44,
+          "props": [],
+          "variaveis": [
+            "borda/forte",
+            "espaco/16",
+            "espaco/2",
+            "fundo/app",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Abas/Item",
+          "tipo": "conjunto",
+          "descricao": "Aba de 44 px. Selecionada = peso 600 e traço de 2 px em texto 1 embaixo (forma e peso, nunca cobre). Contagem em mono, opcional.",
+          "variantes": 8,
+          "largura": 73,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Kanban"
+            },
+            {
+              "nome": "Contagem",
+              "tipo": "TEXT",
+              "padrao": "12"
+            },
+            {
+              "nome": "Mostrar contagem",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Selecionada",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desabilitado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "espaco/12",
+            "espaco/8",
+            "foco/anel",
+            "fundo/superficie",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Abas",
+          "tipo": "componente",
+          "descricao": "Troca de conteúdo dentro de um módulo (Tarefas: Hoje, Kanban, Calendário, Lista). Fio de 1 px sob a barra; a aba ativa leva o traço de 2 px. Com mais abas que a largura, a barra rola na horizontal.",
+          "variantes": 1,
+          "largura": 640,
+          "altura": 45,
+          "props": [],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        }
+      ]
+    },
+    {
+      "nome": "Listas, progresso e retorno",
+      "componentes": [
+        {
+          "nome": "Lista/Linha",
+          "tipo": "conjunto",
+          "descricao": "Linha de lista sem sequência (Clientes, Notas, Configurações, folha Mais). 44 px no desktop e 48 no celular; 56 com descrição. Selecionada (lista e detalhe lado a lado) = superfície 2 + contorno em borda forte. Valor em mono à direita. Listas com ordem ou horário usam Tarefa/Linha, com o fio.",
+          "variantes": 10,
+          "largura": 700,
+          "altura": 56,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Ana Paula Ribeiro"
+            },
+            {
+              "nome": "Descrição",
+              "tipo": "TEXT",
+              "padrao": "Cliente · 3 projetos ativos"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "TEXT",
+              "padrao": "R$ 1.240,00"
+            },
+            {
+              "nome": "Mostrar ícone",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar descrição",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar valor",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Mostrar seta",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/pessoa",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Selecionada",
+                "Desabilitada"
+              ],
+              "padrao": "Padrão"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/12",
+            "espaco/8",
+            "foco/anel",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte",
+            "Corpo pequeno",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Tabela/Cabeçalho",
+          "tipo": "componente",
+          "descricao": "Cabeçalho de tabela: Legenda em texto 3, sem caixa alta; números alinhados à direita como as células. Edite os títulos direto na instância.",
+          "variantes": 1,
+          "largura": 700,
+          "altura": 32,
+          "props": [],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "tamanho/linha-tabela",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Legenda"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Tabela/Linha",
+          "tipo": "conjunto",
+          "descricao": "Linha de tabela (Finanças, Investimentos, CRM). Leitura: 32 px. Clicável: 44 px, com Hover e Foco. Números e datas em mono, valores à direita; sinal escrito (− R$ 45,00, + R$ 2.300,00), sem cor para entrada ou saída.",
+          "variantes": 4,
+          "largura": 700,
+          "altura": 32,
+          "props": [
+            {
+              "nome": "Data",
+              "tipo": "TEXT",
+              "padrao": "17/11"
+            },
+            {
+              "nome": "Descrição",
+              "tipo": "TEXT",
+              "padrao": "Mercado Bom Preço"
+            },
+            {
+              "nome": "Categoria",
+              "tipo": "TEXT",
+              "padrao": "Alimentação"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "TEXT",
+              "padrao": "− R$ 45,00"
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Leitura",
+                "Clicável"
+              ],
+              "padrao": "Leitura"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "foco/anel",
+            "fundo/superficie",
+            "raio/sm",
+            "tamanho/alvo",
+            "tamanho/linha-tabela",
+            "texto/1",
+            "texto/2",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Tabela/Total",
+          "tipo": "componente",
+          "descricao": "Linha de total: fio de 1 px em borda forte em cima, rótulo em peso 600 e valor em Número/M à direita.",
+          "variantes": 1,
+          "largura": 700,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Total do mês"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "TEXT",
+              "padrao": "− R$ 1.240,00"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/12",
+            "espaco/16",
+            "tamanho/alvo",
+            "texto/1",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Número/M",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Progresso/Barra",
+          "tipo": "conjunto",
+          "descricao": "Progresso com meta (envelope de gastos, horas de estudo). A fração em mono vem sempre escrita acima do trilho de 4 px. Perto do limite e Acima do limite somam ícone + mensagem; a cor só reforça. Fração e mensagem são texto da variante: edite direto na instância.",
+          "variantes": 7,
+          "largura": 320,
+          "altura": 30,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Mercado"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Normal",
+                "Perto do limite",
+                "Acima do limite"
+              ],
+              "padrao": "Normal"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "0",
+                "25",
+                "50",
+                "75",
+                "100",
+                "90"
+              ],
+              "padrao": "0"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/4",
+            "espaco/8",
+            "estado/alerta",
+            "estado/perigo",
+            "raio/total",
+            "texto/1",
+            "texto/2"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Progresso/Anel",
+          "tipo": "conjunto",
+          "descricao": "Progresso sem meta de valor (subtarefas, etapas): anel ao lado da fração em mono, sempre escrita. 16 px em linhas, 24 em cartões. A fração é texto da variante: edite direto na instância.",
+          "variantes": 10,
+          "largura": 71,
+          "altura": 18,
+          "props": [
+            {
+              "nome": "Mostrar fração",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Tamanho",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "16",
+                "24"
+              ],
+              "padrao": "16"
+            },
+            {
+              "nome": "Valor",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "0",
+                "25",
+                "50",
+                "75",
+                "100"
+              ],
+              "padrao": "0"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/8",
+            "texto/1",
+            "texto/2"
+          ],
+          "estilosTexto": [
+            "Número/M",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Skeleton",
+          "tipo": "conjunto",
+          "descricao": "Carregando: formas em superfície 2, sem brilho, sem gradiente. Só aparece depois de 300 ms; com movimento reduzido fica parado. O leitor de tela anuncia \"Carregando\". Passou de 10 s: mostre o Estado vazio de erro.",
+          "variantes": 3,
+          "largura": 700,
+          "altura": 56,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Linha de tarefa",
+                "Texto",
+                "Cartão"
+              ],
+              "padrao": "Linha de tarefa"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/8",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/xs",
+            "traco/fino"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Estado vazio",
+          "tipo": "conjunto",
+          "descricao": "Tela ou área sem conteúdo. Sempre diz o que aconteceu e o próximo passo, com uma ação. Vazio usa o fio tracejado (ainda não aconteceu); Tudo concluído, o nó feito. Os textos são da variante: edite direto na instância.",
+          "variantes": 4,
+          "largura": 480,
+          "altura": 264,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Vazio",
+                "Sem resultados",
+                "Erro",
+                "Tudo concluído"
+              ],
+              "padrao": "Vazio"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/16",
+            "espaco/32",
+            "espaco/8",
+            "estado/perigo",
+            "fundo/app",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Rótulo",
+            "Subtítulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Aviso",
+          "tipo": "conjunto",
+          "descricao": "Faixa de aviso dentro da página (integração caiu, importação, backup). Único lugar, com a Tag, onde o fundo tingido de estado aparece. Ícone de forma própria + título que diz o fato + texto com a consequência. Os textos são da variante: edite direto na instância.",
+          "variantes": 4,
+          "largura": 700,
+          "altura": 74,
+          "props": [
+            {
+              "nome": "Tom",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Info",
+                "Sucesso",
+                "Alerta",
+                "Perigo"
+              ],
+              "padrao": "Info"
+            }
+          ],
+          "variaveis": [
+            "espaco/12",
+            "espaco/16",
+            "espaco/4",
+            "espaco/8",
+            "estado/alerta",
+            "estado/alerta-sutil",
+            "estado/info",
+            "estado/info-sutil",
+            "estado/perigo",
+            "estado/perigo-sutil",
+            "estado/sucesso",
+            "estado/sucesso-sutil",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Toast",
+          "tipo": "conjunto",
+          "descricao": "Confirmação curta de algo que já aconteceu, com Desfazer quando der. Fica 6 s (10 s com ação) e pausa com ponteiro ou foco; nunca some com erro. Desktop: canto inferior esquerdo; celular: acima da barra inferior, largura total. Mensagem é texto da variante: edite direto na instância.",
+          "variantes": 4,
+          "largura": 440,
+          "altura": 54,
+          "props": [
+            {
+              "nome": "Tom",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Neutro",
+                "Sucesso",
+                "Alerta",
+                "Perigo"
+              ],
+              "padrao": "Neutro"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/16",
+            "espaco/4",
+            "espaco/8",
+            "estado/alerta",
+            "estado/perigo",
+            "estado/sucesso",
+            "fundo/superficie-2",
+            "raio/md",
+            "sombra/flutuante",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Rótulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Dica",
+          "tipo": "conjunto",
+          "descricao": "Nome de botões só com ícone e da sidebar recolhida. Aparece ao passar o ponteiro (500 ms) e ao focar; some com Esc. Nunca guarda informação que não esteja em outro lugar.",
+          "variantes": 2,
+          "largura": 68,
+          "altura": 26,
+          "props": [
+            {
+              "nome": "Texto",
+              "tipo": "TEXT",
+              "padrao": "Capturar"
+            },
+            {
+              "nome": "Atalho",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Não",
+                "Sim"
+              ],
+              "padrao": "Não"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/sm",
+            "sombra/flutuante",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Número/P"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Assistente",
+      "componentes": [
+        {
+          "nome": "IA/Alteração",
+          "tipo": "conjunto",
+          "descricao": "Uma linha do diff da proposta, presa ao fio. Proposta: fio e nó tracejados (ainda não aconteceu), com o glifo do tipo em mono (+ criada, → movida, ~ alterada, − removida); o antes vem riscado em texto 3 e o depois em texto 1, valores em mono. Aplicada: fio contínuo, nó feito e Desfazer. Desligue Fio acima na primeira linha e Fio abaixo na última. O detalhe é texto da variante: edite direto na instância.",
+          "variantes": 8,
+          "largura": 600,
+          "altura": 58,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Reunião de alinhamento com a Ana"
+            },
+            {
+              "nome": "Fio acima",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Fio abaixo",
+              "tipo": "BOOLEAN",
+              "padrao": "true"
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Criada",
+                "Movida",
+                "Alterada",
+                "Removida"
+              ],
+              "padrao": "Criada"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Proposta",
+                "Aplicada"
+              ],
+              "padrao": "Proposta"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/16",
+            "espaco/2",
+            "espaco/8",
+            "fundo/app",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte",
+            "Corpo forte riscado",
+            "Corpo pequeno",
+            "Número/P",
+            "Número/P riscado",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "IA/Proposta",
+          "tipo": "conjunto",
+          "descricao": "Cartão de proposta do assistente: documento, não bolha. Único contêiner com contorno inteiro em borda forte, para \"pendente de você\" se reconhecer de longe; depois de aplicada, a borda cai para sutil. Ordem: cabeçalho com número e resumo em mono, pedido citado, frase de resumo, o diff no fio tracejado, decisão (se houver), a garantia escrita e o rodapé. Com decisão aberta, Confirmar fica desabilitado com o motivo ao lado. Celular: Confirmar e Editar lado a lado em 48 px, Cancelar abaixo. Os textos são da variante: edite direto na instância.",
+          "variantes": 8,
+          "largura": 640,
+          "altura": 454,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Pendente",
+                "Com decisão",
+                "Aplicada",
+                "Erro"
+              ],
+              "padrao": "Pendente"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/2",
+            "espaco/20",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "estado/perigo-sutil",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/lg",
+            "raio/md",
+            "raio/total",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo forte",
+            "Corpo pequeno",
+            "Legenda",
+            "Número/P",
+            "Número/P riscado",
+            "Rótulo",
+            "Subtítulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "IA/Mensagem",
+          "tipo": "conjunto",
+          "descricao": "Conversa com o assistente. Você: bolha em superfície 2, alinhada à direita, até 400 px; anexo e voz mostram o arquivo ou a duração, e a voz diz onde foi transcrita. Assistente: sem bolha, texto corrido com o ícone do nó; ações que mudam dados nunca vêm na mensagem, vêm no IA/Proposta logo abaixo. Pensando: anel girando (parado com movimento reduzido). Os textos são da variante: edite direto na instância.",
+          "variantes": 6,
+          "largura": 400,
+          "altura": 68,
+          "props": [
+            {
+              "nome": "Autor",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Você",
+                "Assistente"
+              ],
+              "padrao": "Você"
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Texto",
+                "Anexo",
+                "Voz",
+                "Pensando",
+                "Erro"
+              ],
+              "padrao": "Texto"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo forte",
+            "Corpo pequeno",
+            "Legenda",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "IA/Campo",
+          "tipo": "conjunto",
+          "descricao": "Campo do assistente: anexar (PDF, imagem), escrever, falar e enviar. O microfone fica sempre visível: a voz nunca depende só de gesto. Enviar só ativa com texto ou anexo. Gravando: rótulo com ícone + tempo em mono e a transcrição ao vivo; Concluir envia, o x descarta. Botões de 44 no desktop e 48 no celular. Os textos são da variante: edite direto na instância.",
+          "variantes": 12,
+          "largura": 640,
+          "altura": 54,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Vazio",
+                "Foco",
+                "Digitando",
+                "Com anexo",
+                "Gravando",
+                "Desabilitado"
+              ],
+              "padrao": "Vazio"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/2",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Comando/Item",
+          "tipo": "conjunto",
+          "descricao": "Linha da paleta de comandos: 44 px. Resultado: ícone do módulo, título e contexto. Ação: verbo no infinitivo e atalho, se houver. Ativo (setas do teclado ou ponteiro) = fundo + peso 600 + Enter à direita. Título e contexto são texto da variante: edite direto na instância.",
+          "variantes": 4,
+          "largura": 632,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Resultado",
+                "Ação"
+              ],
+              "padrao": "Resultado"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Ativo"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "raio/sm",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Comando/Paleta",
+          "tipo": "conjunto",
+          "descricao": "Paleta Ctrl K: busca em todos os módulos ativos e captura sem sair da tela. Sem texto: ações rápidas e recentes. Com texto: resultados agrupados por módulo, com a contagem em mono, e por último perguntar ao assistente. Sem resultados: oferece criar com o próprio texto. Setas movem, Enter abre, Esc fecha e devolve o foco. No celular é a busca no topo da folha Mais.",
+          "variantes": 3,
+          "largura": 640,
+          "altura": 476,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Sugestões",
+                "Resultados",
+                "Sem resultados"
+              ],
+              "padrao": "Sugestões"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/24",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/sm",
+            "sombra/flutuante",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Legenda",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Navegação e contêineres",
+      "componentes": [
+        {
+          "nome": "Nav/Item",
+          "tipo": "conjunto",
+          "descricao": "Item da sidebar: 44 px. O trilho de 12 px leva o fio da navegação; empilhe sem intervalo para o fio correr contínuo. Ativo = nó cobre no fio + fundo de acento sutil + peso 600 (forma, fundo e peso, nunca só cor). Recolhido: só o ícone, com o nome na Dica ao passar o ponteiro e ao focar. Contagem em mono, opcional.",
+          "variantes": 8,
+          "largura": 236,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Tarefas"
+            },
+            {
+              "nome": "Contagem",
+              "tipo": "TEXT",
+              "padrao": "12"
+            },
+            {
+              "nome": "Mostrar contagem",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/lista",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Ativo"
+              ],
+              "padrao": "Padrão"
+            },
+            {
+              "nome": "Modo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Expandido",
+                "Recolhido"
+              ],
+              "padrao": "Expandido"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "foco/anel",
+            "fundo/superficie",
+            "marca/acento",
+            "marca/acento-sutil",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nav/Grupo",
+          "tipo": "conjunto",
+          "descricao": "Cabeçalho de grupo da sidebar com 15 módulos (Pessoal, Profissional): rótulo em caixa normal, contagem em mono e seta. Recolhe e expande o grupo; o estado fica salvo por pessoa.",
+          "variantes": 6,
+          "largura": 236,
+          "altura": 44,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Pessoal"
+            },
+            {
+              "nome": "Contagem",
+              "tipo": "TEXT",
+              "padrao": "9"
+            },
+            {
+              "nome": "Aberto",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Sim",
+                "Não"
+              ],
+              "padrao": "Sim"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/superficie",
+            "raio/lg",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/2",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P",
+            "Rótulo médio"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nav/Lateral",
+          "tipo": "conjunto",
+          "descricao": "Sidebar do desktop, 248 px (64 recolhida), no fundo do app e separada por fio. Topo fixo: marca, + de captura, Buscar ou capturar (Ctrl K), Hoje e Assistente. Miolo rola sozinho entre topo e rodapé fixos. Com 3 módulos: lista única e o convite \"Ligar módulos\". Com 15: grupos Profissional e Pessoal, recolhíveis, com contagem em mono. Rodapé fixo: Alertas com contador, Configurações e Recolher. O fio corre contínuo pela borda esquerda da navegação; o módulo ativo é o nó cobre.",
+          "variantes": 4,
+          "largura": 248,
+          "altura": 900,
+          "props": [
+            {
+              "nome": "Módulos",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "3",
+                "15"
+              ],
+              "padrao": "3"
+            },
+            {
+              "nome": "Modo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Expandido",
+                "Recolhido"
+              ],
+              "padrao": "Expandido"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/4",
+            "espaco/8",
+            "fundo/app",
+            "fundo/superficie",
+            "marca/acento",
+            "marca/acento-sutil",
+            "marca/sobre-acento",
+            "raio/md",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio",
+            "Título"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nav/Destino",
+          "tipo": "conjunto",
+          "descricao": "Destino da barra inferior: coluna de 78 × 64 com rótulo sempre visível em 12 px. Ativo = nó cobre de 6 px sobre o fio da barra, ícone com traço mais forte e rótulo em peso 600.",
+          "variantes": 3,
+          "largura": 78,
+          "altura": 64,
+          "props": [
+            {
+              "nome": "Rótulo",
+              "tipo": "TEXT",
+              "padrao": "Hoje"
+            },
+            {
+              "nome": "Ícone",
+              "tipo": "INSTANCE_SWAP",
+              "padrao": "Ícone/casa",
+              "preferidos": []
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Ativo",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "espaco/12",
+            "espaco/4",
+            "foco/anel",
+            "marca/acento",
+            "raio/sm",
+            "texto/1",
+            "texto/2",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Legenda forte"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Nav/Barra inferior",
+          "tipo": "conjunto",
+          "descricao": "Barra inferior do celular: 64 px + área segura, cinco colunas de 78 px: Hoje, um destino fixável (padrão: Agenda), o + central, Assistente e Mais. A borda de cima é o fio; o + é o nó que o interrompe: círculo cobre de 56 que sobe 8 px, com 4 px de folga no fundo do app. Toque no + abre a folha de captura; toque longo vai para a voz.",
+          "variantes": 4,
+          "largura": 390,
+          "altura": 98,
+          "props": [
+            {
+              "nome": "Ativo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Hoje",
+                "Agenda",
+                "Assistente",
+                "Mais"
+              ],
+              "padrao": "Hoje"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/12",
+            "espaco/4",
+            "fundo/app",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/total",
+            "sombra/flutuante",
+            "texto/1",
+            "texto/2",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Legenda forte"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Cabeçalho/Página",
+          "tipo": "conjunto",
+          "descricao": "Cabeçalho de página. Desktop raiz: o único título Display da tela + fólio em mono, e as ações do contexto à direita (um Primário no máximo). Interna: Voltar, caminho e título. Celular: título em 22 px; na raiz, busca e o sino de Alertas com contador em mono. Os textos são da variante: edite direto na instância.",
+          "variantes": 4,
+          "largura": 1192,
+          "altura": 102,
+          "props": [
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            },
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Raiz",
+                "Interna"
+              ],
+              "padrao": "Raiz"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/12",
+            "espaco/16",
+            "espaco/24",
+            "espaco/32",
+            "espaco/4",
+            "espaco/8",
+            "marca/acento",
+            "marca/sobre-acento",
+            "raio/md",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Display",
+            "Número/P",
+            "Rótulo",
+            "Título"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Modal/Diálogo",
+          "tipo": "componente",
+          "descricao": "Diálogo do desktop, 480 px, superfície 2, borda forte, raio xl e sombra Modal, sempre sobre o Véu. Título em pergunta, descrição com a consequência e ações à direita, com a principal por último. Foco preso no diálogo; Esc e o x fecham; o foco volta a quem abriu.",
+          "variantes": 1,
+          "largura": 480,
+          "altura": 214,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Excluir 3 tarefas?"
+            },
+            {
+              "nome": "Descrição",
+              "tipo": "TEXT",
+              "padrao": "Elas saem do Hoje e vão para a lixeira. Dá para recuperar por 30 dias."
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "espaco/16",
+            "espaco/24",
+            "espaco/8",
+            "estado/perigo",
+            "estado/perigo-sutil",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/xl",
+            "sombra/modal",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Rótulo",
+            "Título"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Modal"
+          ]
+        },
+        {
+          "nome": "Modal/Folha inferior",
+          "tipo": "componente",
+          "descricao": "Folha inferior do celular (aqui, a captura do +): alça, título, campo já em foco com o microfone visível e os tipos em chips. Raio xl só em cima, sombra Modal, sobre o Véu. Arrastar para baixo ou tocar no véu fecha; com texto digitado, pede para descartar.",
+          "variantes": 1,
+          "largura": 390,
+          "altura": 336,
+          "props": [],
+          "variaveis": [
+            "borda/forte",
+            "espaco/12",
+            "espaco/16",
+            "espaco/32",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "raio/total",
+            "raio/xl",
+            "sombra/modal",
+            "tamanho/alvo",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Número/P",
+            "Rótulo",
+            "Rótulo médio",
+            "Título"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco",
+            "Efeito/Dark/Modal"
+          ]
+        },
+        {
+          "nome": "Modal/Véu",
+          "tipo": "componente",
+          "descricao": "Véu atrás de modal, folha e gaveta sobreposta: fundo do app a 60% no escuro e tinta a 32% no claro. Estique para cobrir a tela. Tocar no véu fecha, exceto com dados não salvos.",
+          "variantes": 1,
+          "largura": 390,
+          "altura": 240,
+          "props": [],
+          "variaveis": [
+            "veu/fundo"
+          ],
+          "estilosTexto": [],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Gaveta",
+          "tipo": "conjunto",
+          "descricao": "Gaveta lateral do desktop, 400 px (o Assistente). Fixa: empurra o conteúdo, fundo do app e fio à esquerda. Sobreposta: em telas estreitas, superfície, borda forte e sombra Modal sobre o Véu (superfície e não superfície 2, para a bolha de você continuar visível). Cabeçalho com abrir em tela cheia e fechar; campo do assistente fixo embaixo.",
+          "variantes": 2,
+          "largura": 400,
+          "altura": 900,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Fixa",
+                "Sobreposta"
+              ],
+              "padrao": "Fixa"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/24",
+            "espaco/4",
+            "espaco/8",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "sombra/modal",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Legenda",
+            "Subtítulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Modal"
+          ]
+        },
+        {
+          "nome": "Cartão/Módulo",
+          "tipo": "conjunto",
+          "descricao": "Cartão de módulo (Dashboard e Configurações): superfície com borda de 1 px, sem sombra, 16 px de respiro. Um número principal em Número/G e uma linha de contexto. O cartão inteiro abre o módulo. Desligado: contorno tracejado (ainda não está em uso) e o convite Ligar. Os textos são da variante: edite direto na instância.",
+          "variantes": 6,
+          "largura": 340,
+          "altura": 132,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Desligado",
+                "Carregando",
+                "Vazio"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/md",
+            "raio/xs",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo",
+            "Corpo pequeno",
+            "Número/G",
+            "Rótulo",
+            "Subtítulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Dados e tempo",
+      "componentes": [
+        {
+          "nome": "Gráfico/Barras",
+          "tipo": "conjunto",
+          "descricao": "Barras de uma série, em tons neutros, ponta arredondada de 4 px presa à base. Colunas: até 7 períodos, o de hoje em texto 1 e peso 600 no rótulo; só hoje e o maior valor ganham número; meta em linha tracejada. Horizontal: categorias com valor em mono à direita. Hover mostra a Dica com data e valor. Sempre há a opção de ver como tabela. A variante Hover ou foco vale para o ponteiro e para o teclado: o gráfico recebe foco e as setas percorrem os pontos com a mesma Dica.",
+          "variantes": 3,
+          "largura": 520,
+          "altura": 270,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Colunas",
+                "Horizontal"
+              ],
+              "padrao": "Colunas"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover ou foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/sm",
+            "sombra/flutuante",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Legenda",
+            "Legenda forte",
+            "Número/P",
+            "Subtítulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Gráfico/Linha",
+          "tipo": "conjunto",
+          "descricao": "Linha de 2 px num eixo só. Realizado em texto 1, contínuo; previsão em texto 2, tracejada (ainda não aconteceu, como no fio). Hoje marcado por linha fina e rótulo; só o ponto de hoje ganha valor (o fim da previsão já está no fólio). Hover: mira vertical, ponto de 8 px com anel da superfície e Dica. Legenda sempre presente com duas séries. A variante Hover ou foco vale para o ponteiro e para o teclado: o gráfico recebe foco e as setas percorrem os pontos com a mesma Dica.",
+          "variantes": 2,
+          "largura": 520,
+          "altura": 302,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover ou foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/16",
+            "espaco/24",
+            "espaco/4",
+            "espaco/8",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/lg",
+            "raio/sm",
+            "sombra/flutuante",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Número/P",
+            "Subtítulo"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Gráfico/Donut",
+          "tipo": "componente",
+          "descricao": "Parte de um todo com até 3 fatias em passos neutros bem distantes (texto 1, texto 3 e o trilho para o resto), separadas por 2 px de folga. Total no centro em Número/G e legenda com valor e porcentagem em mono: a cor nunca é a única pista. Mais de 3 partes: use Gráfico/Barras horizontal.",
+          "variantes": 1,
+          "largura": 520,
+          "altura": 214,
+          "props": [],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/12",
+            "espaco/16",
+            "espaco/32",
+            "espaco/8",
+            "fundo/superficie",
+            "raio/lg",
+            "raio/xs",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Legenda",
+            "Número/G",
+            "Número/P",
+            "Subtítulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Calor/Célula",
+          "tipo": "conjunto",
+          "descricao": "Célula do mapa de calor de Hábitos. Nível 0 não fez (só contorno), 1 versão mínima, 2 feito, 3 além da meta: um matiz só, do claro ao escuro, sempre com legenda em texto. Com número (28 px) traz o dia do mês; Compacta (12 px) serve para 6 meses e 1 ano. Hoje = nó cobre de 6 px (ou anel cobre na compacta).",
+          "variantes": 8,
+          "largura": 28,
+          "altura": 28,
+          "props": [
+            {
+              "nome": "Dia",
+              "tipo": "TEXT",
+              "padrao": "17"
+            },
+            {
+              "nome": "Hoje",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Nível",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "padrao": "0"
+            },
+            {
+              "nome": "Tamanho",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Com número",
+                "Compacta"
+              ],
+              "padrao": "Com número"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "raio/sm",
+            "raio/xs",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Mapa de calor",
+          "tipo": "conjunto",
+          "descricao": "Mapa de calor de um hábito, semana começando na segunda. 3 meses com o número do dia em cada célula; 6 meses compacto (1 ano usa o mesmo desenho com 52 semanas). Legenda sempre em texto e resumo em mono: sequência atual, melhor e constância. Dias futuros ficam vazios.",
+          "variantes": 2,
+          "largura": 460,
+          "altura": 302,
+          "props": [
+            {
+              "nome": "Período",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "3 meses",
+                "6 meses"
+              ],
+              "padrao": "3 meses"
+            }
+          ],
+          "variaveis": [
+            "borda/sutil",
+            "espaco/16",
+            "espaco/2",
+            "espaco/4",
+            "espaco/8",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "raio/sm",
+            "raio/xs",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Kanban/Cartão",
+          "tipo": "conjunto",
+          "descricao": "Cartão do Kanban: a linha de tarefa sem calha e sem número, com elo e data em mono. Sem caixa e sem sombra: os cartões se separam por fio de 1 px dentro da coluna. Arrastando: sobe com superfície 2, borda forte e sombra Flutuante (sem girar). Atrasado: ícone + texto, a cor só reforça.",
+          "variantes": 5,
+          "largura": 280,
+          "altura": 81,
+          "props": [
+            {
+              "nome": "Título",
+              "tipo": "TEXT",
+              "padrao": "Wireframe da página inicial"
+            },
+            {
+              "nome": "Data",
+              "tipo": "TEXT",
+              "padrao": "18/11"
+            },
+            {
+              "nome": "Mostrar prioridade",
+              "tipo": "BOOLEAN",
+              "padrao": "false"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco",
+                "Arrastando",
+                "Atrasado"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/2",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "foco/anel",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "raio/xs",
+            "sombra/flutuante",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte",
+            "Corpo pequeno",
+            "Número/P"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Flutuante"
+          ]
+        },
+        {
+          "nome": "Kanban/Coluna",
+          "tipo": "conjunto",
+          "descricao": "Coluna do Kanban: cada coluna é uma etapa e leva o nó da etapa no cabeçalho (vazado = pendente, agora = em andamento, cheio = concluída), com a contagem em mono e o + para adicionar. Superfície com raio lg, sem sombra.",
+          "variantes": 3,
+          "largura": 304,
+          "altura": 299,
+          "props": [
+            {
+              "nome": "Etapa",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Pendente",
+                "Em andamento",
+                "Concluída"
+              ],
+              "padrao": "Pendente"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/12",
+            "espaco/2",
+            "espaco/4",
+            "espaco/8",
+            "estado/perigo",
+            "fundo/app",
+            "fundo/superficie",
+            "marca/acento",
+            "raio/lg",
+            "raio/md",
+            "raio/sm",
+            "raio/xs",
+            "tamanho/alvo",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo forte",
+            "Corpo pequeno",
+            "Número/P",
+            "Subtítulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Calendário/Célula",
+          "tipo": "conjunto",
+          "descricao": "Célula do calendário do mês. Desktop: fundo do app com fio de 1 px, número em mono e até 2 compromissos (hora em mono) + \"mais\". Celular: 48 × 48, número e até 3 marcadores de 6 px. Hoje = nó cobre + número em Número/M. Selecionada = superfície 2 e contorno forte. A semana começa na segunda.",
+          "variantes": 10,
+          "largura": 160,
+          "altura": 112,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hoje",
+                "Selecionada",
+                "Fora do mês",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            },
+            {
+              "nome": "Plataforma",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Desktop",
+                "Celular"
+              ],
+              "padrao": "Desktop"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie-2",
+            "marca/acento",
+            "raio/lg",
+            "raio/md",
+            "tamanho/linha-celular",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Corpo pequeno",
+            "Legenda",
+            "Número/M",
+            "Número/P"
+          ],
+          "estilosEfeito": [
+            "Efeito/Dark/Foco"
+          ]
+        },
+        {
+          "nome": "Agenda/Agora",
+          "tipo": "componente",
+          "descricao": "Marcador de agora na Agenda (dia e semana): hora em mono, o nó cobre e uma linha fina por toda a largura da coluna de hoje. É a mesma peça do fio, deitada.",
+          "variantes": 1,
+          "largura": 600,
+          "altura": 18,
+          "props": [
+            {
+              "nome": "Hora",
+              "tipo": "TEXT",
+              "padrao": "14:32"
+            }
+          ],
+          "variaveis": [
+            "espaco/4",
+            "marca/acento",
+            "texto/1",
+            "texto/2",
+            "traco/fino"
+          ],
+          "estilosTexto": [
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Agenda/Bloco",
+          "tipo": "conjunto",
+          "descricao": "Bloco de tempo na Agenda. Evento (Google Calendar): superfície e borda sutil. Tarefa do Nexus: fundo do app, borda forte e o nó da tarefa. Proposta do assistente ainda não confirmada: contorno tracejado, sem fundo. A origem vem escrita, com ícone. A altura acompanha a duração (48 px por hora na semana).",
+          "variantes": 9,
+          "largura": 160,
+          "altura": 112,
+          "props": [
+            {
+              "nome": "Tipo",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Evento",
+                "Tarefa",
+                "Proposta"
+              ],
+              "padrao": "Evento"
+            },
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Padrão",
+                "Hover",
+                "Foco"
+              ],
+              "padrao": "Padrão"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/4",
+            "espaco/8",
+            "foco/anel",
+            "fundo/app",
+            "fundo/superficie",
+            "fundo/superficie-2",
+            "raio/md",
+            "raio/sm",
+            "texto/1",
+            "texto/2",
+            "texto/3",
+            "traco/fino",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Número/P",
+            "Rótulo"
+          ],
+          "estilosEfeito": []
+        },
+        {
+          "nome": "Timer",
+          "tipo": "conjunto",
+          "descricao": "Timer circular (Pomodoro, Execução): anel de 2 px que avança a partir do topo, com o nó do estado na ponta (agora cobre rodando, vazado pausado, tracejado na pausa, cheio concluído). Tempo em Número/G e rótulo do bloco. Compacto (64 px) só com o tempo, para cabeçalhos e o modo foco no celular. Os controles ficam fora, em Botões.",
+          "variantes": 10,
+          "largura": 240,
+          "altura": 240,
+          "props": [
+            {
+              "nome": "Estado",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Parado",
+                "Rodando",
+                "Pausado",
+                "Pausa",
+                "Concluído"
+              ],
+              "padrao": "Parado"
+            },
+            {
+              "nome": "Tamanho",
+              "tipo": "VARIANT",
+              "opcoes": [
+                "Grande",
+                "Compacto"
+              ],
+              "padrao": "Grande"
+            }
+          ],
+          "variaveis": [
+            "borda/forte",
+            "borda/sutil",
+            "espaco/4",
+            "fundo/app",
+            "marca/acento",
+            "texto/1",
+            "texto/3",
+            "traco/fio"
+          ],
+          "estilosTexto": [
+            "Legenda",
+            "Número/G",
+            "Número/P"
+          ],
+          "estilosEfeito": []
+        }
+      ]
+    }
+  ]
+}

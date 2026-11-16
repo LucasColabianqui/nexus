@@ -1,0 +1,64 @@
+.elo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--texto-2);
+}
+.elo__ponto {
+  width: 6px;
+  height: 6px;
+  border: var(--traco-fino) solid var(--texto-3);
+  border-radius: 50%;
+}
+
+.secao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: var(--tamanho-alvo);
+  margin: 0;
+}
+.secao__fio {
+  flex: 1;
+  height: var(--traco-fino);
+  background: var(--borda-sutil);
+}
+
+.linha-lista {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 56px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border-radius: var(--raio-md);
+}
+.linha-lista__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.linha-lista__texto > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marcador-agora {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: 18px;
+  color: var(--texto-1);
+}
+.marcador-agora__no {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+}
+.marcador-agora__linha {
+  flex: 1;
+  height: var(--traco-fino);
+  background: var(--marca-acento);
+}
