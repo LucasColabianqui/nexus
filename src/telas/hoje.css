@@ -51,6 +51,10 @@
     grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
   }
 }
+/* Com a gaveta do assistente fixa ao lado (≥ 1440), o Hoje fica numa coluna só, como no Figma. */
+.moldura:has(> .gaveta--fixa) .hoje__colunas {
+  grid-template-columns: minmax(0, 1fr);
+}
 .hoje__principal,
 .hoje__lateral {
   display: flex;

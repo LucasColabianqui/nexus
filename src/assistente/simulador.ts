@@ -1,0 +1,619 @@
+/**
+ * Simulador do assistente (até existir o modelo de verdade). PURO: lê o estado e o "agora" e devolve a resposta
+ * (mensagens e, se for o caso, uma Proposta). Nunca muda dados: toda mudança sai como proposta para o Confirmar.
+ *
+ * O que ele entende:
+ *  - "Monte meu dia" (hoje) e "Monte meu dia de amanhã" / "Planejar amanhã": move o que o pedido ou o Google dizem,
+ *    encaixa o atrasado, traz tarefas da semana se o dia está leve, cria um bloco de estudo para a próxima prova
+ *    e transforma conflitos de horário em decisões, com opções que caem em horários livres de verdade.
+ *  - "A reunião com a Ana passou para quarta às 10h" sozinho: só a mudança (e o conflito, se houver).
+ *  - "gastei 45 no mercado" / "recebi 1600 da bolsa": proposta de lançamento (Finanças).
+ *  - "quanto gastei no mercado?": com os valores fechados, pergunta antes e libera só nesta conversa.
+ *  - Criar evento no Google: explica que a v1 só lê o Google Calendar e oferece uma tarefa no Nexus.
+ *  - O resto: resposta útil, sem nunca dizer que mudou algo.
+ */
+import { alteracoesEfetivas, type Alteracao, type Decisao, type Mensagem, type OpcaoDecisao, type Proposta, type TipoMensagem } from '../dados/assistente'
+import { alterarTarefa, criarTarefa } from '../dados/alteracoes'
+import type { Evento } from '../dados/agenda'
+import { adicionarDias, dataCurta, diasEntre, dinheiro, duracao, horaMin, isoData, momento, novoId, paraMinutos } from '../dados/formato'
+import { envelopeDaCategoria, type Lancamento } from '../dados/financas'
+import { reduzir, type Estado } from '../dados/loja'
+import type { Tarefa } from '../dados/tarefas'
+import { categoriaDaPergunta, lerCategoria, lerCompromisso, lerDia, lerHora, lerValor, normalizar, palavras } from './entender'
+import {
+  BLOCO_MINIMO,
+  diaMontado,
+  diaNaAgenda,
+  estaLivre,
+  hhmm,
+  INICIO_DIA,
+  intervaloDaTarefa,
+  lacunas,
+  maiuscula,
+  naSuaDia,
+  noDia,
+  nomeDoDia,
+  ocupados,
+  planejado,
+  primeiroEncaixe,
+  quando,
+  sobrepoe,
+  type Intervalo,
+} from './tempo'
+
+export interface Resposta {
+  mensagens: Mensagem[]
+  proposta?: Proposta
+}
+
+/** Uma proposta nunca passa de 20 alterações, contando a de cada decisão (ESPECIFICACAO-V1, 4.3). */
+export const MAXIMO_ALTERACOES = 20
+/** Duração do bloco de estudo que o assistente cria. */
+const BLOCO_ESTUDO = 45
+
+interface Contexto {
+  e: Estado
+  texto: string
+  n: string
+  agora: Date
+  hoje: string
+  em: string
+  base: string
+  seq: number
+}
+
+export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+
+function juntar(itens: string[]): string {
+  if (itens.length <= 1) return itens.join('')
+  return `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
+}
+
+/**
+ * Frase de resumo do cartão, calculada das alterações que valem agora (depois de Editar e das decisões):
+ * "3 mudanças na sua terça e na quarta". Propostas que não organizam um dia usam o resumo guardado.
+ */
+export function fraseDaProposta(p: Proposta): string {
+  if (!p.dia) return p.resumo
+  const efetivas = alteracoesEfetivas(p)
+  if (!efetivas.length) {
+    return p.decisoes.length ? `${plural(p.decisoes.length, 'decisão', 'decisões')} ${naSuaDia(p.dia)}` : 'Nenhuma mudança na proposta'
+  }
+  const dias = [...new Set(efetivas.flatMap((a) => a.dias ?? [p.dia!]))].sort()
+  const ordem = dias.includes(p.dia) ? [p.dia, ...dias.filter((d) => d !== p.dia)] : dias
+  return `${plural(efetivas.length, 'mudança', 'mudanças')} ${juntar([naSuaDia(ordem[0]), ...ordem.slice(1).map(noDia)])}`
+}
+
+function mensagem(c: Contexto, texto: string, tipo: TipoMensagem = 'texto', propostaId?: string): Mensagem {
+  c.seq += 1
+  return { id: `${c.base}-m${c.seq}`, autor: 'assistente', tipo, texto, propostaId, em: c.em }
+}
+
+function so(c: Contexto, texto: string, tipo: TipoMensagem = 'texto'): Resposta {
+  return { mensagens: [mensagem(c, texto, tipo)] }
+}
+
+function comProposta(c: Contexto, texto: string, p: Omit<Proposta, 'id' | 'numero' | 'estado' | 'removidas' | 'criadaEm' | 'pedido'>): Resposta {
+  const id = `${c.base}-p`
+  // Ids estáveis (derivados da base): a mesma entrada gera a mesma proposta.
+  let k = 0
+  const reid = (a: Alteracao): Alteracao => ({ ...a, id: `${id}-a${++k}` })
+  const proposta: Proposta = {
+    ...p,
+    id,
+    numero: c.e.assistente.numero + 1,
+    pedido: c.texto.trim(),
+    estado: 'aberta',
+    removidas: [],
+    criadaEm: c.em,
+    alteracoes: p.alteracoes.map(reid),
+    decisoes: p.decisoes.map((d, i) => ({
+      ...d,
+      id: `${id}-d${i + 1}`,
+      opcoes: d.opcoes.map((o, j) => ({ ...o, id: `${id}-d${i + 1}-o${j + 1}`, alteracoes: o.alteracoes.map(reid) })),
+    })),
+  }
+  return { mensagens: [mensagem(c, texto), mensagem(c, '', 'proposta', id)], proposta }
+}
+
+/** "Montei pelos dados salvos às 13:10, porque o Google Calendar não respondeu agora." (vazio com a agenda em dia) */
+function notaDaSincronizacao(e: Estado, verbo: string): string {
+  const s = e.agenda.sincronizacao
+  if (s.estado === 'ok') return ''
+  const porque = s.estado === 'desconectado' ? 'o Google Calendar está desconectado' : 'o Google Calendar não respondeu agora'
+  return `${verbo} pelos dados salvos${s.salvoAs ? ` às ${s.salvoAs}` : ''}, porque ${porque}.`
+}
+
+/** Resposta do assistente ao texto, lendo o estado. `base` dá os ids (padrão: um id novo). */
+export function responder(e: Estado, texto: string, agora: Date, base: string = novoId('r')): Resposta {
+  const c: Contexto = { e, texto, n: normalizar(texto), agora, hoje: isoData(agora), em: momento(agora), base, seq: 0 }
+  const n = c.n
+
+  if (/^\s*pode (ver|ler) os valores/.test(n)) return depoisDeLiberar(c)
+  if (perguntaValores(n)) return responderValores(c, texto)
+  if (/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(n)) return propostaDinheiro(c)
+  if (pedeEvento(n)) return respostaEvento(c)
+  if (/\bmont\w*\b.*\bdia\b|\bplanej\w*\b.*\b(dia|amanha|hoje|semana)\b|\borganiz\w*\b.*\bdia\b/.test(n)) {
+    return montarDia(c, { amanha: /\bamanha\b/.test(n), completo: true })
+  }
+  if (movimentosDoPedido(c, c.e).length) return montarDia(c, { amanha: false, completo: false })
+  if (/\b(obrigad[oa]|valeu)\b/.test(n)) return so(c, 'De nada! Se precisar, é só pedir.')
+  if (/^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b/.test(n)) {
+    return so(c, `Oi, ${e.config.nome}! Posso montar o seu dia, planejar o de amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. O que você precisa?`)
+  }
+  return so(
+    c,
+    'Ainda não sei fazer isso por aqui. Posso montar o seu dia (“Monte meu dia”), planejar amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. Não mudei nada.',
+  )
+}
+
+// ---------------------------------------------------------------- dinheiro
+
+function perguntaValores(n: string): boolean {
+  return (
+    (/\bquanto\b/.test(n) && /\b(gastei|gasto|gastos|paguei|recebi|ganhei|sobrou|sobra|tenho|custou|devo|entrou)\b/.test(n)) ||
+    /\b(saldo|extrato)\b/.test(n) ||
+    /\b(total|soma) (de |dos |do )?(gastos|lancamentos)\b/.test(n)
+  )
+}
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+
+function responderValores(c: Contexto, pergunta: string): Resposta {
+  const { e, hoje } = c
+  if (!e.config.assistente.lerValoresFinancas && !e.assistente.valoresLiberados) {
+    return so(
+      c,
+      'Para responder, preciso ver os valores das suas Finanças, e eles estão fechados para mim (Configurações > Assistente). Posso ver só nesta conversa?',
+      'permissao',
+    )
+  }
+  const n = normalizar(pergunta)
+  const receita = /\b(recebi|ganhei|entrou|receita)\b/.test(n)
+  let de = hoje.slice(0, 8) + '01'
+  let ate = hoje
+  let periodo = `em ${MESES[Number(hoje.slice(5, 7)) - 1]}`
+  if (/\bhoje\b/.test(n)) [de, periodo] = [hoje, 'hoje']
+  else if (/\bontem\b/.test(n)) [de, ate, periodo] = [adicionarDias(hoje, -1), adicionarDias(hoje, -1), 'ontem']
+  else if (/\bsemana\b/.test(n)) [de, periodo] = [adicionarDias(hoje, -6), 'nos últimos 7 dias']
+  else if (/\bmes passado\b/.test(n)) {
+    const fimAnterior = adicionarDias(hoje.slice(0, 8) + '01', -1)
+    ;[de, ate, periodo] = [fimAnterior.slice(0, 8) + '01', fimAnterior, `em ${MESES[Number(fimAnterior.slice(5, 7)) - 1]}`]
+  }
+  const cat = categoriaDaPergunta(pergunta)
+  const env = cat?.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : undefined
+  const daCategoria = (l: Lancamento) =>
+    !cat || (env ? l.envelopeId === env.id : false) || normalizar(l.descricao).includes(normalizar(cat.descricao)) || (!cat.envelope && l.categoria === cat.categoria)
+  const lancs = e.financas.lancamentos.filter((l) => l.data >= de && l.data <= ate && (receita ? l.valorCentavos > 0 : l.valorCentavos < 0) && daCategoria(l))
+  const total = lancs.reduce((s, l) => s + Math.abs(l.valorCentavos), 0)
+  const alvo = cat ? ` em ${cat.descricao}` : ''
+  if (!lancs.length) return so(c, `Não achei ${receita ? 'receitas' : 'gastos'}${cat ? ` com ${cat.descricao.toLowerCase()}` : ''} ${periodo}.`)
+  return so(c, `${maiuscula(periodo)}, você ${receita ? 'recebeu' : 'gastou'} ${dinheiro(total)}${alvo} (${plural(lancs.length, 'lançamento', 'lançamentos')}).`)
+}
+
+/** Depois de "Liberar só nesta conversa": responde a pergunta que tinha ficado esperando. */
+function depoisDeLiberar(c: Contexto): Resposta {
+  if (!c.e.assistente.valoresLiberados) return so(c, 'Os valores de Finanças continuam fechados para mim. Nada mudou.')
+  const conversa = c.e.assistente.conversa
+  const iPermissao = conversa.map((m) => m.tipo).lastIndexOf('permissao')
+  const pergunta = conversa
+    .slice(0, Math.max(0, iPermissao))
+    .reverse()
+    .find((m) => m.autor === 'voce' && perguntaValores(normalizar(m.texto ?? '')))
+  if (!pergunta?.texto) return so(c, 'Combinado: nesta conversa eu vejo os valores de Finanças. O que você quer saber?')
+  return responderValores(c, pergunta.texto)
+}
+
+function propostaDinheiro(c: Contexto): Resposta {
+  const { e, n, hoje, agora } = c
+  const receita = /\b(recebi|ganhei)\b/.test(n)
+  const valor = lerValor(c.texto)
+  if (valor.centavos === undefined || valor.aproximado) {
+    return so(c, `Quanto foi, exatamente? Me diga o valor (por exemplo, “${receita ? 'recebi 1600 da bolsa' : 'gastei 45 no mercado'}”) que eu preparo o lançamento. Nada foi registrado.`)
+  }
+  const cat = lerCategoria(c.texto, receita)
+  const data = /\banteontem\b/.test(n) ? adicionarDias(hoje, -2) : /\bontem\b/.test(n) ? adicionarDias(hoje, -1) : hoje
+  const hora = data === hoje ? horaMin(agora) : undefined
+  const envelope = receita ? undefined : cat.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : envelopeDaCategoria(e.financas, cat.categoria)
+  const id = `l-${c.base}`
+  const valorCentavos = receita ? valor.centavos : -valor.centavos
+  const lancamento: Lancamento = { id, versao: 1, descricao: cat.descricao, categoria: cat.categoria, envelopeId: envelope?.id, valorCentavos, data, hora, origem: 'assistente' }
+  const detalhe = [dinheiro(valorCentavos, { sinal: true }), cat.categoria, envelope && `envelope ${envelope.nome}`, data === hoje ? `hoje ${hora}` : `${nomeDoDia(data)}, ${dataCurta(data)}`]
+    .filter(Boolean)
+    .join(' · ')
+  const alt: Alteracao = {
+    id: novoId('alt'),
+    tipo: 'criada',
+    rotulo: cat.descricao,
+    detalhe,
+    acao: { tipo: 'financas/lancar', lancamento },
+    inversa: { tipo: 'financas/excluir', id },
+    alvo: { colecao: 'lancamentos', id },
+  }
+  const oQue = receita ? `uma receita de ${dinheiro(valorCentavos)} de ${cat.descricao}` : `um gasto de ${dinheiro(valor.centavos)} em ${cat.descricao}`
+  const daCategoria = cat.categoria !== cat.descricao ? ` (${cat.categoria})` : ''
+  return comProposta(c, `Entendi ${oQue}${daCategoria}. Confira e confirme: nada é registrado antes disso.`, {
+    resumo: receita ? `Receita de ${dinheiro(valorCentavos)} de ${cat.descricao}` : `Gasto de ${dinheiro(valor.centavos)} em ${cat.descricao}`,
+    alteracoes: [alt],
+    decisoes: [],
+    avisoAplicada: receita ? `Receita registrada: ${dinheiro(valorCentavos, { sinal: true })} de ${cat.descricao}.` : `Gasto registrado: ${dinheiro(valorCentavos)} em ${cat.descricao}.`,
+  })
+}
+
+// ---------------------------------------------------------------- Google Calendar (só leitura na v1)
+
+function pedeEvento(n: string): boolean {
+  const verbo = /\b(cri\w*|marc\w*|agend\w*|coloc\w*|adicion\w*|bot\w*|poe|ponha|mud\w*|remarc\w*|apag\w*|exclu\w*|cancel\w*)\b/
+  if (/\b(google|calendario)\b/.test(n) && verbo.test(n)) return true
+  return /\b(cri\w*|marc\w*|agend[ae]r?|coloc\w*|adicion\w*|bot\w*)\b/.test(n) && /\b(evento|reuniao|consulta|compromisso|encontro|entrevista)\b/.test(n)
+}
+
+function respostaEvento(c: Contexto): Resposta {
+  const { e, hoje } = c
+  const intro = 'Na v1 eu só leio o Google Calendar: não crio nem mudo eventos lá.'
+  const titulo = lerCompromisso(c.texto)
+  const dia = lerDia(c.texto, hoje)
+  const hora = lerHora(c.texto)
+  if (!titulo || !dia) return so(c, `${intro} Se quiser, crio uma tarefa no Nexus para não esquecer: me diga o que é, o dia e a hora.`)
+  const dur = 60
+  let aviso = ''
+  if (hora) {
+    const ini = paraMinutos(hora)
+    const choque = ocupados(e, dia, c.agora).find((o) => o.origem !== 'agora' && sobrepoe(o, { ini, fim: ini + dur }))
+    if (choque) aviso = ` Nesse horário você já tem “${choque.titulo}” (${hhmm(choque.ini)}–${hhmm(choque.fim)}).`
+    const sinc = notaDaSincronizacao(e, 'Conferi a agenda')
+    if (sinc) aviso += ` ${sinc}`
+  }
+  const tarefa: Tarefa = {
+    id: `t-${c.base}-1`,
+    versao: 1,
+    titulo,
+    area: 'Compromissos',
+    etapa: 'pendente',
+    prazo: dia,
+    hora,
+    duracaoMin: dur,
+    paraHoje: dia === hoje,
+    ordemHoje: dia === hoje ? proximaOrdem(e, hora) : undefined,
+    subtarefas: [],
+    criadaPor: 'assistente',
+    criadaEm: c.em,
+  }
+  return comProposta(c, `${intro} Posso criar uma tarefa no Nexus no mesmo horário, para você não esquecer.${aviso}`, {
+    resumo: dia === hoje ? 'Uma tarefa para hoje' : `Uma tarefa ${noDia(dia)}, ${dataCurta(dia)}`,
+    alteracoes: [criarTarefa(tarefa, { detalhe: `${quando(dia, hora)} · ${duracao(dur)}` })],
+    decisoes: [],
+  })
+}
+
+// ---------------------------------------------------------------- Monte meu dia
+
+const ativa = (t: Tarefa) => !t.removidaEm && t.etapa !== 'concluida'
+
+function proximaOrdem(e: Estado, hora?: string): number {
+  const doDia = e.tarefas.itens.filter((t) => t.paraHoje && !t.removidaEm)
+  const fim = Math.max(0, ...doDia.map((t) => t.ordemHoje ?? 0)) + 1
+  if (!hora) return fim
+  // Com hora marcada, entra antes da primeira pendente que tem hora mais tarde (a lista do Hoje segue o relógio).
+  const depois = doDia
+    .filter((t) => t.etapa === 'pendente' && t.hora && t.hora > hora && t.ordemHoje !== undefined)
+    .sort((a, b) => (a.ordemHoje ?? 0) - (b.ordemHoje ?? 0))[0]
+  if (!depois) return fim
+  const antes = Math.max(0, ...doDia.filter((t) => (t.ordemHoje ?? 0) < depois.ordemHoje!).map((t) => t.ordemHoje ?? 0))
+  return (antes + depois.ordemHoje!) / 2
+}
+
+interface Movimento {
+  tarefa: Tarefa
+  dia: string
+  hora?: string
+  evento?: Evento
+  motivo: 'pedido' | 'google'
+}
+
+/** Evento no dia com título parecido com o da tarefa (ou do evento ligado a ela), de preferência na hora dita. */
+function eventoParecido(e: Estado, t: Tarefa, dia: string, hora?: string): Evento | undefined {
+  const ligado = e.agenda.eventos.find((x) => x.id === t.eventoId)
+  const chave = new Set([...palavras(t.titulo), ...(ligado ? palavras(ligado.titulo) : [])])
+  const candidatos = e.agenda.eventos.filter((x) => x.data === dia && x.id !== t.eventoId && palavras(x.titulo).filter((p) => chave.has(p)).length >= 2)
+  return candidatos.find((x) => !hora || x.inicio === hora) ?? (hora ? undefined : candidatos[0])
+}
+
+/** Mudanças ditas no pedido: "<a reunião com a Ana> passou para <quarta> às <10h>". */
+function movimentosDoPedido(c: Contexto, e: Estado): Movimento[] {
+  const res: Movimento[] = []
+  const verbo = /\b(passou|passa|mudou|muda|mude|mudar|foi|vai|remarc\w*|mov\w*|transfer\w*|adi[ae]\w*|empurr\w*|jog\w*|troc\w*)\b/
+  for (const frase of c.n.split(/[.;!?\n]+/)) {
+    const v = frase.match(verbo)
+    if (!v || v.index === undefined) continue
+    const para = [...frase.matchAll(/\b(?:para|pra)\b/g)].at(-1)
+    if (!para || para.index === undefined || para.index < v.index) continue
+    const destino = frase.slice(para.index)
+    const dia = lerDia(destino, c.hoje)
+    if (!dia) continue
+    const sujeito = palavras(frase.slice(0, v.index) + ' ' + frase.slice(v.index + v[0].length, para.index))
+    if (!sujeito.length) continue
+    let melhor: { t: Tarefa; pontos: number } | undefined
+    for (const t of e.tarefas.itens) {
+      if (!ativa(t)) continue
+      const titulo = new Set(palavras(t.titulo))
+      const pontos = sujeito.filter((p) => titulo.has(p)).length
+      if (pontos > 0 && (!melhor || pontos > melhor.pontos)) melhor = { t, pontos }
+    }
+    if (!melhor) continue
+    const horaDita = lerHora(destino)
+    const evento = eventoParecido(e, melhor.t, dia, horaDita)
+    res.push({ tarefa: melhor.t, dia, hora: horaDita ?? evento?.inicio ?? melhor.t.hora, evento, motivo: 'pedido' })
+  }
+  return res
+}
+
+/** Mudanças vistas no Google: a tarefa do dia está ligada a um evento, e o mesmo evento aparece num dia seguinte da semana. */
+function movimentosDoGoogle(e: Estado, dia: string, jaMovidas: Set<string>): Movimento[] {
+  const res: Movimento[] = []
+  for (const t of e.tarefas.itens) {
+    if (!ativa(t) || t.etapa !== 'pendente' || t.prazo !== dia || !t.eventoId || jaMovidas.has(t.id)) continue
+    const ligado = e.agenda.eventos.find((x) => x.id === t.eventoId)
+    if (!ligado) continue
+    const titulo = normalizar(ligado.titulo)
+    const depois = e.agenda.eventos
+      .filter((x) => x.id !== ligado.id && normalizar(x.titulo) === titulo && x.data > dia && diasEntre(dia, x.data) <= 6)
+      .sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio))[0]
+    if (depois) res.push({ tarefa: t, dia: depois.data, hora: depois.inicio, evento: depois, motivo: 'google' })
+  }
+  return res
+}
+
+/** O que bate com a tarefa no dia dela (evento primeiro), ignorando o evento ligado a ela e o que já passou. */
+function conflitoDe(e: Estado, t: Tarefa, agora: Date): Intervalo | undefined {
+  const hoje = isoData(agora)
+  const dia = diaNaAgenda(t, hoje)
+  const i = intervaloDaTarefa(t)
+  if (!i || !dia) return undefined
+  if (dia === hoje && i.fim <= paraMinutos(horaMin(agora))) return undefined
+  const outros = ocupados(e, dia, agora, new Set([t.id])).filter(
+    (o) => o.origem !== 'agora' && o.id !== t.eventoId && !(o.origem === 'tarefa' && t.eventoId && e.tarefas.itens.find((x) => x.id === o.id)?.eventoId === t.eventoId),
+  )
+  const choques = outros.filter((o) => sobrepoe(o, i))
+  return choques.find((o) => o.origem === 'evento') ?? choques[0]
+}
+
+/**
+ * Decisão para um conflito: opções que caem em horários livres de verdade, cada uma com as próprias alterações.
+ * `reservas` são os horários das opções de decisões anteriores no mesmo dia: nenhuma combinação de escolhas se sobrepõe.
+ */
+function decisaoDeConflito(c: Contexto, v: Estado, t: Tarefa, bloqueio: Intervalo, reservas: readonly Intervalo[]): { decisao?: Decisao; unica?: Alteracao; horarios: Intervalo[] } {
+  const dia = diaNaAgenda(t, c.hoje)!
+  const dur = t.duracaoMin ?? 30
+  const livres = lacunas(v, dia, c.agora, new Set([t.id]), reservas)
+  const nome = /^estudar\b/i.test(t.titulo) ? 'o estudo' : `“${t.titulo}”`
+  const opcoes: OpcaoDecisao[] = []
+  const horarios: Intervalo[] = []
+  const reservar = (ini: number, fim: number) => horarios.push({ ini, fim, origem: 'tarefa', id: t.id, titulo: t.titulo })
+  const mover = (ini: number): OpcaoDecisao => {
+    reservar(ini, ini + dur)
+    return {
+      id: novoId('op'),
+      rotulo: `Mover ${nome} para ${hhmm(ini)}`,
+      alteracoes: [{ ...alterarTarefa(c.e, t.id, { hora: hhmm(ini) }, 'movida', { antes: quando(dia, t.hora), depois: quando(dia, hhmm(ini)) }), dias: [dia] }],
+    }
+  }
+  const a = primeiroEncaixe(livres, dur, bloqueio.fim) ?? primeiroEncaixe(livres, dur)
+  if (a !== null) opcoes.push(mover(a))
+  const iniCurto = bloqueio.ini - BLOCO_MINIMO
+  if (dur > BLOCO_MINIMO && iniCurto >= INICIO_DIA && estaLivre(livres, iniCurto, bloqueio.ini)) {
+    reservar(iniCurto, bloqueio.ini)
+    opcoes.push({
+      id: novoId('op'),
+      rotulo: `Encurtar ${nome} para ${duracao(BLOCO_MINIMO)}, às ${hhmm(iniCurto)}`,
+      alteracoes: [
+        {
+          ...alterarTarefa(c.e, t.id, { hora: hhmm(iniCurto), duracaoMin: BLOCO_MINIMO }, 'alterada', {
+            campo: 'duração',
+            antes: duracao(dur),
+            depois: duracao(BLOCO_MINIMO),
+            detalhe: quando(dia, hhmm(iniCurto)),
+          }),
+          dias: [dia],
+        },
+      ],
+    })
+  } else if (a !== null) {
+    const b = primeiroEncaixe(livres, dur, a + dur + 60)
+    if (b !== null) opcoes.push(mover(b))
+  }
+  if (opcoes.length === 0) return { horarios }
+  if (opcoes.length === 1) return { unica: opcoes[0].alteracoes[0], horarios }
+  return {
+    decisao: {
+      id: novoId('dec'),
+      pergunta: `${maiuscula(noDia(dia))}, “${bloqueio.titulo}” (${hhmm(bloqueio.ini)}–${hhmm(bloqueio.fim)}) ocupa o horário de “${t.titulo}”.`,
+      opcoes,
+    },
+    horarios,
+  }
+}
+
+/** Provas da agenda nos próximos 7 dias depois do dia ("Prova de Física II" → "Física II"). */
+function provas(e: Estado, dia: string): { evento: Evento; materia: string }[] {
+  return e.agenda.eventos
+    .filter((x) => /^prova d[aeo]s? /.test(normalizar(x.titulo)) && x.data > dia && diasEntre(dia, x.data) <= 7)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map((x) => ({ evento: x, materia: x.titulo.replace(/^prova d[aeo]s?\s+/i, '') }))
+}
+
+function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; completo: boolean }): Resposta {
+  const { e, hoje, agora } = c
+  if (!e.config.assistente.lerAgendaTarefas) {
+    return so(c, 'Para montar o dia eu preciso ler a sua agenda e as suas tarefas, e isso está desligado em Configurações > Assistente. Nada foi alterado.')
+  }
+  const dia = amanha ? adicionarDias(hoje, 1) : hoje
+  const livre = e.config.livreMin
+  const agoraMin = paraMinutos(horaMin(agora))
+  let v = e // o estado como ficaria com a proposta: as próximas escolhas já respeitam as anteriores
+  const alteracoes: Alteracao[] = []
+  const decisoes: Decisao[] = []
+  const tocadas = new Set<string>()
+  const diasLidos = new Set([dia])
+  const diasMudados = new Set<string>()
+  const explicacoes: string[] = []
+  const fora: string[] = []
+  let cortadas = 0
+  // Cada decisão vira uma alteração quando é respondida: o limite conta as duas coisas.
+  const cheia = () => alteracoes.length + decisoes.length >= MAXIMO_ALTERACOES
+  const aplicar = (alt: Alteracao, ...dias: (string | undefined)[]): boolean => {
+    if (cheia()) {
+      cortadas += 1
+      return false
+    }
+    const tocados = [...new Set(dias.filter((d): d is string => !!d))]
+    alteracoes.push({ ...alt, dias: tocados })
+    v = reduzir(v, alt.acao)
+    tocados.forEach((d) => (diasLidos.add(d), diasMudados.add(d)))
+    return true
+  }
+
+  // 1. Mudanças ditas no pedido ou vistas no Google Calendar (as que já estão no lugar ficam como estão).
+  const doPedido = movimentosDoPedido(c, e)
+  const movimentos = [...doPedido, ...(completo ? movimentosDoGoogle(e, dia, new Set(doPedido.map((m) => m.tarefa.id))) : [])]
+  for (const m of movimentos) {
+    const t = m.tarefa
+    const deOnde = diaNaAgenda(t, hoje)
+    if (tocadas.has(t.id) || (deOnde === m.dia && t.hora === m.hora)) continue
+    const patch: Partial<Tarefa> = { prazo: m.dia, hora: m.hora, paraHoje: m.dia === hoje, ordemHoje: m.dia === hoje ? (t.ordemHoje ?? proximaOrdem(v)) : undefined, eventoId: m.evento?.id }
+    if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(deOnde, t.hora), depois: quando(m.dia, m.hora) }), deOnde, m.dia)) continue
+    tocadas.add(t.id)
+    if (m.motivo === 'google' && m.evento) {
+      explicacoes.push(`No Google Calendar, “${m.evento.titulo}” está ${noDia(m.dia)} às ${m.evento.inicio}; proponho levar “${t.titulo}” para lá.`)
+    }
+  }
+
+  if (completo) {
+    // 2. O atrasado primeiro: no primeiro tempo livre de hoje, encurtado se só couber menos (nunca abaixo de 30 min).
+    //    O prazo continua sendo o vencimento; a tarefa fica no Hoje com a hora. Se já tem hora livre hoje, fica como está.
+    if (dia === hoje) {
+      const jaNoHorario = (t: Tarefa) => {
+        const i = intervaloDaTarefa(t)
+        return !!i && i.fim > agoraMin && !conflitoDe(v, t, agora)
+      }
+      const atrasadas = v.tarefas.itens
+        .filter((t) => ativa(t) && t.etapa === 'pendente' && t.paraHoje && t.prazo && t.prazo < hoje && !tocadas.has(t.id) && !jaNoHorario(t))
+        .sort((a, b) => (a.ordemHoje ?? 99) - (b.ordemHoje ?? 99))
+      for (const t of atrasadas) {
+        const dur = t.duracaoMin ?? BLOCO_MINIMO
+        const livres = lacunas(v, dia, agora, new Set([t.id]))
+        const lacuna = livres.find((l) => l.fim - l.ini >= Math.min(dur, BLOCO_MINIMO))
+        if (!lacuna) {
+          fora.push(`“${t.titulo}” (não achei tempo livre hoje)`)
+          continue
+        }
+        const cabe = Math.min(dur, Math.floor((lacuna.fim - lacuna.ini) / 5) * 5)
+        const hora = hhmm(lacuna.ini)
+        const alt =
+          cabe >= dur
+            ? alterarTarefa(e, t.id, { hora, paraHoje: true }, 'alterada', { campo: 'horário', antes: t.hora ? quando(hoje, t.hora) : `${quando(hoje)}, sem hora`, depois: quando(dia, hora) })
+            : alterarTarefa(e, t.id, { hora, duracaoMin: cabe, paraHoje: true }, 'alterada', { campo: 'duração', antes: duracao(dur), depois: duracao(cabe), detalhe: quando(dia, hora) })
+        if (aplicar(alt, dia)) tocadas.add(t.id)
+      }
+    }
+
+    // 3. O resto da semana, se o dia está leve: o que não tem hora ou bate com outro compromisso no dia dele.
+    if (planejado(v, dia, hoje) < livre / 2) {
+      const semana = v.tarefas.itens
+        .filter((t) => ativa(t) && t.etapa === 'pendente' && !t.paraHoje && t.prazo && t.prazo > dia && diasEntre(dia, t.prazo) <= 6 && !tocadas.has(t.id))
+        .sort((a, b) => `${a.prazo}${a.hora ?? ''}`.localeCompare(`${b.prazo}${b.hora ?? ''}`))
+      for (const t of semana) {
+        const choque = t.hora ? conflitoDe(v, t, agora) : undefined
+        if (t.hora && !choque) continue
+        const dur = t.duracaoMin ?? BLOCO_MINIMO
+        if (planejado(v, dia, hoje) + dur > livre) continue
+        const ini = primeiroEncaixe(lacunas(v, dia, agora, new Set([t.id])), dur)
+        if (ini === null) continue
+        const hora = hhmm(ini)
+        const patch: Partial<Tarefa> = { prazo: dia, hora, paraHoje: dia === hoje, ordemHoje: dia === hoje ? proximaOrdem(v, hora) : undefined }
+        if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(t.prazo, t.hora), depois: quando(dia, hora) }), t.prazo, dia)) continue
+        tocadas.add(t.id)
+        if (choque) explicacoes.push(`${maiuscula(noDia(t.prazo!))}, “${t.titulo}” batia com “${choque.titulo}”; trouxe para ${dia === hoje ? 'hoje' : nomeDoDia(dia)} às ${hora}.`)
+      }
+    }
+
+    // 4. Um bloco de estudo para a próxima prova, se couber no tempo livre e ainda não existir.
+    for (const { evento, materia } of provas(v, dia)) {
+      const titulo = `Estudar para a prova de ${materia}`
+      if (v.tarefas.itens.some((t) => ativa(t) && normalizar(t.titulo) === normalizar(titulo))) continue
+      if (planejado(v, dia, hoje) + BLOCO_ESTUDO > livre) {
+        fora.push(`um bloco de estudo para a prova de ${materia} (passaria das ${duracao(livre)} livres)`)
+        break
+      }
+      const ini = primeiroEncaixe(lacunas(v, dia, agora), BLOCO_ESTUDO)
+      if (ini === null) {
+        fora.push(`um bloco de estudo para a prova de ${materia} (não achei ${duracao(BLOCO_ESTUDO)} livres)`)
+        break
+      }
+      const hora = hhmm(ini)
+      const faltam = diasEntre(dia, evento.data)
+      const tarefa: Tarefa = {
+        id: `t-${c.base}-estudo`,
+        versao: 1,
+        titulo,
+        area: materia,
+        etapa: 'pendente',
+        prazo: dia,
+        hora,
+        duracaoMin: BLOCO_ESTUDO,
+        paraHoje: dia === hoje,
+        ordemHoje: dia === hoje ? proximaOrdem(v, hora) : undefined,
+        motivo: faltam === 1 ? 'prova amanhã' : `prova em ${faltam} dias`,
+        subtarefas: [],
+        criadaPor: 'assistente',
+        criadaEm: c.em,
+      }
+      if (aplicar(criarTarefa(tarefa, { detalhe: `${quando(dia, hora)} · ${duracao(BLOCO_ESTUDO)}` }), dia)) tocadas.add(tarefa.id)
+      break
+    }
+  }
+
+  // 5. Conflitos de horário nos dias que a proposta organiza: viram decisões. Os horários das opções de uma
+  //    decisão ficam reservados para as próximas do mesmo dia (nenhuma combinação de escolhas se sobrepõe).
+  for (const d of [...new Set([dia, ...diasMudados])].sort()) {
+    const reservas: Intervalo[] = []
+    const comHora = v.tarefas.itens.filter((t) => ativa(t) && diaNaAgenda(t, hoje) === d && t.hora && !tocadas.has(t.id)).sort((a, b) => a.hora!.localeCompare(b.hora!))
+    for (const t of comHora) {
+      const bloqueio = conflitoDe(v, t, agora)
+      if (!bloqueio) continue
+      tocadas.add(t.id)
+      diasLidos.add(d)
+      if (cheia()) {
+        cortadas += 1
+        continue
+      }
+      const { decisao, unica, horarios } = decisaoDeConflito(c, v, t, bloqueio, reservas)
+      if (decisao) {
+        decisoes.push(decisao)
+        reservas.push(...horarios)
+      } else if (unica) {
+        if (aplicar(unica, d)) explicacoes.push(`${maiuscula(noDia(d))}, “${t.titulo}” batia com “${bloqueio.titulo}”; só achei um horário livre para ele.`)
+      } else fora.push(`“${t.titulo}” bate com “${bloqueio.titulo}” ${noDia(d)} e não achei outro horário livre`)
+    }
+  }
+
+  const lidos = juntar([...diasLidos].sort().map(nomeDoDia))
+  const sinc = notaDaSincronizacao(e, 'Montei')
+  if (!alteracoes.length && !decisoes.length) {
+    const quanto = `${duracao(planejado(e, dia, hoje))} de ${duracao(livre)}`
+    const extra = fora.length ? ` Ficou de fora: ${juntar(fora)}.` : ''
+    const montado = dia === hoje ? 'o seu dia já está montado' : diaMontado(dia)
+    return so(c, `Li sua agenda e as tarefas de ${lidos}: ${montado}, sem conflitos e dentro do tempo livre (${quanto}). Não há nada para mudar.${extra}${sinc ? ` ${sinc}` : ''}`)
+  }
+
+  const proponho = alteracoes.length
+    ? `Proponho ${plural(alteracoes.length, 'mudança', 'mudanças')}${decisoes.length ? ` e preciso de ${decisoes.length === 1 ? 'uma decisão sua' : `${decisoes.length} decisões suas`}` : ''}.`
+    : `Achei ${decisoes.length === 1 ? 'um conflito' : `${decisoes.length} conflitos`} e preciso de ${decisoes.length === 1 ? 'uma decisão sua' : `${decisoes.length} decisões suas`}.`
+  const partes = [`Li sua agenda e as tarefas de ${lidos}.`]
+  if (sinc) partes.push(sinc)
+  partes.push(...explicacoes, proponho)
+  if (fora.length) partes.push(`Ficou de fora: ${juntar(fora)}.`)
+  if (cortadas) partes.push(`Deixei ${plural(cortadas, 'mudança', 'mudanças')} para uma próxima proposta: no máximo ${MAXIMO_ALTERACOES} por vez.`)
+  const base = { alteracoes, decisoes, dia, resumo: '' }
+  return comProposta(c, partes.join(' '), { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
+}

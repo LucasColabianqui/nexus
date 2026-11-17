@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 import { Icone } from './Icone'
 import './botao.css'
 
@@ -33,6 +33,7 @@ interface PropsIcone extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Nome acessível obrigatório: vira aria-label e dica. */
   rotulo: string
   tipo?: 'secundario' | 'texto'
+  ref?: Ref<HTMLButtonElement>
 }
 
 /** Botão só com ícone, 44 × 44, sempre com nome acessível. */

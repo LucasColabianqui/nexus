@@ -30,6 +30,8 @@ export interface Alteracao {
   /** Versão do item logo depois de aplicar (para saber se mudou de novo antes do Desfazer). */
   versaoAplicada?: number
   desfeita?: boolean
+  /** Dias da agenda que a alteração toca ('YYYY-MM-DD'), para a frase "3 mudanças na sua terça e na quarta". */
+  dias?: string[]
 }
 
 export interface OpcaoDecisao {
@@ -64,9 +66,14 @@ export interface Proposta {
   aplicadaEm?: string
   /** Erro ao aplicar: o que mudou e por quê nada foi aplicado. */
   erro?: string
+  /** Dia que a proposta organiza ('YYYY-MM-DD'), quando é um "Monte meu dia": para dizer como o dia ficou depois de aplicar. */
+  dia?: string
+  /** Texto do aviso (toast) depois de aplicar, quando o genérico não serve ("Gasto registrado: − R$ 45,00 em Mercado."). */
+  avisoAplicada?: string
 }
 
-export type TipoMensagem = 'texto' | 'proposta' | 'erro' | 'voz'
+/** 'permissao': o assistente pede para ler algo que está fechado para ele (valores de Finanças), com Liberar e Agora não. */
+export type TipoMensagem = 'texto' | 'proposta' | 'erro' | 'voz' | 'permissao'
 
 export interface Mensagem {
   id: string
@@ -82,14 +89,21 @@ export interface EstadoAssistente {
   propostas: Proposta[]
   /** Último número de proposta usado. */
   numero: number
-  /** Gerando resposta ("Lendo sua agenda e suas tarefas…"). */
+  /** Gerando resposta ("Lendo sua agenda e suas tarefas…"): ligado enquanto houver mensagem sua na fila. */
   pensando: boolean
+  /** Mensagens suas esperando resposta, na ordem em que chegaram (o respondedor responde uma por vez). */
+  fila?: string[]
+  /** A pessoa liberou os valores de Finanças só nesta conversa (some ao apagar a conversa). */
+  valoresLiberados?: boolean
 }
 
 export type AcaoAssistente =
   | { tipo: 'assistente/enviar'; mensagem: Mensagem }
-  /** Resposta do assistente: uma mensagem e, se houver, a proposta que ela traz. */
-  | { tipo: 'assistente/responder'; mensagens: Mensagem[]; proposta?: Proposta }
+  /**
+   * Resposta do assistente: uma mensagem e, se houver, a proposta que ela traz.
+   * respondeA = id da mensagem respondida (sai da fila). Sem ele, a fila inteira é dada como respondida.
+   */
+  | { tipo: 'assistente/responder'; mensagens: Mensagem[]; proposta?: Proposta; respondeA?: string }
   | { tipo: 'assistente/pensando'; valor: boolean }
   | { tipo: 'assistente/decidir'; propostaId: string; decisaoId: string; opcaoId: string }
   | { tipo: 'assistente/removerAlteracao'; propostaId: string; alteracaoId: string }
@@ -98,7 +112,17 @@ export type AcaoAssistente =
   | { tipo: 'assistente/confirmar'; propostaId: string; em: string }
   /** Resolvido na raiz: desfaz uma alteração (alteracaoId) ou todas as que ainda valem. */
   | { tipo: 'assistente/desfazer'; propostaId: string; alteracaoId?: string; em: string }
-  | { tipo: 'assistente/limparHistorico' }
+  /**
+   * Apagar a conversa: some com as mensagens e descarta as propostas abertas. As aplicadas que ainda podem ser
+   * desfeitas (24 h contadas de `em`; sem `em`, todas as aplicadas) ficam, com o cartão, para o Desfazer continuar valendo.
+   */
+  | { tipo: 'assistente/limparHistorico'; em?: string }
+  /** Uma mensagem do assistente fora de uma resposta (ex.: "Pronto: apliquei…" depois do Confirmar). Não mexe em "pensando". */
+  | { tipo: 'assistente/anotar'; mensagem: Mensagem }
+  /** Editar: devolve à proposta uma alteração que a pessoa tinha tirado. */
+  | { tipo: 'assistente/devolverAlteracao'; propostaId: string; alteracaoId: string }
+  /** Liberar (ou fechar de novo) os valores de Finanças só nesta conversa. */
+  | { tipo: 'assistente/liberarValores'; valor: boolean }
 
 export const PRAZO_DESFAZER_MS = 24 * 60 * 60 * 1000
 
@@ -117,17 +141,20 @@ function trocarProposta(s: EstadoAssistente, id: string, fn: (p: Proposta) => Pr
 export function reduzirAssistente(s: EstadoAssistente, a: Acao): EstadoAssistente {
   switch (a.tipo) {
     case 'assistente/enviar':
-      return { ...s, conversa: [...s.conversa, a.mensagem], pensando: true }
-    case 'assistente/responder':
+      return { ...s, conversa: [...s.conversa, a.mensagem], fila: [...(s.fila ?? []), a.mensagem.id], pensando: true }
+    case 'assistente/responder': {
+      const fila = a.respondeA ? (s.fila ?? []).filter((id) => id !== a.respondeA) : []
       return {
         ...s,
-        pensando: false,
+        fila,
+        pensando: fila.length > 0,
         conversa: [...s.conversa, ...a.mensagens],
         propostas: a.proposta ? [...s.propostas, a.proposta] : s.propostas,
         numero: a.proposta ? Math.max(s.numero, a.proposta.numero) : s.numero,
       }
+    }
     case 'assistente/pensando':
-      return { ...s, pensando: a.valor }
+      return { ...s, pensando: a.valor, fila: a.valor ? s.fila : [] }
     case 'assistente/decidir':
       return trocarProposta(s, a.propostaId, (p) =>
         p.estado !== 'aberta' ? p : { ...p, decisoes: p.decisoes.map((d) => (d.id === a.decisaoId ? { ...d, escolhida: a.opcaoId } : d)) },
@@ -136,8 +163,26 @@ export function reduzirAssistente(s: EstadoAssistente, a: Acao): EstadoAssistent
       return trocarProposta(s, a.propostaId, (p) => (p.estado !== 'aberta' || p.removidas.includes(a.alteracaoId) ? p : { ...p, removidas: [...p.removidas, a.alteracaoId] }))
     case 'assistente/cancelar':
       return trocarProposta(s, a.propostaId, (p) => (p.estado === 'aberta' ? { ...p, estado: 'cancelada' } : p))
-    case 'assistente/limparHistorico':
-      return { ...s, conversa: [], propostas: s.propostas.filter((p) => p.estado === 'aberta') }
+    case 'assistente/limparHistorico': {
+      const desfaziveis = s.propostas.filter(
+        (p) => p.estado === 'aplicada' && (!a.em || !p.aplicadaEm || Date.parse(a.em) - Date.parse(p.aplicadaEm) <= PRAZO_DESFAZER_MS),
+      )
+      const ficam = new Set(desfaziveis.map((p) => p.id))
+      return {
+        ...s,
+        conversa: s.conversa.filter((m) => m.tipo === 'proposta' && m.propostaId !== undefined && ficam.has(m.propostaId)),
+        propostas: desfaziveis,
+        fila: [],
+        pensando: false,
+        valoresLiberados: false,
+      }
+    }
+    case 'assistente/anotar':
+      return { ...s, conversa: [...s.conversa, a.mensagem] }
+    case 'assistente/devolverAlteracao':
+      return trocarProposta(s, a.propostaId, (p) => (p.estado !== 'aberta' || !p.removidas.includes(a.alteracaoId) ? p : { ...p, removidas: p.removidas.filter((id) => id !== a.alteracaoId) }))
+    case 'assistente/liberarValores':
+      return { ...s, valoresLiberados: a.valor }
     default:
       return s
   }

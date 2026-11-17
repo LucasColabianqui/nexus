@@ -9,6 +9,24 @@
   width: min(440px, calc(100vw - var(--largura-nav, 0px) - 2 * var(--espaco-32)));
   pointer-events: none;
 }
+/* Com a gaveta do assistente aberta, a pilha não passa por baixo dela (400 px à direita). */
+.moldura--gaveta .toasts {
+  width: min(440px, calc(100vw - var(--largura-nav, 0px) - 400px - 2 * var(--espaco-32)));
+}
+/* Abaixo de 1024 sobra pouca largura embaixo: os toasts sobem para o topo, longe do campo do assistente. */
+@media (max-width: 1023px) {
+  .moldura--gaveta .toasts {
+    top: var(--espaco-16);
+    bottom: auto;
+    left: calc(var(--largura-nav, 0px) + var(--espaco-16));
+    width: min(440px, calc(100vw - var(--largura-nav, 0px) - 400px - 2 * var(--espaco-16)));
+  }
+}
+/* No celular, na tela do assistente, o toast fica acima do campo. */
+.moldura--celular:has(.tela-assistente) .toasts {
+  bottom: calc(64px + 96px + env(safe-area-inset-bottom));
+}
+
 .moldura--celular .toasts {
   right: var(--espaco-16);
   bottom: calc(64px + var(--espaco-12) + env(safe-area-inset-bottom));

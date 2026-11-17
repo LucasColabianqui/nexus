@@ -1,0 +1,98 @@
+/* IA/Mensagem (figma/scripts/ia-conversa.js): você em bolha de superfície 2 à direita; o assistente sem bolha. */
+.conversa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A conversa fica alinhada embaixo: o margin-top automático empurra a lista quando sobra espaço e ainda deixa rolar. */
+.conversa__rolagem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--espaco-16);
+  overscroll-behavior: contain;
+}
+.conversa__rolagem:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--foco-anel);
+}
+.conversa__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  margin-top: auto;
+}
+.conversa__item--voce {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mensagem-voce {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  max-width: min(400px, 85%);
+  padding: var(--espaco-12) var(--espaco-16);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie-2);
+  overflow-wrap: anywhere;
+}
+.mensagem-voce__voz {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.mensagem-assistente {
+  display: flex;
+  gap: var(--espaco-12);
+}
+.mensagem-assistente__icone {
+  color: var(--texto-2);
+}
+.mensagem-assistente--erro .mensagem-assistente__icone {
+  color: var(--estado-perigo);
+}
+.mensagem-assistente__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mensagem__pensando {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+/* Anel girando; com movimento reduzido, fica parado (base.css desliga as animações). */
+.mensagem__anel {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--borda-sutil);
+  border-top-color: var(--texto-2);
+  border-radius: 50%;
+  animation: mensagem-girar 0.9s linear infinite;
+}
+@keyframes mensagem-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mensagem__sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-8);
+}
+.mensagem__acao {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--espaco-12));
+}

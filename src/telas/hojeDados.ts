@@ -60,8 +60,9 @@ export function agendaDoDia(e: Estado, agora: Date): ItemAgenda[] {
         comecou: instante(ev.data, ev.inicio) <= ms,
       }
     })
+  // Tarefa com hora entra se vence hoje ou se foi encaixada no Hoje (ex.: um atrasado que o assistente pôs às 15:30).
   const tarefas = e.tarefas.itens
-    .filter((t) => t.prazo === hoje && t.hora && !t.eventoId && t.etapa !== 'concluida' && !t.removidaEm)
+    .filter((t) => (t.prazo === hoje || t.paraHoje) && t.hora && !t.eventoId && t.etapa !== 'concluida' && !t.removidaEm)
     .filter((t) => instante(hoje, t.hora!) + (t.duracaoMin ?? 0) * 60_000 > ms)
     .map((t) => ({
       id: t.id,

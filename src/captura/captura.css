@@ -1,0 +1,380 @@
+/* Captura: paleta Ctrl K (Comando/Paleta), janela do + (Modal "Capturar" / Folha inferior) e cartão de confirmação. */
+
+/* ---------------------------------------------------------------- Tecla (atalho em mono) */
+.tecla {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-sm);
+  background: var(--fundo-superficie);
+  color: var(--texto-2);
+}
+.dica {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+/* ---------------------------------------------------------------- Paleta */
+.paleta {
+  position: fixed;
+  top: 96px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 96px - var(--espaco-32));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-1);
+  box-shadow: var(--elevacao-flutuante);
+  transform: translateX(-50%);
+}
+.paleta::backdrop {
+  background: var(--veu-fundo);
+}
+.paleta[open] {
+  display: flex;
+  flex-direction: column;
+}
+.paleta--celular {
+  top: var(--espaco-8);
+  width: calc(100vw - 2 * var(--espaco-8));
+  max-height: calc(100dvh - 2 * var(--espaco-8));
+}
+/* Na vitrine: a mesma paleta, parada no fluxo da página. */
+.paleta--estatica {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: none;
+  transform: none;
+}
+
+.paleta__painel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.paleta__busca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 48px;
+  padding: 0 var(--espaco-4) 0 var(--espaco-16);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.paleta__campo {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto-1);
+  outline: none;
+}
+.paleta__campo::placeholder {
+  color: var(--texto-3);
+}
+.paleta__campo:focus-visible {
+  box-shadow: none;
+}
+/* O x da paleta é a própria tecla Esc, num alvo de 44. */
+.paleta__fechar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tamanho-alvo);
+  height: var(--tamanho-alvo);
+  border-radius: var(--raio-md);
+}
+.paleta__fechar:hover .tecla {
+  border-color: var(--texto-1);
+  color: var(--texto-1);
+}
+
+.paleta__lista {
+  flex: 1;
+  min-height: 0;
+  max-height: min(440px, calc(100dvh - 96px - 160px));
+  overflow-y: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+.paleta--celular .paleta__lista,
+.paleta--estatica .paleta__lista {
+  max-height: none;
+}
+.paleta__grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-12) var(--espaco-12) var(--espaco-4);
+  color: var(--texto-3);
+}
+.paleta__vazio {
+  padding: var(--espaco-12) var(--espaco-16) 0;
+  color: var(--texto-2);
+}
+
+.comando-item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-sm);
+  color: var(--texto-1);
+  cursor: pointer;
+}
+.paleta--celular .comando-item {
+  min-height: var(--tamanho-linha-celular);
+}
+.comando-item--ativo {
+  background: var(--borda-sutil);
+}
+.comando-item__icone {
+  color: var(--texto-2);
+}
+.comando-item__textos {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--espaco-8);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.comando-item__titulo {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comando-item__contexto {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--texto-2);
+  text-overflow: ellipsis;
+}
+
+.paleta__rodape {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-24);
+  padding: var(--espaco-12) var(--espaco-16);
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+  color: var(--texto-3);
+}
+
+/* ---------------------------------------------------------------- Janela "Capturar" (modal e folha) */
+/* Fundo: a superfície da Sobreposicao (na superfície 2 somem o hover do Chip e do Secundário e o Primário desabilitado). */
+/* No Figma, o título do modal de captura é o estilo Título (22 px), como na folha. */
+.captura-janela.sobreposicao--modal .sobreposicao__topo > h2 {
+  font-family: var(--fonte-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+}
+.captura-janela.sobreposicao--folha .sobreposicao__corpo {
+  padding-bottom: calc(var(--espaco-32) + env(safe-area-inset-bottom));
+}
+
+.captura__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  outline: none;
+}
+.captura__entrada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.captura__entrada[hidden] {
+  display: none;
+}
+.captura__tipos {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espaco-8);
+}
+
+/* ---------------------------------------------------------------- Cartão de confirmação */
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  outline: none;
+}
+.confirmacao:focus-visible {
+  box-shadow: none;
+}
+.confirmacao__cartao {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+}
+.linha-lista--quebra .linha-lista__texto > * {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.confirmacao__motivo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--texto-2);
+}
+
+.captura__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+/* Folha do celular: botões de 48 px, lado a lado. */
+.captura__acoes--celular > .botao {
+  flex: 1;
+  min-height: var(--tamanho-linha-celular);
+}
+
+/* ---------------------------------------------------------------- Campos da edição */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-12);
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+.campo--largo {
+  grid-column: 1 / -1;
+}
+.campo__entrada {
+  width: 100%;
+  min-width: 0;
+  height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--fundo-app);
+  color: var(--texto-1);
+}
+.campo__entrada:hover {
+  border-color: var(--texto-2);
+}
+.campo__entrada:focus {
+  border-color: var(--texto-1);
+}
+.campo__entrada::placeholder {
+  color: var(--texto-3);
+}
+textarea.campo__entrada {
+  height: auto;
+  min-height: 96px;
+  padding: var(--espaco-8) var(--espaco-12);
+  resize: vertical;
+}
+.captura-janela.sobreposicao--folha .campo__entrada:not(textarea),
+.quadro-captura--folha .campo__entrada:not(textarea) {
+  height: var(--tamanho-linha-celular);
+}
+.campo__dinheiro {
+  position: relative;
+}
+.campo__dinheiro > span {
+  position: absolute;
+  top: 50%;
+  left: var(--espaco-12);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.campo__dinheiro > .campo__entrada {
+  padding-left: 40px;
+}
+.campo__grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.campo__grupo > legend {
+  padding: 0;
+}
+.campo__radios {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espaco-24);
+}
+.campo__ajuda {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  color: var(--texto-2);
+}
+.campo__ajuda > .icone {
+  margin-top: 1px;
+}
+
+/* ---------------------------------------------------------------- Vitrine */
+.vitrine-captura {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-32);
+}
+.vitrine-captura__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  align-items: start;
+  gap: var(--espaco-32) var(--espaco-24);
+}
+.vitrine-captura__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  min-width: 0;
+}
+.quadro-captura {
+  width: 100%;
+  border: var(--traco-fino) solid var(--borda-forte);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-modal);
+}
+.quadro-captura--modal {
+  max-width: 560px;
+  border-radius: var(--raio-xl);
+}
+.quadro-captura--folha {
+  max-width: 390px;
+  border-radius: var(--raio-xl) var(--raio-xl) 0 0;
+}
+.quadro-captura .sobreposicao__topo > h3 {
+  flex: 1;
+}
+.quadro-captura--folha .sobreposicao__corpo {
+  padding: var(--espaco-8) var(--espaco-16) var(--espaco-32);
+}

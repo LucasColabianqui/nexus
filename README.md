@@ -12,15 +12,39 @@ npm run build      # checa os tipos e gera dist/
 
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
+```bash
+npm test           # 238 testes (Vitest)
+```
+
 ## Conferência
+
+**Dados de exemplo** (a Bia, terça 17/11, 14:32):
 
 | Endereço | O que mostra |
 |---|---|
-| `/?estado=cheio` | O Hoje no dia cheio (padrão). |
-| `/?estado=vazio` | O Hoje sem nada planejado. |
-| `/?estado=concluido` | O Hoje com tudo feito. |
-| `/?estado=carregando` | O Hoje carregando. |
-| `/larguras.html?estado=vazio&tema=dark` | O app em 390, 768 e 1024 lado a lado. |
+| `/?estado=cheio` | O dia cheio (padrão). |
+| `/?estado=vazio` | Nada planejado. |
+| `/?estado=concluido` | Tudo feito. |
+| `/?estado=carregando` | Carregando. |
+| `/?estado=erro` | Google Calendar sem resposta e importação de extrato com erro. |
+
+**Demonstração dos fluxos** (só em desenvolvimento; os parâmetros saem da URL depois de usados):
+
+| Endereço | O que mostra |
+|---|---|
+| `/?pedido=Monte%20meu%20dia.` | Fluxo A: abre o assistente e envia o pedido. |
+| `…&passo=decidir` ou `…&passo=aplicar` | O mesmo pedido, já decidido ou já aplicado. |
+| `/?capturar=gastei%2045%20no%20mercado#/hoje` | Fluxo B: o cartão de confirmação do gasto, como fala. Com `&origem=texto`, como texto digitado. |
+| `/?digitar=<texto>` | Abre a captura com o texto no campo. |
+| `/?buscar=<texto>` | Abre a paleta "Buscar ou capturar". |
+
+**Ferramentas:**
+
+| Endereço | O que mostra |
+|---|---|
+| `#/vitrine/assistente` | O cartão de proposta em todos os estados e a conversa. |
+| `#/vitrine/captura` | Paleta, captura, confirmação, edição e todos os tipos. |
+| `/larguras.html?rota=hoje&tema=dark&estado=cheio` | O app em 390, 768 e 1024 lado a lado. |
 
 O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, só com mouse) ficam em **Configurações**, no menu.
 
@@ -29,9 +53,13 @@ O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, s�
 | Caminho | O que é |
 |---|---|
 | `src/design/` | Tokens, tipografia e ícones **gerados do Figma**. Não edite: atualize com `npm run design`. |
-| `src/componentes/` | O fio e o nó, Botão, linha de tarefa, cartão Agora, navegação, estados (vazio e carregando) e painéis. |
-| `src/telas/` | A moldura (navegação por largura), o Hoje e Configurações. |
-| `src/dados/` | Dados de exemplo (a Bia, terça 17/11) e os módulos da v1. Ficam assim até existir o backend. |
+| `src/componentes/` | O fio e o nó, Botão, linha de tarefa, cartão Agora, navegação, estados, painéis, toasts, modal e folha, rádio, toggle, chip e o campo do assistente com voz. |
+| `src/telas/` | A moldura (navegação por largura), o Hoje e Configurações (Assistente e Tema). |
+| `src/dados/` | A loja única (`loja.tsx`), uma fatia por módulo, a transação do assistente (`transacao.ts`) e os dados de exemplo. Ficam assim até existir o backend. |
+| `src/assistente/` | Gaveta e tela do assistente, conversa, cartão de proposta e o simulador que monta as propostas a partir dos dados. |
+| `src/captura/` | "Buscar ou capturar": paleta (Ctrl K), captura pelo + e pela voz, cartão de confirmação e o interpretador de texto em pt-BR. |
+| `src/voz.ts` | Voz pelo navegador (Web Speech). |
+| `docs/` | Plano e notas da implementação. |
 | `figma/` | O redesenho: briefing, especificação da v1, roteiro de teste, passagem e os scripts que geram o arquivo do Figma. |
 
 ## Regras que o código segue
@@ -58,12 +86,24 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 
 **Assistente:** nunca muda dados sem um Confirmar visível.
 
+## O contrato do assistente (em código e testado)
+
+- Toda mudança vira uma **proposta numerada**. Decisão aberta bloqueia o Confirmar, com o motivo escrito.
+- **Confirmar aplica tudo ou nada.** Se um item mudou ou sumiu enquanto a pessoa revisava, nada é aplicado e a proposta mostra o erro.
+- **Desfazer** vale por 24 h, por linha ou tudo, e só se o item não mudou depois.
+- O Google Calendar é **só leitura**.
+- Os valores de Finanças ficam **fechados por padrão**. A pessoa pode liberar só para a conversa.
+- O assistente ainda é um **simulador** (`src/assistente/simulador.ts`): lê os dados e monta propostas coerentes com a agenda. Trocar por um modelo de IA de verdade não muda o contrato.
+
 ## Estado atual
 
-Primeira etapa da v1:
-- base visual: tokens, temas e densidade;
-- componentes do Hoje;
-- a tela **Hoje**, com os 4 estados e as 4 larguras;
-- **Configurações > Tema**.
+**Pronto**
+- Base visual: tokens, temas e densidade.
+- **Hoje**, com os 4 estados e as 4 larguras.
+- **Assistente:** gaveta fixa a partir de 1440, sobreposta abaixo disso e tela cheia no celular.
+- **Captura:** Ctrl K, o +, a voz e o cartão de confirmação.
+- **Configurações:** abas Assistente e Tema.
 
-O resto dos módulos aparece no menu como "ainda não foi construído".
+**Ainda não construído:** Tarefas, Agenda, Estudos, Finanças e Jogador, que aparecem no menu como "ainda não foi construído". Também não há backend nem login.
+
+**Voz:** a transcrição é feita no aparelho por padrão. Se o navegador não consegue, a voz fica indisponível com o motivo escrito, e dá para escolher "na nuvem" em Configurações > Assistente.

@@ -53,6 +53,8 @@ export function useVoz({ local }: { local: boolean }) {
   const rec = useRef<ReconhecimentoFala | null>(null)
   const final = useRef('')
   const textoAtual = useRef('')
+  /** Cada iniciar/cancelar muda a geração: um iniciar que voltou de um await depois disso desiste. */
+  const geracao = useRef(0)
 
   useEffect(() => {
     if (estado !== 'gravando') return
@@ -60,9 +62,20 @@ export function useVoz({ local }: { local: boolean }) {
     return () => window.clearInterval(t)
   }, [estado])
 
-  useEffect(() => () => rec.current?.abort(), [])
+  useEffect(
+    () => () => {
+      geracao.current += 1
+      rec.current?.abort()
+      rec.current = null
+    },
+    [],
+  )
 
   const iniciar = useCallback(async () => {
+    const minha = ++geracao.current
+    // Nunca dois reconhecedores ao mesmo tempo.
+    rec.current?.abort()
+    rec.current = null
     setMotivo(undefined)
     const C = construtor()
     if (!C) {
@@ -79,7 +92,9 @@ export function useVoz({ local }: { local: boolean }) {
       setEstado('preparando')
       const opcoes = { langs: ['pt-BR'], processLocally: true }
       const disp = await C.available(opcoes).catch(() => 'unavailable' as const)
-      if (disp === 'unavailable' || ((disp === 'downloadable' || disp === 'downloading') && !(await C.install?.(opcoes).catch(() => false)))) {
+      const instalou = disp === 'downloadable' || disp === 'downloading' ? await C.install?.(opcoes).catch(() => false) : true
+      if (minha !== geracao.current) return
+      if (disp === 'unavailable' || !instalou) {
         setEstado('indisponivel')
         setMotivo(SEM_LOCAL)
         return
@@ -90,7 +105,10 @@ export function useVoz({ local }: { local: boolean }) {
     r.continuous = true
     r.interimResults = true
     if (local) r.processLocally = true
+    // Eventos de um reconhecedor que já foi substituído ou cancelado não mexem no estado.
+    const atual = () => rec.current === r
     r.onresult = (ev) => {
+      if (!atual()) return
       let interino = ''
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const res = ev.results[i]
@@ -101,7 +119,7 @@ export function useVoz({ local }: { local: boolean }) {
       setTexto(textoAtual.current)
     }
     r.onerror = (ev) => {
-      if (ev.error === 'aborted') return
+      if (ev.error === 'aborted' || !atual()) return
       setEstado('erro')
       setMotivo(
         ev.error === 'not-allowed' || ev.error === 'service-not-allowed'
@@ -111,7 +129,9 @@ export function useVoz({ local }: { local: boolean }) {
             : 'A transcrição falhou. Tente de novo ou escreva.',
       )
     }
-    r.onend = () => setEstado((e) => (e === 'gravando' ? 'ocioso' : e))
+    r.onend = () => {
+      if (atual()) setEstado((e) => (e === 'gravando' ? 'ocioso' : e))
+    }
     final.current = ''
     textoAtual.current = ''
     setTexto('')
@@ -128,6 +148,7 @@ export function useVoz({ local }: { local: boolean }) {
 
   /** Para de gravar e devolve o texto transcrito até aqui. */
   const concluir = useCallback(() => {
+    geracao.current += 1
     rec.current?.stop()
     rec.current = null
     setEstado('ocioso')
@@ -135,6 +156,7 @@ export function useVoz({ local }: { local: boolean }) {
   }, [])
 
   const cancelar = useCallback(() => {
+    geracao.current += 1
     rec.current?.abort()
     rec.current = null
     textoAtual.current = ''

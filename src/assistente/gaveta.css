@@ -1,0 +1,143 @@
+/* Gaveta do assistente (figma/codigo/COMPONENTES.md, Gaveta): 400 px.
+   Fixa (≥ 1440): item flex da Moldura, empurra o conteúdo; fundo do app e o fio (borda sutil) à esquerda.
+   Sobreposta (< 1440): superfície, borda forte e sombra Modal sobre o véu. */
+.gaveta {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  height: 100dvh;
+  background: var(--fundo-app);
+  color: var(--texto-1);
+}
+.gaveta--fixa {
+  position: sticky;
+  top: 0;
+  flex: none;
+  border-left: var(--traco-fino) solid var(--borda-sutil);
+}
+.gaveta--sobreposta {
+  position: fixed;
+  z-index: 35;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 100vw;
+  border-left: var(--traco-fino) solid var(--borda-forte);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-modal);
+}
+/* Tela cheia: cobre a área de conteúdo, a navegação continua visível. */
+.gaveta--expandida {
+  position: fixed;
+  z-index: 35;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--largura-nav, 0px);
+  width: auto;
+  max-width: none;
+}
+.gaveta-veu {
+  position: fixed;
+  z-index: 34;
+  inset: 0;
+  background: var(--veu-fundo);
+}
+
+.gaveta__cabecalho {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: 64px;
+  padding: 0 var(--espaco-8) 0 var(--espaco-16);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.gaveta__cabecalho > .icone {
+  color: var(--texto-2);
+}
+.gaveta__titulo {
+  flex: 1;
+}
+.gaveta__rodape {
+  flex: none;
+  padding: var(--espaco-12);
+}
+
+.gaveta--expandida .conversa__lista,
+.gaveta--expandida .gaveta__rodape > * {
+  width: 100%;
+  max-width: 720px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Celular: a tela #/assistente. Cabeçalho, a conversa e o campo logo acima da barra inferior. */
+.tela-assistente {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--espaco-16) - 64px - var(--espaco-16) - env(safe-area-inset-bottom));
+  margin-bottom: calc(-1 * var(--espaco-16));
+}
+.tela-assistente__cabecalho {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: var(--tamanho-linha-celular);
+}
+.tela-assistente__cabecalho > h1 {
+  flex: 1;
+}
+.tela-assistente .conversa__rolagem {
+  padding: var(--espaco-16) 0;
+}
+/* Celular: alvos de 48 px (Mais opções, Tentar de novo, Liberar, sugestões). */
+.tela-assistente .botao-icone {
+  width: var(--tamanho-linha-celular);
+  height: var(--tamanho-linha-celular);
+}
+.tela-assistente .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+.tela-assistente__campo {
+  flex: none;
+}
+
+.tela-assistente__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+}
+.tela-assistente__confirmar > .botao {
+  flex: 1;
+  min-height: var(--tamanho-linha-celular);
+}
+
+.menu-mais {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + var(--espaco-4));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+}
+.menu-mais__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: var(--tamanho-linha-celular);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-md);
+  text-align: left;
+}
+.menu-mais__item:hover {
+  background: var(--fundo-superficie-2);
+}

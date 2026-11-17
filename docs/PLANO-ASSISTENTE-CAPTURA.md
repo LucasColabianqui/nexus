@@ -1,5 +1,7 @@
 # Plano: Assistente e Captura (fluxos A e B)
 
+> **Concluído em 17/11/2026.** Cada módulo foi implementado por um agente, revisado por um revisor adversário (14 achados em cada) e corrigido. Resultado: 238 testes passando, build ok, e os fluxos A e B conferidos em 390, 768, 1024 e 1440, nos dois temas. Próximo passo: os módulos Tarefas, Agenda, Estudos, Finanças e Jogador, depois da renovação do limite semanal.
+
 Escrito em 16/11/2026. A fundação está pronta (ver o fim deste arquivo). Falta construir os dois módulos, cada um com um agente que implementa, um que revisa de forma adversária e um que corrige. Os dois trabalham em paralelo, em arquivos separados.
 
 Para começar: confira o uso (`get_usage`). Depois rode o Workflow com os dois pipelines **implementar → revisar → corrigir**.

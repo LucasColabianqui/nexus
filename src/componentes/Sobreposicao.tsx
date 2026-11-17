@@ -48,6 +48,10 @@ export function Sobreposicao({ aberto, aoFechar, titulo, variante, podeFechar, l
         ev.preventDefault()
         tentarFechar()
       }}
+      // Se o navegador fechar o <dialog> por conta própria (ex.: Esc repetido), a loja acompanha.
+      onClose={() => {
+        if (aberto) aoFechar()
+      }}
       onClick={(ev) => {
         if (ev.target === ref.current) tentarFechar()
       }}
@@ -76,7 +80,7 @@ export function Sobreposicao({ aberto, aoFechar, titulo, variante, podeFechar, l
             {titulo}
           </h2>
           {acoesTopo}
-          <BotaoIcone icone="fechar" rotulo="Fechar" onClick={aoFechar} />
+          <BotaoIcone icone="fechar" rotulo="Fechar" onClick={tentarFechar} />
         </div>
         {children}
       </div>

@@ -1,0 +1,184 @@
+/* IA/Proposta e IA/Alteração (figma/scripts/ia-proposta.js). O cartão se ajusta à largura de quem o contém:
+   estreito (gaveta, celular) = Confirmar e Editar lado a lado em 48 px e Cancelar embaixo; largo = tudo numa linha. */
+.proposta {
+  container-type: inline-size;
+}
+
+.proposta__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+/* Só o que espera por você tem contorno inteiro em borda forte. */
+.proposta--pendente .proposta__cartao {
+  border-color: var(--borda-forte);
+}
+@container (min-width: 560px) {
+  .proposta__cartao {
+    padding: var(--espaco-20);
+  }
+}
+
+.proposta__cabecalho {
+  display: flex;
+  gap: var(--espaco-12);
+}
+.proposta__icone {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  color: var(--texto-2);
+}
+.proposta__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+.proposta__titulos h3 {
+  border-radius: var(--raio-sm);
+}
+
+.proposta__pedido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+.proposta__pedido blockquote {
+  margin: 0;
+}
+
+/* O diff no fio. As linhas ficam coladas para o fio emendar. */
+.proposta__alteracoes {
+  display: flex;
+  flex-direction: column;
+}
+.alteracao {
+  display: flex;
+  align-items: center;
+  min-height: var(--tamanho-alvo);
+}
+.alteracao__no {
+  color: var(--texto-1);
+}
+.alteracao--fora .alteracao__no,
+.alteracao--desfeita .alteracao__no {
+  color: var(--texto-3);
+}
+.alteracao__conteudo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding: var(--espaco-8) 0 var(--espaco-8) var(--espaco-8);
+}
+.alteracao__detalhe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--espaco-8);
+  row-gap: var(--espaco-2);
+}
+.alteracao__detalhe s {
+  text-decoration: line-through;
+}
+.alteracao__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.proposta__divisor {
+  margin: 0;
+  border: 0;
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+}
+.proposta__decisao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.proposta__decisao-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.proposta__opcoes {
+  display: flex;
+  flex-direction: column;
+}
+
+.proposta__estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+
+.proposta__erro {
+  display: flex;
+  gap: var(--espaco-8);
+  padding: var(--espaco-12);
+  border-radius: var(--raio-md);
+  background: var(--estado-perigo-sutil);
+  color: var(--texto-1);
+}
+.proposta__erro > .icone {
+  color: var(--estado-perigo);
+}
+
+/* Rodapé estreito: motivo em cima, Confirmar e Editar lado a lado (48 px), Cancelar embaixo. */
+.proposta__rodape {
+  display: grid;
+  grid-template-areas:
+    'motivo motivo'
+    'confirmar editar'
+    'cancelar cancelar';
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-8);
+}
+.proposta__confirmar {
+  grid-area: confirmar;
+  min-height: var(--tamanho-linha-celular);
+}
+.proposta__editar {
+  grid-area: editar;
+  min-height: var(--tamanho-linha-celular);
+}
+.proposta__cancelar {
+  grid-area: cancelar;
+}
+.proposta__motivo {
+  grid-area: motivo;
+}
+.proposta__rodape--linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-12);
+}
+
+/* Cartão estreito (gaveta, celular): todo alvo com 48 px (rádios, Cancelar, Desfazer, Desfazer tudo, Refazer). */
+@container (max-width: 559px) {
+  .proposta__cartao .botao,
+  .proposta__cartao .radio {
+    min-height: var(--tamanho-linha-celular);
+  }
+}
+
+/* Rodapé largo: Confirmar, Editar, Cancelar e o motivo ao lado, numa linha. */
+@container (min-width: 560px) {
+  .proposta__rodape:not(.proposta__rodape--linha) {
+    grid-template-areas: 'confirmar editar cancelar motivo';
+    grid-template-columns: auto auto auto 1fr;
+    align-items: center;
+  }
+  .proposta__confirmar,
+  .proposta__editar {
+    min-height: var(--tamanho-alvo);
+  }
+}

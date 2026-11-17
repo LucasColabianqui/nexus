@@ -130,13 +130,15 @@ interface PropsAgora {
   /** Segundos restantes no bloco. */
   restanteSeg: number
   pausado: boolean
+  /** Com uma proposta do assistente pedindo ação na gaveta, o Primário é dela: Concluir vira Secundário. */
+  concluirSecundario?: boolean
   aoConcluir: () => void
   aoPausarOuRetomar: () => void
   aoAdiar: () => void
 }
 
 /** O cartão Agora: o único cartão do Hoje, com o único nó cobre e a ação principal (Concluir). */
-export function CartaoAgora({ tarefa, restanteSeg, pausado, aoConcluir, aoPausarOuRetomar, aoAdiar }: PropsAgora) {
+export function CartaoAgora({ tarefa, restanteSeg, pausado, concluirSecundario, aoConcluir, aoPausarOuRetomar, aoAdiar }: PropsAgora) {
   const idTitulo = useId()
   return (
     <section className="agora" aria-labelledby={idTitulo}>
@@ -184,7 +186,7 @@ export function CartaoAgora({ tarefa, restanteSeg, pausado, aoConcluir, aoPausar
             </span>
           </p>
           <div className="agora__acoes">
-            <Botao tipo="primario" onClick={aoConcluir}>
+            <Botao tipo={concluirSecundario ? 'secundario' : 'primario'} onClick={aoConcluir}>
               Concluir
             </Botao>
             <Botao tipo="secundario" onClick={aoPausarOuRetomar}>

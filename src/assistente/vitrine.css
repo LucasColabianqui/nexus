@@ -1,0 +1,45 @@
+.vitrine-assistente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-32);
+}
+.vitrine-assistente__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  max-width: 760px;
+}
+.vitrine-assistente__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-assistente__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-24);
+}
+.vitrine-assistente__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin: 0;
+}
+.vitrine-assistente__caso--gaveta {
+  width: min(368px, 100%);
+}
+.vitrine-assistente__caso--larga {
+  width: min(640px, 100%);
+}
+/* Conversa numa moldura do tamanho da gaveta. */
+.vitrine-assistente__caso--conversa {
+  width: min(400px, 100%);
+}
+.vitrine-assistente__caso--conversa > .conversa {
+  flex: none;
+  height: 560px;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-app);
+}

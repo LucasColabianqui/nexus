@@ -157,6 +157,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
               tarefa={naLista(tAgora, hoje)}
               restanteSeg={restanteSeg}
               pausado={pausado}
+              concluirSecundario={!celular && estado.ui.assistenteAberto && estado.assistente.propostas.some((p) => p.estado === 'aberta' || p.estado === 'erro')}
               aoConcluir={() => concluir(tAgora)}
               aoPausarOuRetomar={() => despachar({ tipo: pausado ? 'tarefas/retomar' : 'tarefas/pausar', id: tAgora.id, em })}
               aoAdiar={() => adiarAgora(tAgora)}
