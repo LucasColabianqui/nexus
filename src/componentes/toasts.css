@@ -1,0 +1,55 @@
+.toasts {
+  position: fixed;
+  z-index: 40;
+  bottom: var(--espaco-24);
+  left: calc(var(--largura-nav, 0px) + var(--espaco-32));
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  width: min(440px, calc(100vw - var(--largura-nav, 0px) - 2 * var(--espaco-32)));
+  pointer-events: none;
+}
+.moldura--celular .toasts {
+  right: var(--espaco-16);
+  bottom: calc(64px + var(--espaco-12) + env(safe-area-inset-bottom));
+  left: var(--espaco-16);
+  width: auto;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: 54px;
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-4) var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie-2);
+  box-shadow: var(--elevacao-flutuante);
+  pointer-events: auto;
+}
+.toast__mensagem {
+  flex: 1;
+  padding: var(--espaco-8) 0;
+}
+.toast__icone {
+  color: var(--texto-2);
+}
+.toast--sucesso .toast__icone {
+  color: var(--estado-sucesso);
+}
+.toast--alerta .toast__icone {
+  color: var(--estado-alerta);
+}
+.toast--perigo .toast__icone {
+  color: var(--estado-perigo);
+}
+.toast__acao {
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12);
+  border-radius: var(--raio-md);
+  color: var(--texto-1);
+}
+.toast__acao:hover {
+  background: var(--fundo-superficie);
+}

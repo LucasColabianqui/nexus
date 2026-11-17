@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Nexus · conferência de larguras</title>
 <style>
-  /* Ferramenta de conferência: mostra o app em 390, 768 e 1024 lado a lado. Use: /larguras.html?estado=vazio&tema=dark */
+  /* Ferramenta de conferência: mostra o app em 390, 768 e 1024 lado a lado.
+     Uso: /larguras.html?estado=vazio&tema=dark&rota=configuracoes/tema */
   body { margin: 16px; font: 13px/1.4 system-ui, sans-serif; background: #ddd; display: flex; gap: 16px; align-items: flex-start; }
   figure { margin: 0; }
   figcaption { margin-bottom: 4px; }
@@ -16,10 +17,11 @@
   const q = new URLSearchParams(location.search);
   const estado = q.get('estado') || 'cheio';
   const tema = q.get('tema');
+  const rota = q.get('rota') || 'hoje';
   if (tema) localStorage.setItem('nexus.tema', tema);
   for (const [w, h] of [[390, 844], [768, 1024], [1024, 768]]) {
     const f = document.createElement('figure');
-    f.innerHTML = `<figcaption>${w} × ${h}</figcaption><iframe width="${w}" height="${h}" src="/?estado=${estado}"></iframe>`;
+    f.innerHTML = `<figcaption>${w} × ${h}</figcaption><iframe width="${w}" height="${h}" src="/?estado=${estado}#/${rota}"></iframe>`;
     document.body.append(f);
   }
 </script>

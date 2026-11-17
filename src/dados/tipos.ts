@@ -1,50 +1,32 @@
-export type EstadoTarefa = 'agora' | 'proxima' | 'atrasada' | 'feita'
+/** Tipos compartilhados entre as fatias de dados. Os tipos de cada módulo ficam no arquivo da fatia. */
 
-export interface Tarefa {
+/** Toda entidade que o assistente pode mudar tem versão: cada mudança soma 1. */
+export interface Versionado {
   id: string
-  titulo: string
-  /** Módulo de origem (disciplina, projeto, área). */
-  elo: string
-  estado: EstadoTarefa
-  /** Motivo da posição na ordem do assistente ("Ana esperando", "antes das 19:00"). */
-  motivo?: string
-  /** Atraso, sempre em ícone + texto ("há 2 dias"). */
-  atraso?: string
-  /** Hora marcada ("14:30") ou duração ("45 min"). */
-  hora?: string
-  /** Hora em que foi feita ("08:40"). */
-  feitaAs?: string
-  subtarefas?: { feitas: number; total: number }
-  /** Tempo que falta no bloco atual ("24:10"), só para a tarefa do agora. */
-  restante?: string
+  versao: number
 }
 
-export interface Compromisso {
+/** Coleções que uma proposta do assistente pode tocar. */
+export type Colecao = 'tarefas' | 'eventos' | 'lancamentos' | 'notas' | 'habitos'
+
+/** Referência a uma entidade numa versão conhecida. versao ausente = a entidade ainda não pode existir (criação). */
+export interface Ref {
+  colecao: Colecao
   id: string
-  hora: string
-  titulo: string
-  descricao: string
-  icone: 'calendario' | 'lista'
+  versao?: number
 }
 
-export interface Habito {
-  id: string
-  nome: string
-  sequencia: number
-  feito: boolean
-}
+/** Estado de demonstração, escolhido por ?estado= na URL. */
+export type Demo = 'cheio' | 'vazio' | 'concluido' | 'carregando' | 'erro'
 
-export interface Dia {
-  saudacao: string
-  clima: string
-  dataLonga: string
-  dataCurta: string
-  agora: string
-  planejado: string
-  livre: string
-  tarefas: Tarefa[]
-  agenda: Compromisso[]
-  habitos: Habito[]
-  resumo: string
-  alertas: number
+/** Atualiza um item de uma lista versionada, somando 1 na versão. */
+export function atualizarItem<T extends Versionado>(lista: T[], id: string, patch: Partial<T> | ((item: T) => Partial<T>)): T[] {
+  let mudou = false
+  const nova = lista.map((item) => {
+    if (item.id !== id) return item
+    mudou = true
+    const p = typeof patch === 'function' ? patch(item) : patch
+    return { ...item, ...p, id: item.id, versao: item.versao + 1 }
+  })
+  return mudou ? nova : lista
 }

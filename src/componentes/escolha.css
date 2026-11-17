@@ -1,0 +1,116 @@
+.radio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: var(--tamanho-alvo);
+  cursor: pointer;
+}
+.radio--desabilitado {
+  color: var(--texto-3);
+  cursor: not-allowed;
+}
+.radio__circulo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: 50%;
+}
+.radio:hover .radio__circulo {
+  border-color: var(--texto-1);
+}
+input:checked + .radio__circulo {
+  border-color: var(--texto-1);
+}
+input:checked + .radio__circulo::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--texto-1);
+}
+input:focus-visible + .radio__circulo {
+  box-shadow: var(--anel-foco);
+}
+
+.toggle-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+  min-height: var(--tamanho-alvo);
+  cursor: pointer;
+}
+.toggle--desabilitado {
+  color: var(--texto-3);
+  cursor: not-allowed;
+}
+.toggle__trilho {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: var(--raio-total);
+}
+.toggle__bola {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--borda-forte);
+  transition: transform 0.15s ease;
+}
+input:checked + .toggle__trilho {
+  border-color: var(--texto-1);
+  background: var(--texto-1);
+}
+input:checked + .toggle__trilho .toggle__bola {
+  background: var(--fundo-app);
+  transform: translateX(16px);
+}
+input:focus-visible + .toggle__trilho {
+  box-shadow: var(--anel-foco);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tamanho-alvo);
+  border-radius: var(--raio-total);
+}
+.chip:focus-visible {
+  box-shadow: none;
+}
+.chip:focus-visible .chip__pilula {
+  box-shadow: var(--anel-foco);
+}
+.chip__pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: 32px;
+  padding: 0 var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-total);
+  color: var(--texto-1);
+}
+.chip:hover .chip__pilula {
+  background: var(--fundo-superficie-2);
+}
+.chip--selecionado .chip__pilula {
+  border-color: var(--texto-1);
+  background: var(--fundo-superficie-2);
+}
+.chip:disabled .chip__pilula {
+  border-color: var(--borda-sutil);
+  color: var(--texto-3);
+}

@@ -1,4 +1,6 @@
-import type { Compromisso, Habito } from '../dados/tipos'
+import { Fragment } from 'react'
+import type { Habito } from '../dados/pequenas'
+import type { ItemAgenda } from '../telas/hojeDados'
 import { Botao } from './Botao'
 import { Icone } from './Icone'
 import { LinhaLista, MarcadorAgora, Secao } from './Lista'
@@ -21,31 +23,27 @@ export function ResumoAssistente({ texto, aoAbrir }: { texto: string; aoAbrir?: 
 }
 
 /** Agenda do dia: compromissos com a hora em mono e o marcador de agora depois do que já começou. */
-export function AgendaDoDia({ compromissos, agora, contagem }: { compromissos: Compromisso[]; agora?: string; contagem: string }) {
+export function AgendaDoDia({ itens, agora, contagem }: { itens: ItemAgenda[]; agora?: string; contagem: string }) {
+  const ultimoQueComecou = agora ? itens.map((i) => i.comecou).lastIndexOf(true) : -1
   return (
     <section aria-labelledby="secao-agenda">
       <Secao id="secao-agenda" titulo="Agenda" contagem={contagem} />
       <ul>
-        {compromissos.map((c, i) => (
-          <FragmentoAgenda key={c.id} c={c} marcador={agora && i === 0 ? agora : undefined} />
+        {agora && ultimoQueComecou === -1 && itens.length > 0 && <MarcadorAgora hora={agora} />}
+        {itens.map((c, i) => (
+          <Fragment key={c.id}>
+            <LinhaLista icone={c.icone} titulo={c.titulo} descricao={c.descricao} valor={c.hora} />
+            {agora && i === ultimoQueComecou && <MarcadorAgora hora={agora} />}
+          </Fragment>
         ))}
       </ul>
     </section>
   )
 }
 
-function FragmentoAgenda({ c, marcador }: { c: Compromisso; marcador?: string }) {
-  return (
-    <>
-      <LinhaLista icone={c.icone} titulo={c.titulo} descricao={c.descricao} valor={c.hora} />
-      {marcador && <MarcadorAgora hora={marcador} />}
-    </>
-  )
-}
-
 /** Hábitos do dia: caixa de marcar neutra (sem cobre: marcar não é a ação principal), sequência em mono. */
 export function HabitosDoDia({ habitos, aoAlternar }: { habitos: Habito[]; aoAlternar: (id: string) => void }) {
-  const feitos = habitos.filter((h) => h.feito).length
+  const feitos = habitos.filter((h) => h.feitoHoje).length
   return (
     <section aria-labelledby="secao-habitos">
       <Secao id="secao-habitos" titulo="Hábitos" contagem={`${feitos} de ${habitos.length}`} />
@@ -53,7 +51,7 @@ export function HabitosDoDia({ habitos, aoAlternar }: { habitos: Habito[]; aoAlt
         {habitos.map((h) => (
           <li key={h.id} className="habito">
             <label className="habito__rotulo">
-              <input type="checkbox" className="visualmente-oculto" checked={h.feito} onChange={() => aoAlternar(h.id)} />
+              <input type="checkbox" className="visualmente-oculto" checked={h.feitoHoje} onChange={() => aoAlternar(h.id)} />
               <span className="caixa" aria-hidden="true">
                 <Icone nome="visto" tamanho={16} />
               </span>

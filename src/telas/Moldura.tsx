@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { AreaAssistente } from '../assistente/AreaAssistente'
+import { CapturaGlobal } from '../captura/CapturaGlobal'
 import { BarraInferior, NavLateral } from '../componentes/Navegacao'
+import { Toasts } from '../componentes/Toasts'
+import { useLoja } from '../dados/loja'
 import type { Ponto } from '../ponto'
 import './moldura.css'
 
 interface Props {
   ponto: Ponto
   ativo: string
-  alertas: number
   aoNavegar: (id: string) => void
   children: ReactNode
 }
@@ -14,21 +17,26 @@ interface Props {
 /**
  * Moldura da aplicação, por largura:
  *  celular: barra inferior · tablet e notebook: trilho recolhido (abre por cima) · desktop: sidebar, recolhível.
+ * Também monta o que vale em qualquer tela: a captura (+ e Ctrl K), o assistente e os toasts.
  */
-export function Moldura({ ponto, ativo, alertas, aoNavegar, children }: Props) {
+export function Moldura({ ponto, ativo, aoNavegar, children }: Props) {
+  const { despachar } = useLoja()
   const [recolhidoNoDesktop, setRecolhidoNoDesktop] = useState(false)
   const [abertoNoTrilho, setAbertoNoTrilho] = useState(false)
   const celular = ponto === 'celular'
   const trilho = ponto === 'tablet' || ponto === 'notebook'
   const recolhido = trilho ? !abertoNoTrilho : recolhidoNoDesktop
+  const larguraNav = celular ? 0 : recolhido || trilho ? 64 : 248
 
   const navegar = (id: string) => {
     setAbertoNoTrilho(false)
-    aoNavegar(id)
+    // No computador o assistente é uma gaveta ao lado da tela atual; no celular, uma tela.
+    if (id === 'assistente' && !celular) despachar({ tipo: 'ui/abrirAssistente' })
+    else aoNavegar(id)
   }
 
   return (
-    <div className={`moldura moldura--${ponto}`}>
+    <div className={`moldura moldura--${ponto}`} style={{ '--largura-nav': `${larguraNav}px` } as CSSProperties}>
       <a href="#conteudo" className="pular">
         Pular para o conteúdo
       </a>
@@ -40,7 +48,6 @@ export function Moldura({ ponto, ativo, alertas, aoNavegar, children }: Props) {
             ativo={ativo}
             recolhido={recolhido}
             sobreposta={trilho && abertoNoTrilho}
-            alertas={alertas}
             aoNavegar={navegar}
             aoAlternarModo={() => (trilho ? setAbertoNoTrilho((a) => !a) : setRecolhidoNoDesktop((r) => !r))}
           />
@@ -49,7 +56,10 @@ export function Moldura({ ponto, ativo, alertas, aoNavegar, children }: Props) {
       <main id="conteudo" className="moldura__conteudo" tabIndex={-1}>
         {children}
       </main>
-      {celular && <BarraInferior ativo={ativo} aoNavegar={aoNavegar} />}
+      <AreaAssistente ponto={ponto} />
+      {celular && <BarraInferior ativo={ativo} aoNavegar={navegar} />}
+      <CapturaGlobal ponto={ponto} />
+      <Toasts />
     </div>
   )
 }

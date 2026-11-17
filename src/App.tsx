@@ -1,41 +1,70 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { useAparencia } from './aparencia'
+import { TelaAssistente } from './assistente/TelaAssistente'
 import { EstadoVazio } from './componentes/Estados'
-import { diaDeExemplo } from './dados/exemplo'
+import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
+import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
+import { useRota } from './rotas'
 import { Configuracoes } from './telas/Configuracoes'
-import { Hoje, type EstadoHoje } from './telas/Hoje'
+import { Hoje } from './telas/Hoje'
 import { Moldura } from './telas/Moldura'
+import { Vitrine } from './vitrine'
 
-const ESTADOS: EstadoHoje[] = ['cheio', 'vazio', 'concluido', 'carregando']
+const DEMOS: Demo[] = ['cheio', 'vazio', 'concluido', 'carregando', 'erro']
 
-/** Estado do Hoje para conferência: ?estado=cheio|vazio|concluido|carregando (padrão: cheio). */
-function estadoDaUrl(): EstadoHoje {
-  const e = new URLSearchParams(window.location.search).get('estado') as EstadoHoje | null
-  return e && ESTADOS.includes(e) ? e : 'cheio'
+/** Dados de demonstração: ?estado=cheio|vazio|concluido|carregando|erro (padrão: cheio). */
+function demoDaUrl(): Demo {
+  const e = new URLSearchParams(window.location.search).get('estado') as Demo | null
+  return e && DEMOS.includes(e) ? e : 'cheio'
 }
 
 export function App() {
+  return (
+    <ProvedorLoja demo={demoDaUrl()}>
+      <Rotas />
+    </ProvedorLoja>
+  )
+}
+
+function Rotas() {
   const aparencia = useAparencia()
   const ponto = usePonto()
-  const [tela, setTela] = useState('hoje')
+  const { caminho, ir } = useRota()
+  const { despachar } = useLoja()
+  const tela = caminho[0]
+
+  // No computador o assistente é a gaveta: a rota #/assistente abre a gaveta sobre o Hoje.
+  useEffect(() => {
+    if (tela === 'assistente' && ponto !== 'celular') {
+      despachar({ tipo: 'ui/abrirAssistente' })
+      ir('hoje')
+    }
+  }, [tela, ponto, despachar, ir])
+
+  const conteudo =
+    tela === 'hoje' ? (
+      <Hoje ponto={ponto} />
+    ) : tela === 'assistente' ? (
+      <TelaAssistente ponto={ponto} />
+    ) : tela === 'vitrine' ? (
+      <Vitrine ponto={ponto} />
+    ) : tela === 'configuracoes' ? (
+      <Configuracoes tema={aparencia.tema} densidade={aparencia.densidade} aoMudarTema={aparencia.setTema} aoMudarDensidade={aparencia.setDensidade} />
+    ) : (
+      <EstadoVazio
+        tipo="vazio"
+        titulo={`${rotuloDe(tela)} ainda não foi construído`}
+        descricao="Esta parte já está desenhada no Figma e entra nas próximas etapas da v1."
+        acao="Voltar para o Hoje"
+        aoAgir={() => ir('hoje')}
+      />
+    )
 
   return (
-    <Moldura ponto={ponto} ativo={tela} alertas={diaDeExemplo.alertas} aoNavegar={setTela}>
-      {tela === 'hoje' ? (
-        <Hoje estado={estadoDaUrl()} ponto={ponto} />
-      ) : tela === 'configuracoes' ? (
-        <Configuracoes tema={aparencia.tema} densidade={aparencia.densidade} aoMudarTema={aparencia.setTema} aoMudarDensidade={aparencia.setDensidade} />
-      ) : (
-        <EstadoVazio
-          tipo="vazio"
-          titulo={`${rotuloDe(tela)} ainda não foi construído`}
-          descricao="Esta parte já está desenhada no Figma e entra nas próximas etapas da v1."
-          acao="Voltar para o Hoje"
-          aoAgir={() => setTela('hoje')}
-        />
-      )}
+    <Moldura ponto={ponto} ativo={tela} aoNavegar={(id) => ir(id)}>
+      {conteudo}
     </Moldura>
   )
 }

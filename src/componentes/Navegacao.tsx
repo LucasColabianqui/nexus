@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLoja } from '../dados/loja'
 import { destinosFixos, gruposDeModulos } from '../dados/modulos'
 import { Icone } from './Icone'
 import { Assinatura, Simbolo } from './Marca'
@@ -38,14 +39,16 @@ interface PropsLateral {
   ativo: string
   recolhido: boolean
   sobreposta?: boolean
-  alertas: number
+  alertas?: number
   aoNavegar: (id: string) => void
   aoAlternarModo: () => void
 }
 
 /** Sidebar do computador: 248 px, ou trilho de 64 px recolhido. O fio corre pela borda esquerda. */
-export function NavLateral({ ativo, recolhido, sobreposta, alertas, aoNavegar, aoAlternarModo }: PropsLateral) {
+export function NavLateral({ ativo, recolhido, sobreposta, alertas = 3, aoNavegar, aoAlternarModo }: PropsLateral) {
+  const { despachar } = useLoja()
   const [fechados, setFechados] = useState<Record<string, boolean>>({})
+  const buscar = () => despachar({ tipo: 'ui/abrirCaptura', modo: 'busca' })
   const item = (m: { id: string; rotulo: string; icone: string; contagem?: number }) => (
     <ItemNav key={m.id} {...m} ativo={ativo === m.id} recolhido={recolhido} aoNavegar={aoNavegar} />
   )
@@ -58,11 +61,11 @@ export function NavLateral({ ativo, recolhido, sobreposta, alertas, aoNavegar, a
         </div>
         {recolhido && <BotaoCaptura />}
         {recolhido ? (
-          <button type="button" className="item-nav item-nav--solto" aria-label="Buscar ou capturar (Ctrl K)" title="Buscar ou capturar (Ctrl K)">
+          <button type="button" className="item-nav item-nav--solto" aria-label="Buscar ou capturar (Ctrl K)" title="Buscar ou capturar (Ctrl K)" onClick={buscar}>
             <Icone nome="busca" />
           </button>
         ) : (
-          <button type="button" className="nav-busca">
+          <button type="button" className="nav-busca" onClick={buscar} aria-keyshortcuts="Control+K">
             <Icone nome="busca" tamanho={16} className="texto-2" />
             <span className="t-corpo texto-2">Buscar ou capturar</span>
             <kbd className="t-numero-p texto-3">Ctrl K</kbd>
@@ -114,8 +117,28 @@ export function NavLateral({ ativo, recolhido, sobreposta, alertas, aoNavegar, a
 
 /** O + de captura. No celular é o nó que interrompe o fio da barra inferior. */
 export function BotaoCaptura({ celular }: { celular?: boolean }) {
+  const { despachar } = useLoja()
+  const toqueLongo = useRef<{ t?: number; disparou: boolean }>({ disparou: false })
   return (
-    <button type="button" className={`captura${celular ? ' captura--celular' : ''}`} aria-label="Capturar" title="Capturar (Ctrl K)">
+    <button
+      type="button"
+      className={`captura${celular ? ' captura--celular' : ''}`}
+      aria-label="Capturar"
+      title="Capturar (toque longo: falar)"
+      // Toque: abre a captura com o campo em foco. Toque longo (500 ms): já abre gravando.
+      onPointerDown={() => {
+        toqueLongo.current.disparou = false
+        toqueLongo.current.t = window.setTimeout(() => {
+          toqueLongo.current.disparou = true
+          despachar({ tipo: 'ui/abrirCaptura', modo: 'voz' })
+        }, 500)
+      }}
+      onPointerUp={() => window.clearTimeout(toqueLongo.current.t)}
+      onPointerLeave={() => window.clearTimeout(toqueLongo.current.t)}
+      onClick={() => {
+        if (!toqueLongo.current.disparou) despachar({ tipo: 'ui/abrirCaptura', modo: 'digitar' })
+      }}
+    >
       <Icone nome="mais" tamanho={celular ? 24 : 20} />
     </button>
   )

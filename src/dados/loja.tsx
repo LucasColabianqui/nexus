@@ -1,0 +1,93 @@
+import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
+import type { Acao } from './acoes'
+import { agendaDeExemplo, reduzirAgenda, type EstadoAgenda } from './agenda'
+import { assistenteInicial, reduzirAssistente, type EstadoAssistente } from './assistente'
+import { financasDeExemplo, reduzirFinancas, type EstadoFinancas } from './financas'
+import {
+  configDeExemplo,
+  habitosDeExemplo,
+  reduzirConfig,
+  reduzirHabitos,
+  reduzirNotas,
+  type EstadoConfig,
+  type EstadoHabitos,
+  type EstadoNotas,
+} from './pequenas'
+import { reduzirTarefas, tarefasDeExemplo, type EstadoTarefas } from './tarefas'
+import type { Demo } from './tipos'
+import { confirmarProposta, desfazer } from './transacao'
+import { reduzirUi, uiInicial, type EstadoUi } from './ui'
+
+/** Tudo o que o app sabe. Cada módulo tem a sua fatia; o assistente enxerga todas pela raiz. */
+export interface Estado {
+  demo: Demo
+  tarefas: EstadoTarefas
+  agenda: EstadoAgenda
+  financas: EstadoFinancas
+  notas: EstadoNotas
+  habitos: EstadoHabitos
+  config: EstadoConfig
+  assistente: EstadoAssistente
+  ui: EstadoUi
+}
+
+/** Dados de exemplo (a Bia, terça 17/11), na variante pedida em ?estado=. Ficam assim até existir o backend. */
+export function estadoInicial(demo: Demo = 'cheio'): Estado {
+  return {
+    demo,
+    tarefas: tarefasDeExemplo(demo),
+    agenda: agendaDeExemplo(demo),
+    financas: financasDeExemplo(demo),
+    notas: { itens: [] },
+    habitos: habitosDeExemplo(demo),
+    config: configDeExemplo(),
+    assistente: assistenteInicial(),
+    ui: uiInicial(),
+  }
+}
+
+/** Passa a ação por todas as fatias. Devolve o mesmo objeto se nada mudou. */
+function porFatias(e: Estado, a: Acao): Estado {
+  const n: Estado = {
+    demo: e.demo,
+    tarefas: reduzirTarefas(e.tarefas, a),
+    agenda: reduzirAgenda(e.agenda, a),
+    financas: reduzirFinancas(e.financas, a),
+    notas: reduzirNotas(e.notas, a),
+    habitos: reduzirHabitos(e.habitos, a),
+    config: reduzirConfig(e.config, a),
+    assistente: reduzirAssistente(e.assistente, a),
+    ui: reduzirUi(e.ui, a),
+  }
+  return (Object.keys(n) as (keyof Estado)[]).every((k) => n[k] === e[k]) ? e : n
+}
+
+/** Redutor raiz: lote, reinício e a transação do assistente; o resto vai para as fatias. */
+export function reduzir(e: Estado, a: Acao): Estado {
+  switch (a.tipo) {
+    case 'sistema/lote':
+      return a.acoes.reduce(reduzir, e)
+    case 'sistema/reiniciar':
+      return estadoInicial(a.demo)
+    case 'assistente/confirmar':
+      return confirmarProposta(e, a.propostaId, a.em, reduzir)
+    case 'assistente/desfazer':
+      return desfazer(e, a.propostaId, a.alteracaoId, a.em, reduzir)
+    default:
+      return porFatias(e, a)
+  }
+}
+
+const Contexto = createContext<{ estado: Estado; despachar: Dispatch<Acao> } | null>(null)
+
+export function ProvedorLoja({ demo, inicial, children }: { demo?: Demo; inicial?: Estado; children: ReactNode }) {
+  const [estado, despachar] = useReducer(reduzir, undefined, () => inicial ?? estadoInicial(demo))
+  const valor = useMemo(() => ({ estado, despachar }), [estado])
+  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
+}
+
+export function useLoja() {
+  const c = useContext(Contexto)
+  if (!c) throw new Error('useLoja fora do ProvedorLoja')
+  return c
+}

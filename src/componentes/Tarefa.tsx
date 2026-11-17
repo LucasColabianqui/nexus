@@ -1,13 +1,29 @@
 import { useId, useState } from 'react'
-import type { Tarefa } from '../dados/tipos'
+import { cronometro } from '../dados/formato'
 import { Botao } from './Botao'
 import { Calha, No, NoAcao, type TipoFio } from './Fio'
 import { Icone } from './Icone'
 import { Elo } from './Lista'
 import './tarefa.css'
 
-/** Contexto da linha: elo · motivo ou atraso (ícone + texto, nunca só cor). */
-function Contexto({ tarefa }: { tarefa: Tarefa }) {
+/** O que uma linha de tarefa mostra (calculado a partir da loja pela tela). */
+export interface TarefaNaLista {
+  id: string
+  titulo: string
+  elo: string
+  motivo?: string
+  /** "há 2 dias": sempre em ícone + texto, nunca só em cor. */
+  atraso?: string
+  /** Hora marcada ("14:30") ou duração ("45 min"). */
+  hora?: string
+  feita: boolean
+  /** "08:40" */
+  feitaAs?: string
+  subtarefas?: { feitas: number; total: number }
+}
+
+/** Contexto da linha: elo · motivo ou atraso. */
+function Contexto({ tarefa }: { tarefa: TarefaNaLista }) {
   return (
     <span className="tarefa__contexto t-corpo-pequeno">
       <Elo>{tarefa.elo}</Elo>
@@ -30,7 +46,7 @@ function Contexto({ tarefa }: { tarefa: Tarefa }) {
 }
 
 interface PropsLinha {
-  tarefa: Tarefa
+  tarefa: TarefaNaLista
   numero?: string
   fio: TipoFio
   aoAlternar: (id: string) => void
@@ -38,13 +54,13 @@ interface PropsLinha {
 
 /** Linha de tarefa presa ao fio, sem caixa. O nó é a caixa de marcar. */
 export function LinhaTarefa({ tarefa, numero, fio, aoAlternar }: PropsLinha) {
-  const feita = tarefa.estado === 'feita'
+  const { feita } = tarefa
   return (
     <li className={`tarefa${feita ? ' tarefa--feita' : ''}`}>
       <Calha fio={fio}>
         <NoAcao
           estado={feita ? 'feito' : 'proximo'}
-          rotulo={feita ? `Desmarcar "${tarefa.titulo}"` : `Concluir "${tarefa.titulo}"`}
+          rotulo={feita ? `Desmarcar “${tarefa.titulo}”` : `Concluir “${tarefa.titulo}”`}
           aria-pressed={feita}
           onClick={() => aoAlternar(tarefa.id)}
         />
@@ -60,7 +76,16 @@ export function LinhaTarefa({ tarefa, numero, fio, aoAlternar }: PropsLinha) {
 }
 
 /** As feitas do dia, recolhidas numa linha no fim da lista. A linha inteira abre e fecha (aria-expanded). */
-export function TarefasFeitas({ feitas, sozinha, aoAlternar }: { feitas: Tarefa[]; /** Sem pendentes acima: o fio começa aqui. */ sozinha?: boolean; aoAlternar: (id: string) => void }) {
+export function TarefasFeitas({
+  feitas,
+  sozinha,
+  aoAlternar,
+}: {
+  feitas: TarefaNaLista[]
+  /** Sem pendentes acima: o fio começa aqui. */
+  sozinha?: boolean
+  aoAlternar: (id: string) => void
+}) {
   const [aberto, setAberto] = useState(false)
   const idLista = useId()
   if (!feitas.length) return null
@@ -95,18 +120,23 @@ function AnelProgresso({ feitas, total }: { feitas: number; total: number }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="anel-progresso">
       <circle cx="8" cy="8" r={r} fill="none" stroke="var(--borda-sutil)" strokeWidth="2" />
-      <circle cx="8" cy="8" r={r} fill="none" stroke="var(--texto-1)" strokeWidth="2" strokeDasharray={`${(c * feitas) / total} ${c}`} transform="rotate(-90 8 8)" />
+      <circle cx="8" cy="8" r={r} fill="none" stroke="var(--texto-1)" strokeWidth="2" strokeDasharray={`${(c * feitas) / Math.max(1, total)} ${c}`} transform="rotate(-90 8 8)" />
     </svg>
   )
 }
 
 interface PropsAgora {
-  tarefa: Tarefa
-  aoConcluir: (id: string) => void
+  tarefa: TarefaNaLista
+  /** Segundos restantes no bloco. */
+  restanteSeg: number
+  pausado: boolean
+  aoConcluir: () => void
+  aoPausarOuRetomar: () => void
+  aoAdiar: () => void
 }
 
 /** O cartão Agora: o único cartão do Hoje, com o único nó cobre e a ação principal (Concluir). */
-export function CartaoAgora({ tarefa, aoConcluir }: PropsAgora) {
+export function CartaoAgora({ tarefa, restanteSeg, pausado, aoConcluir, aoPausarOuRetomar, aoAdiar }: PropsAgora) {
   const idTitulo = useId()
   return (
     <section className="agora" aria-labelledby={idTitulo}>
@@ -119,10 +149,17 @@ export function CartaoAgora({ tarefa, aoConcluir }: PropsAgora) {
           </h2>
           <p className="tarefa__contexto t-corpo-pequeno">
             <Elo>{tarefa.elo}</Elo>
-            {tarefa.motivo && (
+            {(tarefa.atraso || tarefa.motivo) && (
               <>
                 <span className="texto-3" aria-hidden="true">·</span>
-                <span className="texto-2">{tarefa.motivo}</span>
+                {tarefa.atraso ? (
+                  <span className="tarefa__atraso">
+                    <Icone nome="relogio" tamanho={16} />
+                    {tarefa.atraso}
+                  </span>
+                ) : (
+                  <span className="texto-2">{tarefa.motivo}</span>
+                )}
               </>
             )}
             {tarefa.subtarefas && (
@@ -139,15 +176,21 @@ export function CartaoAgora({ tarefa, aoConcluir }: PropsAgora) {
             )}
           </p>
           <p className="agora__tempo">
-            <span className="t-numero-g">{tarefa.restante}</span>
-            <span className="t-legenda texto-2">restantes</span>
+            <span className="t-numero-g" aria-label={`${cronometro(restanteSeg)} ${pausado ? 'restantes, pausado' : 'restantes'}`}>
+              {cronometro(restanteSeg)}
+            </span>
+            <span className="t-legenda texto-2" aria-hidden="true">
+              {pausado ? 'pausado' : 'restantes'}
+            </span>
           </p>
           <div className="agora__acoes">
-            <Botao tipo="primario" onClick={() => aoConcluir(tarefa.id)}>
+            <Botao tipo="primario" onClick={aoConcluir}>
               Concluir
             </Botao>
-            <Botao tipo="secundario">Pausar</Botao>
-            <Botao tipo="texto" className="agora__adiar">
+            <Botao tipo="secundario" onClick={aoPausarOuRetomar}>
+              {pausado ? 'Retomar' : 'Pausar'}
+            </Botao>
+            <Botao tipo="texto" className="agora__adiar" onClick={aoAdiar}>
               Adiar
             </Botao>
           </div>
