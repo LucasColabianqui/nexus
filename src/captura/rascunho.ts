@@ -251,6 +251,7 @@ export function confirmarRascunho(r: Rascunho, ctx: { em: string; hoje: string }
         data: r.data,
         hora: r.hora || undefined,
         origem: r.origem === 'voz' ? 'voz' : 'manual',
+        criadoEm: ctx.em,
       }
       const mensagem =
         r.tipo === 'gasto' ? `Gasto registrado: ${dinheiro(valorCentavos)} em ${titulo}.` : `Receita registrada: ${dinheiro(valorCentavos, { sinal: true })} de ${titulo}.`

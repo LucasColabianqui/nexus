@@ -1,0 +1,262 @@
+/* Finanças (página 05 do Figma). Só variáveis de src/design/tokens.css. */
+
+/* A largura do conteúdo decide as colunas (a gaveta fixa do assistente também encolhe a página). */
+.financas {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+
+/* Resumo do mês: 4 cartões só quando cabem os valores em Número/G; senão 2 × 2; no celular, só o Saldo. */
+.financas__resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-16);
+}
+.financas--celular .financas__resumo {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 1080px) {
+  .financas__resumo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Colunas: 1 até 860 px (o principal primeiro); principal flexível + lateral de 300; 700 + lateral no 1440. */
+.financas__colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+@container (min-width: 860px) {
+  .financas__colunas {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@container (min-width: 1080px) {
+  .financas__colunas {
+    grid-template-columns: minmax(0, 700px) minmax(0, 1fr);
+  }
+}
+.financas__principal,
+.financas__lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  min-width: 0;
+}
+.financas__secao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.financas__vazio {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--espaco-32);
+}
+
+/* ------------------------------------------------------------------ Tabela (Tabela/Cabeçalho, Linha e Total) */
+
+.fin-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.fin-tabela__col-data {
+  width: 72px;
+}
+.fin-tabela__col-categoria {
+  width: 30%;
+}
+.fin-tabela__col-valor {
+  width: 136px;
+}
+.fin-tabela th,
+.fin-tabela td {
+  padding: 0 var(--espaco-12);
+  text-align: left;
+}
+.fin-tabela thead th {
+  font-weight: inherit;
+  height: var(--tamanho-linha-tabela);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+  color: var(--texto-3);
+}
+.fin-tabela tbody tr {
+  height: var(--tamanho-linha-tabela);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.fin-tabela--clicavel tbody tr {
+  position: relative;
+  height: var(--tamanho-alvo);
+}
+.fin-tabela--clicavel tbody tr:hover {
+  background: var(--fundo-superficie);
+}
+.fin-tabela__data,
+.fin-tabela__categoria {
+  color: var(--texto-2);
+}
+.fin-tabela__descricao,
+.fin-tabela__categoria {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fin-tabela__valor {
+  color: var(--texto-1);
+  white-space: nowrap;
+}
+.fin-tabela th.fin-tabela__valor,
+.fin-tabela td.fin-tabela__valor {
+  text-align: right;
+}
+.fin-tabela__abrir {
+  display: block;
+  width: 100%;
+  min-height: var(--tamanho-alvo);
+  overflow: hidden;
+  color: var(--texto-1);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A linha toda é o alvo: o botão da descrição se estende por cima dela. */
+.fin-tabela__abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-sm);
+}
+.fin-tabela__abrir:focus-visible {
+  box-shadow: none;
+}
+.fin-tabela__abrir:focus-visible::after {
+  box-shadow: var(--anel-foco);
+}
+.fin-tabela tfoot th,
+.fin-tabela tfoot td {
+  height: var(--tamanho-alvo);
+  border-top: var(--traco-fino) solid var(--borda-forte);
+  color: var(--texto-1);
+}
+
+/* ------------------------------------------------------------------ Lista (abaixo de 1024) */
+
+.fin-lista__linha {
+  width: 100%;
+  text-align: left;
+}
+button.fin-lista__linha:hover {
+  background: var(--fundo-superficie);
+}
+.moldura--celular .fin-lista__linha {
+  min-height: 56px;
+}
+.fin-lista__valor {
+  flex: none;
+  color: var(--texto-1);
+}
+
+/* ------------------------------------------------------------------ Envelopes e reserva */
+
+.fin-envelopes {
+  display: flex;
+  flex-direction: column;
+}
+.fin-envelopes__item {
+  padding: var(--espaco-8) 0;
+}
+.fin-reserva {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+
+/* ------------------------------------------------------------------ Formulário e importação (no modal ou na folha) */
+
+.fin-form,
+.fin-importar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.fin-form__linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-16);
+}
+.fin-form--celular .fin-form__linha {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fin-importar__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+.fin-importar__previa {
+  padding: var(--espaco-4) 0;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+}
+.fin-importar__parecidos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-12) var(--espaco-16) var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+}
+.fin-importar__mais {
+  padding: var(--espaco-4) var(--espaco-12) var(--espaco-8);
+}
+.fin-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+.fin-acoes--celular > .botao {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ Vitrine */
+
+.vitrine-financas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  max-width: 1128px;
+}
+.vitrine-financas__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-financas__nota {
+  max-width: 760px;
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-financas__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-items: start;
+  gap: var(--espaco-24) var(--espaco-32);
+}
+.vitrine-financas__caixa {
+  padding: var(--espaco-16) var(--espaco-24) var(--espaco-24);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-xl);
+  background: var(--fundo-superficie);
+}
+.vitrine-financas__celular {
+  width: min(390px, 100%);
+}

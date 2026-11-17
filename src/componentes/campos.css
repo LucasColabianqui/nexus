@@ -1,0 +1,109 @@
+/*
+ * Campo/Texto e Campo/Select: rótulo em Rótulo médio, caixa de 44 (48 no celular) em superfície com borda forte de 1 px,
+ * ajuda em Corpo pequeno. Erro: borda de 2 px (desenhada por dentro, sem mexer no tamanho) + ícone + mensagem.
+ */
+.campo-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+.campo-form__rotulo {
+  color: var(--texto-2);
+}
+.campo-form__caixa {
+  position: relative;
+  display: flex;
+}
+
+.campo-form__entrada {
+  width: 100%;
+  min-width: 0;
+  height: var(--tamanho-alvo);
+  margin: 0;
+  padding: 0 var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie);
+  color: var(--texto-1);
+}
+.campo-form__entrada::placeholder {
+  color: var(--texto-3);
+  opacity: 1;
+}
+.campo-form__entrada:hover:not(:disabled) {
+  border-color: var(--texto-3);
+}
+.campo-form__entrada--com-icone {
+  padding-left: calc(var(--espaco-12) + var(--tamanho-icone) + var(--espaco-8));
+}
+.campo-form__icone,
+.campo-form__seta {
+  position: absolute;
+  top: 50%;
+  color: var(--texto-2);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.campo-form__icone {
+  left: var(--espaco-12);
+}
+.campo-form__seta {
+  right: var(--espaco-12);
+}
+
+.campo-form__entrada--select {
+  padding-right: calc(var(--espaco-12) + var(--tamanho-icone) + var(--espaco-8));
+  appearance: none;
+  cursor: pointer;
+}
+.campo-form__entrada--vazio {
+  color: var(--texto-3);
+}
+.campo-form__entrada--select option {
+  background: var(--fundo-superficie);
+  color: var(--texto-1);
+}
+
+.campo-form__ajuda {
+  color: var(--texto-2);
+}
+.campo-form__erro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  color: var(--estado-perigo);
+}
+.campo-form__erro > .icone {
+  margin-top: 1px;
+}
+
+/* Erro: 1 px de borda + 1 px por dentro = traço de 2 px; com foco, soma o anel. */
+.campo-form--erro .campo-form__entrada,
+.campo-form--erro .campo-form__entrada:hover:not(:disabled) {
+  border-color: var(--estado-perigo);
+  box-shadow: inset 0 0 0 var(--traco-fino) var(--estado-perigo);
+}
+.campo-form--erro .campo-form__entrada:focus-visible {
+  box-shadow: inset 0 0 0 var(--traco-fino) var(--estado-perigo), var(--anel-foco);
+}
+
+/* Desabilitado: superfície 2, borda sutil e tudo em texto 3. O motivo vai na ajuda. */
+.campo-form__entrada:disabled {
+  border-color: var(--borda-sutil);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-3);
+  cursor: not-allowed;
+}
+.campo-form--desabilitado .campo-form__rotulo,
+.campo-form--desabilitado .campo-form__ajuda,
+.campo-form--desabilitado .campo-form__icone,
+.campo-form--desabilitado .campo-form__seta {
+  color: var(--texto-3);
+}
+
+/* Celular: caixa de 48. Sem a prop plataforma, segue a moldura. */
+.campo-form--celular .campo-form__entrada,
+.moldura--celular .campo-form:not(.campo-form--computador) .campo-form__entrada {
+  height: var(--tamanho-linha-celular);
+}

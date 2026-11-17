@@ -1,0 +1,85 @@
+/* Vitrine dos componentes compartilhados (só desenvolvimento). */
+.vitrine-componentes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  max-width: 1200px;
+}
+.vitrine-componentes__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+.vitrine-componentes__cabecalho-secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 760px;
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-componentes__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+}
+.vitrine-componentes__caso--linha-toda {
+  grid-column: 1 / -1;
+}
+.vitrine-componentes__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: start;
+  gap: var(--espaco-24) var(--espaco-32);
+}
+.vitrine-componentes__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-24) var(--espaco-32);
+}
+.vitrine-componentes__duas-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--espaco-32);
+  max-width: 760px;
+}
+.vitrine-componentes__pilha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  min-width: 0;
+}
+.vitrine-componentes__painel {
+  padding: var(--espaco-16) 0;
+}
+.vitrine-componentes__celular {
+  padding: var(--espaco-8) var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+}
+@media (max-width: 767px) {
+  .vitrine-componentes__grade {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Estados do CSS (hover e foco) forçados só aqui, para conferir com o Figma. */
+.vc-abas-estados .abas__aba:nth-child(3) {
+  background: var(--fundo-superficie);
+  color: var(--texto-1);
+}
+.vc-abas-estados .abas__aba:nth-child(4),
+.vc-seg-estados .segmentado__item:nth-child(4),
+.vc-foco .campo-form__entrada {
+  box-shadow: var(--anel-foco);
+}
+.vc-seg-estados .segmentado__item:nth-child(3) {
+  background: var(--borda-sutil);
+  color: var(--texto-1);
+}
+.vc-hover .campo-form__entrada {
+  border-color: var(--texto-3);
+}

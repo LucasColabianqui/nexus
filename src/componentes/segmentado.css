@@ -1,0 +1,64 @@
+/* Segmentado: contêiner de 44 em superfície 2, respiro de 2 px e itens de 40. Selecionado neutro (sem cobre). */
+.segmentado {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--espaco-2);
+  height: var(--tamanho-alvo);
+  padding: var(--espaco-2);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+  vertical-align: middle;
+  /* Não estica dentro de uma coluna flex: o tamanho é o das opções. */
+  width: fit-content;
+  max-width: 100%;
+}
+.segmentado--largo {
+  display: flex;
+  width: auto;
+}
+.segmentado--largo .segmentado__item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.segmentado__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--espaco-16);
+  border: var(--traco-fino) solid transparent;
+  border-radius: var(--raio-sm);
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.segmentado__item:hover:not(:disabled) {
+  background: var(--borda-sutil);
+  color: var(--texto-1);
+}
+.segmentado__item--selecionado,
+.segmentado__item--selecionado:hover:not(:disabled) {
+  border-color: var(--borda-forte);
+  background: var(--fundo-app);
+  color: var(--texto-1);
+}
+.segmentado__item:disabled {
+  color: var(--texto-3);
+  cursor: not-allowed;
+}
+
+/* Celular: contêiner de 48 e itens de 44. Sem a prop plataforma, segue a moldura. */
+.segmentado--celular,
+.moldura--celular .segmentado:not(.segmentado--computador) {
+  height: var(--tamanho-linha-celular);
+}
+/* O alvo de toque chega a 48 no celular: a área de clique do item cobre o respiro de 2 px do contêiner, sem mudar o desenho. */
+.segmentado--celular .segmentado__item,
+.moldura--celular .segmentado:not(.segmentado--computador) .segmentado__item {
+  position: relative;
+}
+.segmentado--celular .segmentado__item::after,
+.moldura--celular .segmentado:not(.segmentado--computador) .segmentado__item::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--espaco-2) - var(--traco-fino)) 0;
+}

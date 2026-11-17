@@ -1,0 +1,81 @@
+/* Progresso/Barra: rótulo e fração em mono, trilho de 4 px e, perto ou acima do limite, ícone + mensagem. */
+.progresso-barra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+.progresso-barra__topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-8);
+}
+.progresso-barra__rotulo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progresso-barra__fracao {
+  color: var(--texto-1);
+  white-space: nowrap;
+}
+.progresso-barra__trilho {
+  height: var(--espaco-4);
+  overflow: hidden;
+  border-radius: var(--raio-total);
+  background: var(--borda-sutil);
+}
+.progresso-barra__cheio {
+  display: block;
+  height: 100%;
+  border-radius: var(--raio-total);
+  background: var(--texto-1);
+}
+.progresso-barra__estado {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+}
+.progresso-barra__estado > .icone {
+  margin-top: 1px;
+}
+.progresso-barra--perto .progresso-barra__cheio {
+  background: var(--estado-alerta);
+}
+.progresso-barra--perto .progresso-barra__estado {
+  color: var(--estado-alerta);
+}
+.progresso-barra--acima .progresso-barra__cheio {
+  background: var(--estado-perigo);
+}
+.progresso-barra--acima .progresso-barra__estado {
+  color: var(--estado-perigo);
+}
+
+/* Progresso/Anel: traço de 2 em borda sutil, arco em texto 1, fração em texto 2. */
+.progresso-anel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  color: var(--texto-2);
+  vertical-align: middle;
+  width: fit-content;
+}
+.progresso-anel svg {
+  display: block;
+  flex: none;
+}
+.progresso-anel__trilho,
+.progresso-anel__arco {
+  fill: none;
+  stroke-width: var(--traco-fio);
+}
+.progresso-anel__trilho {
+  stroke: var(--borda-sutil);
+}
+.progresso-anel__arco {
+  stroke: var(--texto-1);
+}

@@ -1,0 +1,197 @@
+/* Estudos (Figma, página 05): cabeçalho, abas e duas colunas (principal e lateral) por largura. */
+.estudos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+.moldura--celular .estudos {
+  gap: var(--espaco-16);
+}
+.estudos__painel {
+  outline: none;
+}
+
+/* Colunas por largura (ESPECIFICACAO-V1, tópico 3), as mesmas do Hoje. */
+.estudos__colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .estudos__colunas {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (min-width: 1280px) {
+  .estudos__colunas {
+    grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
+  }
+}
+/* Com a gaveta do assistente fixa ao lado (≥ 1440), uma coluna só, como no Hoje. */
+.moldura:has(> .gaveta--fixa) .estudos__colunas {
+  grid-template-columns: minmax(0, 1fr);
+}
+.estudos__principal,
+.estudos__lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  min-width: 0;
+}
+
+.estudos__secao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.estudos__materias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  padding: var(--espaco-8) 0;
+}
+.estudos__adicionar {
+  align-self: flex-start;
+  margin: var(--espaco-8) 0 0 calc(-1 * var(--espaco-12));
+}
+/* Alvo de 48 px no celular: o "Adicionar matéria" da lista e a linha do aviso sonoro. */
+.moldura--celular .estudos__adicionar,
+.moldura--celular .estudos--pomodoro .toggle {
+  min-height: var(--tamanho-linha-celular);
+}
+.estudos__nota {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-8) 0;
+}
+
+/* Cartões da lateral: superfície, borda de 1 px e raio lg, sem sombra. */
+.cartao-estudos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+
+.cartao-pomodoro {
+  align-items: center;
+  gap: var(--espaco-16);
+  padding: var(--espaco-24);
+  text-align: center;
+}
+.cartao-pomodoro__materia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.cartao-pomodoro__controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+.cartao-pomodoro__sugestao,
+.cartao-pomodoro__seletor {
+  align-self: stretch;
+  text-align: left;
+}
+.moldura--celular .cartao-pomodoro .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+
+.cartao-prova__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.cartao-prova__contagem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+.cartao-prova__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  color: var(--texto-1);
+}
+.cartao-prova__aviso .icone {
+  margin-top: 2px;
+  color: var(--estado-alerta);
+}
+.cartao-prova__acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-12);
+  margin-top: var(--espaco-4);
+}
+
+/* Linha de revisão: a da lista (56 px), com "Feita" no lugar da seta. */
+.linha-revisao {
+  padding-right: 0;
+}
+/* O contexto ("Algoritmos · revisão de 30 dias") quebra a linha em vez de cortar: o intervalo é a informação. */
+.linha-revisao .linha-lista__texto > * {
+  white-space: normal;
+}
+.moldura--celular .linha-revisao {
+  min-height: 64px;
+  padding-left: var(--espaco-4);
+}
+.linha-revisao__atraso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--texto-1);
+}
+.linha-revisao__feita {
+  flex: none;
+}
+.moldura--celular .linha-revisao__feita {
+  min-height: var(--tamanho-linha-celular);
+}
+
+/* Vitrine (#/vitrine/estudos): blocos em grade, cada um com título e nota. */
+.vitrine-estudos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: var(--espaco-32) var(--espaco-24);
+  align-items: start;
+  max-width: 1280px;
+}
+.vitrine-estudos > header {
+  grid-column: 1 / -1;
+}
+.vitrine-estudos__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  min-width: 0;
+}
+.vitrine-estudos__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-24);
+}
+
+.form-materia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.form-materia__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+}

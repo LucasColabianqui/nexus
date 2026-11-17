@@ -242,6 +242,8 @@ describe('captura pela voz (toque longo no +)', () => {
 
   it('gravando, Esc e véu perguntam antes; "Continuar" volta à mesma gravação sem regravar', async () => {
     const user = montar({ estrito: true })
+    // Quantos lançamentos os dados de exemplo têm: nada desta gravação pode mudar o número.
+    const antes = atual.financas.lancamentos.length
     await user.click(screen.getByRole('button', { name: 'Abrir pela voz' }))
     await screen.findByRole('button', { name: 'Concluir gravação' })
 
@@ -267,14 +269,14 @@ describe('captura pela voz (toque longo no +)', () => {
     await user.click(screen.getByRole('button', { name: 'Concluir gravação' }))
     expect(screen.getByRole('heading', { name: 'Confirmar gasto' })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Gasto proposto' }).textContent).toContain('Você disse: “gastei 45 no mercado”')
-    expect(atual.financas.lancamentos.length).toBe(4)
+    expect(atual.financas.lancamentos.length).toBe(antes)
 
     // Fechar o cartão que veio da fala fala de fala; Descartar fecha sem salvar.
     await user.keyboard('{Escape}')
     expect(screen.getByRole('heading', { name: 'Descartar o que você falou?' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Descartar' }))
     expect(atual.ui.captura.aberta).toBe(false)
-    expect(atual.financas.lancamentos.length).toBe(4)
+    expect(atual.financas.lancamentos.length).toBe(antes)
   })
 
   it('descartar a gravação ou concluir sem fala devolve o foco ao campo de texto', async () => {

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useLoja } from '../dados/loja'
 import { destinosFixos, gruposDeModulos } from '../dados/modulos'
+import { visiveis } from '../modulos/tarefas/dados'
 import { Icone } from './Icone'
 import { Assinatura, Simbolo } from './Marca'
 import './navegacao.css'
@@ -46,11 +47,13 @@ interface PropsLateral {
 
 /** Sidebar do computador: 248 px, ou trilho de 64 px recolhido. O fio corre pela borda esquerda. */
 export function NavLateral({ ativo, recolhido, sobreposta, alertas = 3, aoNavegar, aoAlternarModo }: PropsLateral) {
-  const { despachar } = useLoja()
+  const { estado, despachar } = useLoja()
   const [fechados, setFechados] = useState<Record<string, boolean>>({})
   const buscar = () => despachar({ tipo: 'ui/abrirCaptura', modo: 'busca' })
+  // Tarefas abertas, contadas dos dados e com o mesmo critério da tela de Tarefas (inclusive no ?estado=vazio).
+  const abertas = visiveis(estado.tarefas.itens, estado.demo).filter((t) => t.etapa !== 'concluida').length
   const item = (m: { id: string; rotulo: string; icone: string; contagem?: number }) => (
-    <ItemNav key={m.id} {...m} ativo={ativo === m.id} recolhido={recolhido} aoNavegar={aoNavegar} />
+    <ItemNav key={m.id} {...m} contagem={m.id === 'tarefas' ? abertas || undefined : m.contagem} ativo={ativo === m.id} recolhido={recolhido} aoNavegar={aoNavegar} />
   )
   return (
     <nav className={`nav-lateral${recolhido ? ' nav-lateral--recolhido' : ''}${sobreposta ? ' nav-lateral--sobreposta' : ''}`} aria-label="Navegação principal">
@@ -154,6 +157,8 @@ const DESTINOS_CELULAR = [
 
 /** Barra inferior do celular: Hoje, um destino fixável (Agenda), o + central, Assistente e Mais. A borda de cima é o fio. */
 export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: (id: string) => void }) {
+  // Módulos que não têm destino na barra (Tarefas, Estudos, Finanças, Jogador…) moram em "Mais".
+  const ativoNaBarra = DESTINOS_CELULAR.some((d) => d?.id === ativo) ? ativo : 'mais'
   return (
     <nav className="barra-inferior" aria-label="Navegação principal">
       {DESTINOS_CELULAR.map((d) =>
@@ -165,12 +170,12 @@ export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: 
           <button
             key={d.id}
             type="button"
-            className={`destino${ativo === d.id ? ' destino--ativo' : ''}`}
-            aria-current={ativo === d.id ? 'page' : undefined}
+            className={`destino${ativoNaBarra === d.id ? ' destino--ativo' : ''}`}
+            aria-current={ativoNaBarra === d.id ? 'page' : undefined}
             onClick={() => aoNavegar(d.id)}
           >
             <Icone nome={d.icone} />
-            <span className={ativo === d.id ? 't-legenda-forte' : 't-legenda'}>{d.rotulo}</span>
+            <span className={ativoNaBarra === d.id ? 't-legenda-forte' : 't-legenda'}>{d.rotulo}</span>
           </button>
         ),
       )}

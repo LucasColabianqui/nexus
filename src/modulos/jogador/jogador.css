@@ -1,0 +1,174 @@
+/* Jogador (figma/scripts/tela-pes4.js): ficha com o Nó, trilha de nível no fio, missões, penalidades e atributos. */
+.jogador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+
+/* ---------------------------------------------------------------- ficha */
+.jogador__ficha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-24);
+}
+.jogador__no {
+  flex: none;
+}
+.jogador__nivel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+
+/* O Nó: linha de 2 px que não escala com o tamanho, centro cobre e olhos em texto 1. */
+.o-no__traco,
+.o-no__contorno {
+  fill: none;
+  stroke: var(--texto-1);
+  stroke-width: var(--traco-fio);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.o-no__centro {
+  fill: var(--marca-acento);
+}
+.o-no__olho {
+  fill: var(--texto-1);
+}
+
+/* ---------------------------------------------------------------- trilha de nível */
+.trilha__lista {
+  display: flex;
+  align-items: flex-start;
+}
+.trilha__passo {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+.trilha__passo + .trilha__passo {
+  flex: 1;
+}
+/* O fio passa pelo centro do nó (a caixa do nó tem a altura do nó do agora). */
+.trilha__fio {
+  flex: 1;
+  min-width: var(--espaco-8);
+  height: var(--traco-fio);
+  margin: calc((var(--tamanho-no-agora) - var(--traco-fio)) / 2) var(--espaco-2) 0;
+  background: var(--borda-forte);
+}
+/* Tracejado = ainda não aconteceu. */
+.trilha__fio--tracejado {
+  background: repeating-linear-gradient(to right, var(--borda-forte) 0 4px, transparent 4px 8px);
+}
+.trilha__marco {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.trilha__no {
+  display: grid;
+  place-items: center;
+  height: var(--tamanho-no-agora);
+}
+.trilha__legenda {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- colunas (ESPECIFICACAO-V1, tópico 3) */
+.jogador__colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .jogador__colunas {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (min-width: 1280px) {
+  .jogador__colunas {
+    grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
+  }
+}
+/* Celular forçado num quadro largo (vitrine) e gaveta do assistente fixa ao lado (≥ 1440): uma coluna, como no Hoje. */
+.jogador--celular .jogador__colunas,
+.moldura:has(> .gaveta--fixa) .jogador__colunas {
+  grid-template-columns: minmax(0, 1fr);
+}
+.jogador__principal,
+.jogador__lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- missões (linhas da Tarefa/Linha, recuadas como no Hoje) */
+.missoes {
+  padding-left: var(--espaco-16);
+}
+.missoes--celular {
+  padding-left: var(--espaco-12);
+}
+.missoes--celular .tarefa {
+  min-height: var(--tamanho-linha-celular);
+}
+
+/* ---------------------------------------------------------------- penalidades e atributos */
+.penalidades__nada {
+  padding: var(--espaco-8) var(--espaco-12);
+}
+
+.atributos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+.atributos__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-12);
+}
+
+/* ---------------------------------------------------------------- carregando */
+.jogador__no-esqueleto {
+  flex: none;
+  border-radius: 50%;
+  background: var(--fundo-superficie-2);
+}
+
+/* ---------------------------------------------------------------- vitrine (#/vitrine/jogador, só desenvolvimento) */
+.vitrine-jogador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  max-width: 1128px;
+}
+.vitrine-jogador__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+.vitrine-jogador__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-jogador__quadro {
+  min-width: 0;
+}
+.vitrine-jogador__nos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-32);
+}

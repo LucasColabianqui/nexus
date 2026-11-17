@@ -19,7 +19,7 @@ describe('ordem do Hoje depois de aplicar', () => {
   })
 })
 import { alteracoesEfetivas, type Alteracao, type Proposta } from '../dados/assistente'
-import { horaMin, isoData, paraMinutos } from '../dados/formato'
+import { dinheiro, horaMin, isoData, paraMinutos } from '../dados/formato'
 import { estadoInicial, reduzir, type Estado } from '../dados/loja'
 import type { Tarefa } from '../dados/tarefas'
 import type { Demo } from '../dados/tipos'
@@ -246,7 +246,14 @@ describe('Privacidade dos valores de Finanças', () => {
     expect(e.assistente.conversa.at(-1)?.tipo).toBe('permissao')
     e = reduzir(e, { tipo: 'assistente/liberarValores', valor: true })
     const { r } = perguntar(e, 'Pode ver os valores só nesta conversa.', 'l')
-    expect(r.mensagens[0].texto).toBe('Em novembro, você gastou R$ 45,00 em Mercado (1 lançamento).')
+    // O total sai dos dados (Mercado em novembro até hoje), com o gasto de 45 que acabou de entrar.
+    const doMercado = e.financas.lancamentos.filter(
+      (l) => l.valorCentavos < 0 && l.data >= '2026-11-01' && l.data <= '2026-11-17' && (l.envelopeId === 'env-mercado' || /mercado/i.test(l.descricao)),
+    )
+    expect(doMercado.some((l) => l.valorCentavos === -4500 && l.data === '2026-11-17')).toBe(true)
+    const total = doMercado.reduce((s, l) => s - l.valorCentavos, 0)
+    const quantos = doMercado.length === 1 ? '1 lançamento' : `${doMercado.length} lançamentos`
+    expect(r.mensagens[0].texto).toBe(`Em novembro, você gastou ${dinheiro(total)} em Mercado (${quantos}).`)
   })
 
   it('apagar a conversa fecha os valores de novo', () => {

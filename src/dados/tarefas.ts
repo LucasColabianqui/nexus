@@ -35,13 +35,21 @@ export interface Tarefa extends Versionado {
   /** Motivo da posição na ordem ("Ana esperando", "antes das 19:00"). */
   motivo?: string
   subtarefas: Subtarefa[]
+  /** Nota sobre o horário, mostrada sob "Quando e onde" (ex.: "bloco de foco na Agenda"). */
   quando?: string
   onde?: string
+  /** Por que ali (ex.: "onde você rende melhor pela manhã"), sob o lugar no Detalhe. */
+  ondeNota?: string
   notas?: string
   /** Ligada a um evento da agenda: a agenda do Hoje mostra só o evento. */
   eventoId?: string
   bloco?: Bloco
   feitaEm?: string
+  /**
+   * O prazo no momento da entrega ('' = sem prazo). O XP de "no prazo" e a penalidade de uma tarefa feita leem este,
+   * para que mudar o prazo depois não mude o passado. Sai ao reabrir.
+   */
+  prazoNaEntrega?: string
   /** Na lixeira desde (30 dias). */
   removidaEm?: string
   criadaPor: 'voce' | 'assistente' | 'captura'
@@ -58,7 +66,13 @@ export type AcaoTarefas =
   /** Conclui. Se era a tarefa do agora, a próxima da ordem do Hoje assume o cartão, pausada. */
   | { tipo: 'tarefas/concluir'; id: string; em: string }
   | { tipo: 'tarefas/reabrir'; id: string }
-  | { tipo: 'tarefas/mover'; id: string; etapa: EtapaTarefa }
+  /**
+   * Troca a etapa. Para 'concluida' sem feitaEm, `em` vira o feitaEm (a tela de Tarefas conclui por tarefas/concluir).
+   * Com o Hoje: sair de 'andamento' tira o bloco e, se era a tarefa do agora, a próxima da ordem do Hoje assume o
+   * cartão, pausada (como no concluir e no reagendar); entrar em 'andamento' estando no Hoje traz o bloco pausado
+   * com a duração da tarefa.
+   */
+  | { tipo: 'tarefas/mover'; id: string; etapa: EtapaTarefa; em?: string }
   /** Manda para a lixeira (30 dias). */
   | { tipo: 'tarefas/remover'; id: string; em: string }
   | { tipo: 'tarefas/restaurar'; id: string }
@@ -67,10 +81,21 @@ export type AcaoTarefas =
   | { tipo: 'tarefas/pausar'; id: string; em: string }
   | { tipo: 'tarefas/retomar'; id: string; em: string }
   | { tipo: 'tarefas/adiar'; id: string; para: string }
+  /**
+   * Troca o prazo sem mudar a etapa (Reagendar, no Detalhe). Para hoje: entra no fim da lista do Hoje.
+   * Para outro dia (ou sem prazo, `para` ausente): sai do Hoje; se era a tarefa do agora, volta a pendente e
+   * a próxima da ordem do Hoje assume o cartão, pausada (como no concluir).
+   */
+  | { tipo: 'tarefas/reagendar'; id: string; para?: string; hoje: string }
   | { tipo: 'tarefas/ordenarHoje'; ids: string[]; motivos?: Record<string, string> }
   | { tipo: 'tarefas/alternarSubtarefa'; id: string; subId: string }
-  /** Volta itens a um retrato anterior (Desfazer de um toast). Só os ids do retrato mudam. */
-  | { tipo: 'tarefas/restaurarRetrato'; itens: Tarefa[] }
+  /**
+   * Volta itens a um retrato anterior (Desfazer de um toast). Só os ids do retrato mudam.
+   * Com `versoes` (a versão de cada item logo depois da mudança que se quer desfazer): se algum item mudou de novo
+   * depois disso, nada volta. O Desfazer vale até o item ser mudado de novo (especificação, 4.2, item 7), e voltar
+   * só uma parte deixaria o Hoje torto (por exemplo, duas tarefas no agora).
+   */
+  | { tipo: 'tarefas/restaurarRetrato'; itens: Tarefa[]; versoes?: Record<string, number> }
 
 const BLOCO_PADRAO_SEG = 25 * 60
 
@@ -78,6 +103,23 @@ function proximaDoHoje(itens: Tarefa[], excetoId: string): Tarefa | undefined {
   return itens
     .filter((t) => t.paraHoje && t.etapa === 'pendente' && !t.removidaEm && t.id !== excetoId)
     .sort((a, b) => (a.ordemHoje ?? 99) - (b.ordemHoje ?? 99))[0]
+}
+
+/** Bloco pausado com a duração da tarefa (o cartão do agora começa daí). */
+const blocoCheio = (t: Tarefa): Bloco => ({ restanteSeg: (t.duracaoMin ?? 25) * 60 })
+
+/** Promove a próxima da ordem do Hoje ao agora, pausada, quando ninguém mais do Hoje está em andamento. */
+function promoverProxima(itens: Tarefa[], excetoId: string): Tarefa[] {
+  if (itens.some((t) => t.paraHoje && t.etapa === 'andamento' && !t.removidaEm && t.id !== excetoId)) return itens
+  const prox = proximaDoHoje(itens, excetoId)
+  return prox ? atualizarItem(itens, prox.id, { etapa: 'andamento', bloco: blocoCheio(prox) }) : itens
+}
+
+/** O Desfazer ainda vale: cada item do retrato está na versão de logo depois da mudança. */
+export function retratoAindaVale(s: EstadoTarefas, versoes: Record<string, number> | undefined): boolean {
+  if (!versoes) return true
+  const atuais = new Map(s.itens.map((t) => [t.id, t.versao]))
+  return Object.entries(versoes).every(([id, v]) => atuais.get(id) === v)
 }
 
 function restanteDe(bloco: Bloco | undefined, em: string): number {
@@ -95,7 +137,7 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
     case 'tarefas/concluir': {
       const alvo = s.itens.find((t) => t.id === a.id)
       if (!alvo || alvo.etapa === 'concluida') return s
-      let itens = atualizarItem(s.itens, a.id, { etapa: 'concluida', feitaEm: a.em, bloco: undefined })
+      let itens = atualizarItem(s.itens, a.id, { etapa: 'concluida', feitaEm: a.em, prazoNaEntrega: alvo.prazo ?? '', bloco: undefined })
       if (alvo.etapa === 'andamento' && alvo.paraHoje) {
         const prox = proximaDoHoje(itens, a.id)
         if (prox) itens = atualizarItem(itens, prox.id, { etapa: 'andamento', bloco: { restanteSeg: (prox.duracaoMin ?? 25) * 60 } })
@@ -103,9 +145,21 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
       return { itens }
     }
     case 'tarefas/reabrir':
-      return { itens: atualizarItem(s.itens, a.id, { etapa: 'pendente', feitaEm: undefined }) }
-    case 'tarefas/mover':
-      return { itens: atualizarItem(s.itens, a.id, (t) => ({ etapa: a.etapa, feitaEm: a.etapa === 'concluida' ? t.feitaEm : undefined })) }
+      return { itens: atualizarItem(s.itens, a.id, { etapa: 'pendente', feitaEm: undefined, prazoNaEntrega: undefined }) }
+    case 'tarefas/mover': {
+      const alvo = s.itens.find((t) => t.id === a.id)
+      if (!alvo) return s
+      const saiDoAgora = alvo.etapa === 'andamento' && a.etapa !== 'andamento'
+      const entraNoAgora = alvo.etapa !== 'andamento' && a.etapa === 'andamento' && alvo.paraHoje
+      let itens = atualizarItem(s.itens, a.id, (t) => ({
+        etapa: a.etapa,
+        feitaEm: a.etapa === 'concluida' ? (t.feitaEm ?? a.em) : undefined,
+        prazoNaEntrega: a.etapa === 'concluida' ? (t.feitaEm ? t.prazoNaEntrega : (t.prazo ?? '')) : undefined,
+        ...(saiDoAgora ? { bloco: undefined } : entraNoAgora && !t.bloco ? { bloco: blocoCheio(t) } : {}),
+      }))
+      if (saiDoAgora && alvo.paraHoje) itens = promoverProxima(itens, a.id)
+      return { itens }
+    }
     case 'tarefas/remover':
       return { itens: atualizarItem(s.itens, a.id, { removidaEm: a.em }) }
     case 'tarefas/restaurar':
@@ -122,6 +176,27 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
       }
     case 'tarefas/adiar':
       return { itens: atualizarItem(s.itens, a.id, { prazo: a.para, paraHoje: false, ordemHoje: undefined, etapa: 'pendente', bloco: undefined }) }
+    case 'tarefas/reagendar': {
+      const alvo = s.itens.find((t) => t.id === a.id)
+      if (!alvo) return s
+      if (a.para && a.para === a.hoje) {
+        const fim = Math.max(0, ...s.itens.filter((t) => t.paraHoje && !t.removidaEm && t.id !== a.id).map((t) => t.ordemHoje ?? 0))
+        return { itens: atualizarItem(s.itens, a.id, { prazo: a.para, paraHoje: true, ordemHoje: alvo.paraHoje ? alvo.ordemHoje : fim + 1 }) }
+      }
+      const eraAgora = alvo.paraHoje && alvo.etapa === 'andamento'
+      let itens = atualizarItem(s.itens, a.id, {
+        prazo: a.para,
+        paraHoje: false,
+        ordemHoje: undefined,
+        bloco: undefined,
+        etapa: eraAgora ? 'pendente' : alvo.etapa,
+      })
+      if (eraAgora) {
+        const prox = proximaDoHoje(itens, a.id)
+        if (prox) itens = atualizarItem(itens, prox.id, { etapa: 'andamento', bloco: { restanteSeg: (prox.duracaoMin ?? 25) * 60 } })
+      }
+      return { itens }
+    }
     case 'tarefas/ordenarHoje': {
       let itens = s.itens
       a.ids.forEach((id, i) => {
@@ -134,6 +209,7 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
         itens: atualizarItem(s.itens, a.id, (t) => ({ subtarefas: t.subtarefas.map((st) => (st.id === a.subId ? { ...st, feita: !st.feita } : st)) })),
       }
     case 'tarefas/restaurarRetrato': {
+      if (!retratoAindaVale(s, a.versoes)) return s
       const porId = new Map(a.itens.map((t) => [t.id, t]))
       const restantes = s.itens.filter((t) => !porId.has(t.id))
       const atuais = new Map(s.itens.map((t) => [t.id, t]))
@@ -149,6 +225,7 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
 // ---------------------------------------------------------------- dados de exemplo (os do Figma)
 
 const HOJE = '2026-11-17'
+const PADARIA = 'Site da padaria'
 const em = (data: string, hora: string) => new Date(instante(data, hora)).toISOString()
 
 function base(p: Partial<Tarefa> & Pick<Tarefa, 'id' | 'titulo' | 'area'>): Tarefa {
@@ -178,6 +255,58 @@ export function tarefasDeExemplo(demo: Demo): EstadoTarefas {
     base({ id: 't-estudo-qua', titulo: 'Estudar Algoritmos', area: 'Algoritmos', prazo: adicionarDias(HOJE, 1), hora: '10:00', duracaoMin: 60 }),
   ]
 
+  // Projeto "Site da padaria" (o Kanban e o Detalhe do Figma). Fica fora do "Monte meu dia" de propósito:
+  // nada para hoje, nada atrasado, nada com hora na terça ou na quarta; o que vence na quarta não tem duração
+  // (não pesa no planejado do dia) e o que vence depois tem hora livre no próprio dia (o assistente não puxa).
+  // As 3 concluídas dos últimos 14 dias alimentam a previsão de entrega do Detalhe; elas também entram no
+  // "concluido" (o Jogador calcula o XP de base com o "cheio"). No "vazio" não há nada: o Nó acabou de chegar.
+  const padariaFeitas: Tarefa[] = [
+    base({ id: 't-padaria-briefing', titulo: 'Briefing com a Ana Paula', area: 'Freela', projeto: PADARIA, etapa: 'concluida', prazo: '2026-11-10', criadaEm: em('2026-11-09', '10:00'), feitaEm: em('2026-11-10', '16:00') }),
+    base({ id: 't-padaria-contrato', titulo: 'Contrato assinado', area: 'Freela', projeto: PADARIA, etapa: 'concluida', prazo: '2026-11-12', criadaEm: em('2026-11-10', '17:00'), feitaEm: em('2026-11-12', '14:00') }),
+    base({ id: 't-padaria-logo', titulo: 'Logo da padaria em vetor', area: 'Freela', projeto: PADARIA, etapa: 'concluida', criadaEm: em('2026-11-03', '09:00'), feitaEm: em('2026-11-13', '18:00') }),
+  ]
+  const padariaAbertas: Tarefa[] = [
+    base({
+      id: 't-padaria-sobre',
+      titulo: 'Texto da seção Sobre',
+      area: 'Freela',
+      projeto: PADARIA,
+      etapa: 'andamento',
+      prioridade: 'alta',
+      prazo: '2026-11-19',
+      hora: '11:30',
+      duracaoMin: 90,
+      subtarefas: [
+        { id: 's1', titulo: 'Ler o briefing da Ana Paula', feita: true },
+        { id: 's2', titulo: 'Rascunhar 3 parágrafos', feita: true },
+        { id: 's3', titulo: 'Revisar o tom com a Ana', feita: false },
+        { id: 's4', titulo: 'Publicar no site', feita: false },
+      ],
+      quando: 'bloco de foco na Agenda',
+      onde: 'Café da biblioteca central',
+      ondeNota: 'onde você rende melhor pela manhã',
+      criadaEm: em('2026-11-12', '09:00'),
+    }),
+    base({
+      id: 't-padaria-paleta',
+      titulo: 'Paleta e tipografia',
+      area: 'Freela',
+      projeto: PADARIA,
+      etapa: 'andamento',
+      prioridade: 'media',
+      prazo: '2026-11-18',
+      subtarefas: [
+        { id: 's1', titulo: 'Escolher as 2 fontes', feita: true },
+        { id: 's2', titulo: 'Testar o contraste das cores', feita: false },
+        { id: 's3', titulo: 'Mandar para a Ana aprovar', feita: false },
+      ],
+      criadaEm: em('2026-11-13', '10:00'),
+    }),
+    base({ id: 't-padaria-wireframe', titulo: 'Wireframe da página inicial', area: 'Freela', projeto: PADARIA, prazo: '2026-11-18', prioridade: 'media', criadaEm: em('2026-11-13', '10:30') }),
+    base({ id: 't-padaria-fotos', titulo: 'Levantar fotos dos produtos', area: 'Freela', projeto: PADARIA, prazo: '2026-11-19', hora: '18:00', duracaoMin: 60, onde: 'Padaria Pão da Vila', criadaEm: em('2026-11-14', '09:00') }),
+    base({ id: 't-padaria-orcamento', titulo: 'Orçamento de hospedagem', area: 'Freela', projeto: PADARIA, prazo: '2026-11-21', hora: '16:00', duracaoMin: 30, prioridade: 'baixa', criadaEm: em('2026-11-14', '09:30') }),
+  ]
+
   if (demo === 'vazio') return { itens: semana }
   if (demo === 'concluido') {
     const horas = ['10:30', '11:50', '13:10', '15:20', '16:45', '08:40', '09:15']
@@ -185,8 +314,9 @@ export function tarefasDeExemplo(demo: Demo): EstadoTarefas {
       itens: [
         ...doDia.map((t, i) => ({ ...t, etapa: 'concluida' as const, bloco: undefined, feitaEm: em(HOJE, horas[i]) })),
         ...semana,
+        ...padariaFeitas,
       ],
     }
   }
-  return { itens: [...doDia, ...semana] }
+  return { itens: [...doDia, ...semana, ...padariaFeitas, ...padariaAbertas] }
 }

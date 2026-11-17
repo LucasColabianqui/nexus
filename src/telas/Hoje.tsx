@@ -149,7 +149,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
               titulo="Tudo feito por hoje"
               descricao={`${total} de ${total} feitas. Amanhã começa com ${amanha === 1 ? '1 tarefa' : `${amanha} tarefas`}.`}
               acao="Ver amanhã"
-              aoAgir={() => ir('agenda')}
+              aoAgir={() => ir(`agenda/dia/${adicionarDias(hoje, 1)}`)}
             />
           )}
           {tAgora && (

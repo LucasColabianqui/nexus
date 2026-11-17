@@ -21,19 +21,25 @@ export interface EstadoAgenda {
 }
 
 export type AcaoAgenda =
+  /** Só cria evento do Nexus (origem 'nexus'): os do Google chegam pela sincronização e não são criados por aqui na v1. */
   | { tipo: 'agenda/criar'; evento: Evento }
+  /** Só eventos do Nexus; a origem não muda. */
   | { tipo: 'agenda/atualizar'; id: string; patch: Partial<Evento> }
+  /** Apaga de vez um evento do Nexus (o Desfazer do toast cria de novo com o mesmo id). */
   | { tipo: 'agenda/excluir'; id: string }
   | { tipo: 'agenda/sincronizar'; estado: EstadoAgenda['sincronizacao']['estado']; salvoAs?: string }
 
 export function reduzirAgenda(s: EstadoAgenda, a: Acao): EstadoAgenda {
   switch (a.tipo) {
     case 'agenda/criar':
-      return s.eventos.some((e) => e.id === a.evento.id) ? s : { ...s, eventos: [...s.eventos, a.evento] }
+      if (a.evento.origem !== 'nexus' || s.eventos.some((e) => e.id === a.evento.id)) return s
+      return { ...s, eventos: [...s.eventos, a.evento] }
     case 'agenda/atualizar': {
       const ev = s.eventos.find((e) => e.id === a.id)
       if (!ev || ev.origem === 'google') return s
-      return { ...s, eventos: atualizarItem(s.eventos, a.id, a.patch) }
+      const patch = { ...a.patch }
+      delete patch.origem
+      return { ...s, eventos: atualizarItem(s.eventos, a.id, patch) }
     }
     case 'agenda/excluir': {
       const ev = s.eventos.find((e) => e.id === a.id)

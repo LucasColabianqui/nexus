@@ -217,7 +217,7 @@ function propostaDinheiro(c: Contexto): Resposta {
   const envelope = receita ? undefined : cat.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : envelopeDaCategoria(e.financas, cat.categoria)
   const id = `l-${c.base}`
   const valorCentavos = receita ? valor.centavos : -valor.centavos
-  const lancamento: Lancamento = { id, versao: 1, descricao: cat.descricao, categoria: cat.categoria, envelopeId: envelope?.id, valorCentavos, data, hora, origem: 'assistente' }
+  const lancamento: Lancamento = { id, versao: 1, descricao: cat.descricao, categoria: cat.categoria, envelopeId: envelope?.id, valorCentavos, data, hora, origem: 'assistente', criadoEm: agora.toISOString() }
   const detalhe = [dinheiro(valorCentavos, { sinal: true }), cat.categoria, envelope && `envelope ${envelope.nome}`, data === hoje ? `hoje ${hora}` : `${nomeDoDia(data)}, ${dataCurta(data)}`]
     .filter(Boolean)
     .join(' · ')

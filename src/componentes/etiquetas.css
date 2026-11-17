@@ -1,0 +1,70 @@
+/* Tag: 24 px, não clicável. Com o Aviso, é o único lugar de fundo tingido (nunca em linha de lista). */
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-4);
+  height: 24px;
+  padding: 0 var(--espaco-8);
+  border-radius: var(--raio-sm);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-2);
+  white-space: nowrap;
+  vertical-align: middle;
+  width: fit-content;
+}
+.tag--sucesso {
+  background: var(--estado-sucesso-sutil);
+  color: var(--estado-sucesso);
+}
+.tag--alerta {
+  background: var(--estado-alerta-sutil);
+  color: var(--estado-alerta);
+}
+.tag--perigo {
+  background: var(--estado-perigo-sutil);
+  color: var(--estado-perigo);
+}
+.tag--info {
+  background: var(--estado-info-sutil);
+  color: var(--estado-info);
+}
+
+/* Prioridade: barras de 4 px (6, 10 e 14 de altura) alinhadas embaixo; cheia em texto 2, vazia em borda forte. */
+.prioridade {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: 24px;
+  color: var(--texto-2);
+  white-space: nowrap;
+  vertical-align: middle;
+  width: fit-content;
+}
+.prioridade__barras {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+  height: 14px;
+}
+.prioridade__barra {
+  width: var(--espaco-4);
+  border-radius: var(--raio-xs);
+  background: var(--borda-forte);
+}
+.prioridade__barra:nth-child(1) {
+  height: 6px;
+}
+.prioridade__barra:nth-child(2) {
+  height: 10px;
+}
+.prioridade__barra:nth-child(3) {
+  height: 14px;
+}
+.prioridade__barra--cheia {
+  background: var(--texto-2);
+}
+.prioridade--urgente {
+  color: var(--estado-perigo);
+}

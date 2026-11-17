@@ -103,7 +103,7 @@ const itemEvento = (e: Evento, hoje: string, prefixo = ''): ItemPaleta => ({
   icone: 'calendario',
   titulo: e.titulo,
   contexto: prefixo + contextoEvento(e, hoje),
-  execucao: { k: 'ir', destino: 'agenda' },
+  execucao: { k: 'ir', destino: `agenda/dia/${e.data}` },
 })
 const itemNota = (n: Nota, hoje: string, prefixo = ''): ItemPaleta => ({
   id: `nota-${n.id}`,

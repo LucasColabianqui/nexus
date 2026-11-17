@@ -24,7 +24,7 @@ export function lerHoje(e: Estado, agora: Date) {
   const hoje = isoData(agora)
   const doDia = e.tarefas.itens.filter((t) => t.paraHoje && !t.removidaEm)
   const agoraT = doDia.find((t) => t.etapa === 'andamento')
-  const pendentes = doDia.filter((t) => t.etapa === 'pendente').sort((a, b) => (a.ordemHoje ?? 99) - (b.ordemHoje ?? 99))
+  const pendentes = doDia.filter((t) => t.etapa === 'pendente' || (t.etapa === 'andamento' && t !== agoraT)).sort((a, b) => (a.ordemHoje ?? 99) - (b.ordemHoje ?? 99))
   const feitas = doDia.filter((t) => t.etapa === 'concluida').sort((a, b) => (a.feitaEm ?? '').localeCompare(b.feitaEm ?? ''))
   const planejadoMin = doDia.reduce((s, t) => s + (t.duracaoMin ?? 0), 0)
   return { hoje, doDia, agora: agoraT, pendentes, feitas, planejadoMin }

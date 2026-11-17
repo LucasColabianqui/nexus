@@ -10,7 +10,24 @@ import { useRota } from './rotas'
 import { Configuracoes } from './telas/Configuracoes'
 import { Hoje } from './telas/Hoje'
 import { Moldura } from './telas/Moldura'
+import { TelaAgenda } from './modulos/agenda/TelaAgenda'
+import { TelaEstudos } from './modulos/estudos/TelaEstudos'
+import { VigiaPomodoro } from './modulos/estudos/pomodoro'
+import { TelaFinancas } from './modulos/financas/TelaFinancas'
+import { TelaJogador } from './modulos/jogador/TelaJogador'
+import { TelaTarefas } from './modulos/tarefas/TelaTarefas'
+import type { ComponentType } from 'react'
+import type { Ponto } from './ponto'
 import { Vitrine } from './vitrine'
+
+/** Telas dos módulos da v1 (cada uma cuida das próprias sub-rotas: #/tarefas/kanban, #/estudos/pomodoro…). */
+const MODULOS: Record<string, ComponentType<{ ponto: Ponto }>> = {
+  tarefas: TelaTarefas,
+  agenda: TelaAgenda,
+  estudos: TelaEstudos,
+  financas: TelaFinancas,
+  jogador: TelaJogador,
+}
 
 const DEMOS: Demo[] = ['cheio', 'vazio', 'concluido', 'carregando', 'erro']
 
@@ -50,6 +67,11 @@ function Rotas() {
       <TelaAssistente ponto={ponto} />
     ) : tela === 'vitrine' ? (
       <Vitrine ponto={ponto} />
+    ) : MODULOS[tela] ? (
+      (() => {
+        const Modulo = MODULOS[tela]
+        return <Modulo ponto={ponto} />
+      })()
     ) : tela === 'configuracoes' ? (
       <Configuracoes tema={aparencia.tema} densidade={aparencia.densidade} aoMudarTema={aparencia.setTema} aoMudarDensidade={aparencia.setDensidade} />
     ) : (
@@ -64,6 +86,8 @@ function Rotas() {
 
   return (
     <Moldura ponto={ponto} ativo={tela} aoNavegar={(id) => ir(id)}>
+      {/* O Pomodoro avisa o fim do bloco em qualquer tela, não só em Estudos. */}
+      <VigiaPomodoro />
       {conteudo}
     </Moldura>
   )

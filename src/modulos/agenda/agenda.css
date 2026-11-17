@@ -1,0 +1,434 @@
+/* Agenda (figma/scripts/tela-prof2.js e tela-estados.js): Semana no computador, Dia no celular. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+.moldura--celular .agenda {
+  gap: var(--espaco-16);
+}
+
+.agenda__navegacao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.agenda__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+}
+.agenda__barra .botao-icone,
+.agenda__barra .botao {
+  min-width: var(--tamanho-linha-celular);
+  min-height: var(--tamanho-linha-celular);
+}
+
+/* Sem resposta do Google: o aviso e, logo abaixo, a ação principal. */
+.agenda__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+.agenda__aviso-acoes {
+  display: flex;
+  gap: var(--espaco-8);
+}
+.moldura--celular .agenda__aviso-acoes .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+.agenda__salvo > ul {
+  display: flex;
+  flex-direction: column;
+}
+.agenda__nada {
+  padding: var(--espaco-8) var(--espaco-12);
+}
+
+/* ---------------------------------------------------------------- Grade de horários */
+
+.grade {
+  --largura-horas: 48px;
+  --altura-dias: 44px;
+  /*
+   * A Grade calcula, por dia, a largura mínima (80 px, ou mais quando há blocos lado a lado: cada um com pelo menos
+   * o alvo de largura) e passa --colunas-dias e --minimo-dias. Abaixo da soma, a semana rola e as horas ficam paradas.
+   */
+}
+.grade__rolagem {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.grade__conteudo {
+  min-width: calc(var(--largura-horas) + var(--minimo-dias));
+}
+
+.grade__cabecalho {
+  display: grid;
+  grid-template-columns: var(--largura-horas) var(--colunas-dias);
+  height: var(--altura-dias);
+}
+.grade__canto {
+  position: sticky;
+  z-index: 3;
+  left: 0;
+  background: var(--fundo-app);
+}
+.grade__dia {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--espaco-4);
+  color: var(--texto-3);
+}
+.grade__dia--hoje {
+  color: var(--texto-1);
+}
+.grade__dia-texto {
+  padding: 0 var(--espaco-4);
+}
+.grade__dia-botao {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-sm);
+  color: inherit;
+  white-space: nowrap;
+}
+.grade__dia-botao:hover {
+  color: var(--texto-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.grade__dia-botao:focus-visible {
+  box-shadow: var(--anel-foco);
+}
+
+.grade__corpo {
+  display: flex;
+}
+
+/* Coluna das horas: a hora em mono, centrada no fio da hora. A do agora em texto 1. */
+.grade__horas {
+  position: sticky;
+  z-index: 3;
+  left: 0;
+  flex: none;
+  width: var(--largura-horas);
+  height: calc(var(--altura-grade) + var(--traco-fino));
+  background: var(--fundo-app);
+}
+.grade__hora {
+  position: absolute;
+  left: 0;
+  color: var(--texto-3);
+  line-height: 18px;
+  transform: translateY(-9px);
+}
+.grade__hora--agora {
+  color: var(--texto-1);
+}
+
+/* Os dias: um fio a cada hora (52 px) e uma divisão entre os dias. */
+.grade__dias {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--colunas-dias);
+  min-width: 0;
+  height: calc(var(--altura-grade) + var(--traco-fino));
+  background: repeating-linear-gradient(to bottom, var(--borda-sutil) 0 var(--traco-fino), transparent var(--traco-fino) var(--px-hora));
+}
+.grade__coluna {
+  position: relative;
+  min-width: 0;
+  outline: none;
+}
+/* Destino do foco quando o bloco que abriu o detalhe sai da grade (excluído ou movido). */
+.grade__coluna:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--foco-anel);
+}
+.grade__coluna + .grade__coluna {
+  border-left: var(--traco-fino) solid var(--borda-sutil);
+}
+.grade__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grade__item {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+}
+.grade__item:has(:focus-visible),
+.grade__item:hover {
+  z-index: 2;
+}
+
+.grade__esqueleto {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  border-radius: var(--raio-sm);
+  background: var(--fundo-superficie-2);
+}
+
+/* Agenda/Agora: o nó cobre na borda da coluna de hoje e uma linha fina até o fim dela. */
+.grade__agora {
+  position: absolute;
+  z-index: 4;
+  right: 4px;
+  left: -5px;
+  display: flex;
+  align-items: center;
+  height: 10px;
+  transform: translateY(-5px);
+  pointer-events: none;
+}
+.grade__agora-no {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+}
+.grade__agora-linha {
+  flex: 1;
+  height: var(--traco-fio);
+  margin-left: var(--espaco-4);
+  background: var(--texto-2);
+}
+
+/* ---------------------------------------------------------------- Agenda/Bloco */
+
+.bloco {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--raio-sm);
+  color: var(--texto-1);
+  text-align: left;
+  container-type: inline-size;
+}
+.bloco:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+.bloco__desenho {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 6px var(--espaco-8);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-sm);
+  background: var(--fundo-superficie);
+}
+.bloco--evento:hover .bloco__desenho {
+  background: var(--fundo-superficie-2);
+}
+
+/* Tarefa do Nexus: fundo do app, borda forte e o nó. */
+.bloco--tarefa .bloco__desenho {
+  border-color: var(--borda-forte);
+  background: var(--fundo-app);
+}
+.bloco--tarefa:hover .bloco__desenho {
+  background: var(--fundo-superficie-2);
+}
+
+/* Proposta do assistente ainda não confirmada: tracejada, sem fundo. */
+.bloco--proposta .bloco__desenho {
+  border: var(--traco-fino) dashed var(--borda-forte);
+  background: transparent;
+}
+.bloco--proposta:hover .bloco__desenho {
+  border-color: var(--texto-2);
+}
+
+.bloco__horario {
+  overflow: hidden;
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.bloco__titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+.bloco__titulo .no {
+  margin: 0;
+}
+.bloco__texto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.bloco__origem,
+.bloco__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+  color: var(--texto-3);
+}
+.bloco__linha {
+  color: var(--texto-1);
+}
+.bloco__linha > .icone {
+  flex: none;
+  color: var(--texto-3);
+}
+.bloco__corte {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Compacto (menos de 44 px desenhados): uma linha, ícone da origem + título. */
+.bloco--compacto .bloco__desenho {
+  justify-content: center;
+  padding: 0 var(--espaco-8);
+}
+/* Mínimo (menos de 20 px): o desenho fica fino, na escala do tempo; o título vai logo abaixo, dentro do alvo de 44. */
+.bloco--minimo .bloco__desenho {
+  padding: 0;
+}
+.bloco--minimo > .bloco__linha {
+  padding: var(--espaco-2) var(--espaco-4) 0;
+}
+
+/* Blocos estreitos (semana em 768 ou lado a lado): o nó sai para o título caber. */
+@container (max-width: 96px) {
+  .bloco__titulo .no {
+    display: none;
+  }
+}
+/* Sem largura para "09:00–11:00", fica só o começo (o resto está no nome acessível e na dica). */
+@container (max-width: 108px) {
+  .bloco__horario-resto {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Detalhe e formulário */
+
+.detalhe-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.detalhe-agenda__dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  margin: 0;
+}
+.detalhe-agenda__dados dd {
+  margin: 0;
+}
+.detalhe-agenda__origem,
+.detalhe-agenda__ligada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-md);
+}
+.detalhe-agenda__origem > .t-rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.detalhe-agenda__acoes,
+.form-evento__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+.detalhe-agenda__acoes:empty {
+  display: none;
+}
+.detalhe-agenda__acoes--celular > .botao,
+.form-evento__acoes--celular > .botao {
+  flex: 1;
+  min-height: var(--tamanho-linha-celular);
+}
+
+.form-evento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.form-evento__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+}
+.form-evento__nota > .icone {
+  flex: none;
+  margin-top: 1px;
+}
+.form-evento__horas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-12);
+}
+
+/* ---------------------------------------------------------------- Vitrine (#/vitrine/agenda) */
+
+.vitrine-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-32);
+}
+.vitrine-agenda__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  max-width: 760px;
+}
+.vitrine-agenda__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-agenda__lado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-24);
+}
+.vitrine-agenda__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-agenda__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+}
+.vitrine-agenda__painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  padding: var(--espaco-16) var(--espaco-24) var(--espaco-24);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-xl);
+  background: var(--fundo-superficie);
+}

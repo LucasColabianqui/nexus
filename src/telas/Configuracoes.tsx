@@ -1,4 +1,6 @@
 import type { Densidade, Tema } from '../aparencia'
+import { Abas, type Aba } from '../componentes/Abas'
+import { Aviso } from '../componentes/Aviso'
 import { Botao } from '../componentes/Botao'
 import { Radio, Toggle } from '../componentes/Escolha'
 import { Secao } from '../componentes/Lista'
@@ -14,40 +16,26 @@ interface Props {
   aoMudarDensidade: (d: Densidade) => void
 }
 
-const ABAS = [
+type IdAba = 'assistente' | 'tema'
+
+const ABAS: readonly Aba<IdAba>[] = [
   { id: 'assistente', rotulo: 'Assistente' },
   { id: 'tema', rotulo: 'Tema' },
-] as const
+]
 
 /** Configurações (página 06 do Figma): por enquanto as abas Assistente (privacidade) e Tema. */
 export function Configuracoes(props: Props) {
   const { caminho, ir } = useRota()
-  const aba = caminho[1] === 'tema' ? 'tema' : 'assistente'
+  const aba: IdAba = caminho[1] === 'tema' ? 'tema' : 'assistente'
   return (
     <div className="configuracoes">
       <header>
         <h1 className="t-display">Configurações</h1>
         <p className="t-numero-p texto-2">conta de Bia</p>
       </header>
-      <div className="abas" role="tablist" aria-label="Seções de Configurações">
-        {ABAS.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            role="tab"
-            id={`aba-${a.id}`}
-            aria-selected={aba === a.id}
-            aria-controls={`painel-${a.id}`}
-            className={`abas__item ${aba === a.id ? 't-rotulo abas__item--ativa' : 't-rotulo-medio'}`}
-            onClick={() => ir(`configuracoes/${a.id}`)}
-          >
-            {a.rotulo}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} className="configuracoes__painel">
+      <Abas rotulo="Seções de Configurações" abas={ABAS} ativa={aba} aoTrocar={(id) => ir(`configuracoes/${id}`)} classePainel="configuracoes__painel">
         {aba === 'assistente' ? <AbaAssistente /> : <AbaTema {...props} />}
-      </div>
+      </Abas>
     </div>
   )
 }
@@ -58,9 +46,7 @@ function AbaAssistente() {
   const mudar = (patch: Partial<typeof a>) => despachar({ tipo: 'config/assistente', patch })
   return (
     <>
-      <div className="aviso-info t-corpo-pequeno">
-        <strong className="t-rotulo">Confirmação sempre ligada.</strong> O assistente nunca altera seus dados sem você confirmar. Isso não pode ser desligado.
-      </div>
+      <Aviso tom="info" titulo="Confirmação sempre ligada" descricao="O assistente nunca altera seus dados sem você confirmar. Isso não pode ser desligado." />
       <fieldset className="configuracoes__grupo">
         <legend className="visualmente-oculto">O que o assistente pode ler</legend>
         <Secao titulo="O que o assistente pode ler" />

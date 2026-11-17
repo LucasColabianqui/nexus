@@ -1,0 +1,53 @@
+/* Cabeçalho de página: títulos à esquerda, ações à direita alinhadas pela base; quebra quando falta largura. */
+.cabecalho-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-8) var(--espaco-16);
+}
+.cabecalho-pagina__titulos {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+.cabecalho-pagina__titulos > h1 {
+  overflow-wrap: anywhere;
+}
+.cabecalho-pagina__caminho,
+.cabecalho-pagina__folio {
+  color: var(--texto-2);
+}
+.cabecalho-pagina__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+/* O Voltar fica no meio do bloco de títulos, na altura do título. */
+.cabecalho-pagina__voltar {
+  align-self: center;
+}
+
+/* Celular: uma linha de pelo menos 48, título em 22 px e ações em botões de 48. */
+.cabecalho-pagina--celular {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: var(--tamanho-linha-celular);
+}
+.cabecalho-pagina--celular .cabecalho-pagina__titulos {
+  flex: 1 1 auto;
+}
+.cabecalho-pagina--celular .cabecalho-pagina__acoes {
+  flex-wrap: nowrap;
+  gap: var(--espaco-4);
+}
+.cabecalho-pagina--celular .botao-icone {
+  width: var(--tamanho-linha-celular);
+  height: var(--tamanho-linha-celular);
+}
+.cabecalho-pagina--celular .botao {
+  min-height: var(--tamanho-linha-celular);
+}

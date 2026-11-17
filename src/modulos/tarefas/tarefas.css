@@ -1,0 +1,531 @@
+/* Módulo Tarefas: Kanban, filtros, lista, Detalhe e menus. Só variáveis de src/design/tokens.css. */
+.tarefas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+.tarefas__painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+
+/* ---------------------------------------------------------------- filtros */
+.tarefas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espaco-8);
+}
+/* Celular: os chips rolam numa linha só, até a borda da tela. */
+.tarefas-filtros--celular {
+  flex-wrap: nowrap;
+  margin: 0 calc(-1 * var(--espaco-16));
+  padding: 0 var(--espaco-16);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tarefas-filtros .chip,
+.tarefas-filtros .botao {
+  flex: none;
+}
+.tarefas-filtros .chip__pilula {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- menu */
+.tarefas-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 224px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--texto-1);
+}
+.tarefas-menu__grupo + .tarefas-menu__grupo {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+}
+.tarefas-menu__titulo {
+  padding: var(--espaco-8) var(--espaco-12) var(--espaco-4);
+}
+.tarefas-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  width: 100%;
+  min-height: var(--tamanho-alvo);
+  padding: 0 var(--espaco-12) 0 var(--espaco-8);
+  border-radius: var(--raio-sm);
+  text-align: left;
+}
+.tarefas-menu--celular .tarefas-menu__item {
+  min-height: var(--tamanho-linha-celular);
+}
+.tarefas-menu__item:hover:not([aria-disabled]),
+.tarefas-menu__item:focus-visible {
+  background: var(--fundo-superficie-2);
+}
+.tarefas-menu__item[aria-disabled] {
+  color: var(--texto-3);
+  cursor: default;
+}
+.tarefas-menu__icone {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+}
+.tarefas-menu__contagem {
+  margin-left: auto;
+  padding-left: var(--espaco-16);
+}
+
+/* ---------------------------------------------------------------- Kanban */
+.kanban {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  container-type: inline-size;
+}
+/*
+ * Colunas de 304 (como no Figma) que encolhem até 240. Abaixo disso o quadro rola na horizontal e mostra metade da
+ * próxima coluna como pista. O respiro de 4 px em volta não deixa a rolagem cortar o anel de foco.
+ */
+.kanban__quadro {
+  display: grid;
+  grid-auto-columns: minmax(240px, 304px);
+  grid-auto-flow: column;
+  gap: var(--espaco-16);
+  align-items: start;
+  margin: calc(-1 * var(--espaco-4));
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-16);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+@container (max-width: 751px) {
+  .kanban__quadro {
+    grid-auto-columns: max(240px, calc((100cqw - 2 * var(--espaco-16)) / 2.5));
+  }
+}
+
+.kanban-coluna {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--espaco-4) var(--espaco-4);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+  scroll-snap-align: start;
+}
+.kanban-coluna--alvo {
+  background: var(--fundo-superficie-2);
+  box-shadow: inset 0 0 0 var(--traco-fio) var(--borda-forte);
+}
+.kanban-coluna__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: 52px;
+  padding: var(--espaco-4) 0 var(--espaco-4) var(--espaco-8);
+}
+.kanban-coluna__cabecalho h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+  border-radius: var(--raio-xs);
+}
+/* A contagem fica colada no nome (4 px), para "Em andamento" caber inteiro na coluna de 240. */
+.kanban-coluna__cabecalho h2 + .t-numero-p {
+  margin-left: calc(-1 * var(--espaco-4));
+}
+.kanban-coluna__cabecalho h2:focus-visible {
+  box-shadow: var(--anel-foco);
+}
+.kanban-coluna__mais {
+  margin-left: auto;
+}
+.kanban-coluna__vazia {
+  padding: var(--espaco-12) var(--espaco-12) var(--espaco-16);
+}
+
+.kanban-cartao {
+  position: relative;
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (pointer: fine) {
+  .kanban-cartao {
+    cursor: grab;
+  }
+}
+.kanban-cartao__abrir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  padding: var(--espaco-12) var(--espaco-12) var(--espaco-16);
+  border-radius: var(--raio-sm);
+  color: var(--texto-1);
+  text-decoration: none;
+}
+.kanban-cartao__abrir:hover {
+  background: var(--fundo-superficie-2);
+}
+.kanban-cartao__titulo {
+  padding-right: var(--espaco-32);
+  overflow-wrap: anywhere;
+}
+.kanban-cartao__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+.kanban-cartao__atraso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--estado-perigo);
+}
+/* O ⋯ aparece com o ponteiro em cima ou com o foco; no toque fica sempre à vista. */
+.kanban-cartao__mais {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+  opacity: 0;
+}
+.kanban-cartao:hover .kanban-cartao__mais,
+.kanban-cartao:focus-within .kanban-cartao__mais,
+.kanban-cartao__mais[aria-expanded='true'] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .kanban-cartao__mais {
+    opacity: 1;
+  }
+}
+/* Celular: alvos de 48 px (o ⋯ do cartão, o + da coluna e os chips de filtro). */
+.moldura--celular .kanban-cartao__mais,
+.moldura--celular .kanban-coluna__mais {
+  width: var(--tamanho-linha-celular);
+  height: var(--tamanho-linha-celular);
+}
+.moldura--celular .tarefas-filtros .chip,
+.moldura--celular .tarefas-filtros .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+/* Arrastando: sobe com superfície 2, borda forte e sombra Flutuante, sem girar. */
+.kanban-cartao--arrastando {
+  z-index: 20;
+  border-color: transparent;
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+  box-shadow:
+    0 0 0 var(--traco-fino) var(--borda-forte),
+    var(--sombra-flutuante);
+  cursor: grabbing;
+  touch-action: none;
+}
+.kanban-cartao--arrastando .kanban-cartao__abrir:hover {
+  background: none;
+}
+.kanban--arrastando,
+.kanban--arrastando * {
+  cursor: grabbing;
+}
+
+.kanban-nova {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  padding: var(--espaco-4) var(--espaco-8) var(--espaco-12);
+}
+.kanban-nova__acoes {
+  display: flex;
+  gap: var(--espaco-8);
+}
+
+/* ---------------------------------------------------------------- listas */
+.tarefas-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 720px;
+}
+.tarefas-linha {
+  border: var(--traco-fino) solid transparent;
+  color: var(--texto-1);
+  text-decoration: none;
+}
+.tarefas-linha:hover {
+  background: var(--fundo-superficie);
+}
+.tarefas-linha--selecionada,
+.tarefas-linha--selecionada:hover {
+  border-color: var(--borda-forte);
+  background: var(--fundo-superficie-2);
+}
+.tarefas-linha--feita .t-corpo-forte {
+  color: var(--texto-2);
+}
+.moldura--celular .tarefas-linha {
+  min-height: var(--tamanho-linha-celular);
+}
+.tarefas-sem-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-12);
+  padding: var(--espaco-16) 0;
+}
+
+.tarefas-hoje {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+  max-width: 720px;
+}
+.tarefas-hoje > .secao,
+.tarefas-hoje__lista {
+  align-self: stretch;
+}
+.tarefas-hoje__ordem {
+  padding-left: var(--tamanho-calha);
+}
+
+/* ---------------------------------------------------------------- Detalhe */
+.tarefas-detalhe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+/* Tablet: o Detalhe primeiro, a lista embaixo (ESPECIFICACAO-V1, tópico 3). */
+.tarefas-detalhe-layout__lista {
+  order: 2;
+}
+@media (min-width: 1024px) {
+  .tarefas-detalhe-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .tarefas-detalhe-layout__lista {
+    order: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .tarefas-detalhe-layout {
+    grid-template-columns: minmax(0, 456px) minmax(0, 1fr);
+    gap: var(--espaco-32);
+  }
+}
+
+.tarefas-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  min-width: 0;
+  padding: var(--espaco-24);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.tarefas-detalhe--celular {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tarefas-detalhe__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.tarefas-detalhe__titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+}
+.tarefas-detalhe__titulo h2 {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--espaco-8);
+  overflow-wrap: anywhere;
+}
+.tarefas-detalhe__titulo .botao-icone {
+  margin: calc(-1 * var(--espaco-4)) calc(-1 * var(--espaco-8)) 0 0;
+}
+.tarefas-detalhe__metadados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8) var(--espaco-12);
+}
+.tarefas-detalhe__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.tarefas-detalhe__foco {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.moldura--celular .tarefas-detalhe__acoes .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+.tarefas-detalhe__secao {
+  display: flex;
+  flex-direction: column;
+}
+.tarefas-detalhe__nada {
+  padding-left: var(--tamanho-calha);
+}
+
+.tarefas-previsao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.tarefas-previsao__risco {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-4);
+}
+.tarefas-previsao__risco .icone {
+  color: var(--estado-alerta);
+}
+
+.tarefas-passo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: var(--tamanho-alvo);
+  cursor: pointer;
+}
+.moldura--celular .tarefas-passo {
+  min-height: var(--tamanho-linha-celular);
+}
+.tarefas-passo__caixa {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: var(--raio-xs);
+}
+.tarefas-passo:hover .tarefas-passo__caixa {
+  border-color: var(--texto-1);
+}
+input:checked + .tarefas-passo__caixa {
+  border-color: var(--texto-1);
+  background: var(--texto-1);
+  color: var(--fundo-app);
+}
+input:focus-visible + .tarefas-passo__caixa {
+  box-shadow: var(--anel-foco);
+}
+
+/* ---------------------------------------------------------------- Reagendar */
+.tarefas-reagendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.tarefas-reagendar__opcoes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tarefas-reagendar__opcoes legend {
+  margin-bottom: var(--espaco-4);
+  padding: 0;
+}
+.tarefas-reagendar__erro {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--estado-perigo);
+}
+.tarefas-reagendar__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+}
+
+/* ---------------------------------------------------------------- carregando */
+.tarefas-esqueleto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 304px));
+  gap: var(--espaco-16);
+}
+.moldura--celular .tarefas-esqueleto {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tarefas-esqueleto__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+
+/* ---------------------------------------------------------------- vitrine (só desenvolvimento) */
+.vitrine-tarefas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  max-width: 1200px;
+}
+.vitrine-tarefas__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+.vitrine-tarefas__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 760px;
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-tarefas__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-24);
+}
+.vitrine-tarefas__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+}
+.vitrine-tarefas__kanban {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}

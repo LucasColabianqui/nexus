@@ -13,7 +13,7 @@ npm run build      # checa os tipos e gera dist/
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
 ```bash
-npm test           # 238 testes (Vitest)
+npm test           # 522 testes (Vitest)
 ```
 
 ## Conferência
@@ -37,6 +37,18 @@ npm test           # 238 testes (Vitest)
 | `/?capturar=gastei%2045%20no%20mercado#/hoje` | Fluxo B: o cartão de confirmação do gasto, como fala. Com `&origem=texto`, como texto digitado. |
 | `/?digitar=<texto>` | Abre a captura com o texto no campo. |
 | `/?buscar=<texto>` | Abre a paleta "Buscar ou capturar". |
+| `/?pomodoro=rodando#/estudos` ou `?pomodoro=pausa` | Um Pomodoro já rodando ou na pausa. |
+| `/?pomodoro=rapido#/estudos` | Blocos de 10 s, para ver o ciclo inteiro. |
+
+**Módulos:**
+
+| Endereço | O que mostra |
+|---|---|
+| `#/tarefas/kanban` (`/hoje`, `/calendario`, `/lista`) | Tarefas. Os filtros ficam no endereço: `#/tarefas/kanban?projeto=Site%20da%20padaria&prazo=semana`. |
+| `#/agenda/semana/2026-11-16` ou `#/agenda/dia/2026-11-18` | Agenda por semana (computador) ou por dia (celular). |
+| `#/estudos` | Matérias, revisões, provas e o Pomodoro (abas Matérias, Revisão, Flashcards e Provas). |
+| `#/financas` | Saldo, envelopes, lançamentos, reserva e importação de extrato (OFX ou CSV). |
+| `#/jogador` | Nível, trilha, missões da semana, penalidades e atributos. |
 
 **Ferramentas:**
 
@@ -44,6 +56,8 @@ npm test           # 238 testes (Vitest)
 |---|---|
 | `#/vitrine/assistente` | O cartão de proposta em todos os estados e a conversa. |
 | `#/vitrine/captura` | Paleta, captura, confirmação, edição e todos os tipos. |
+| `#/vitrine/componentes` | Abas, Segmentado, progresso, avisos, etiquetas, campos e cartões de número. |
+| `#/vitrine/tarefas` (`agenda`, `estudos`, `financas`, `jogador`) | Os componentes de cada módulo em todos os estados do Figma. |
 | `/larguras.html?rota=hoje&tema=dark&estado=cheio` | O app em 390, 768 e 1024 lado a lado. |
 
 O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, só com mouse) ficam em **Configurações**, no menu.
@@ -53,7 +67,8 @@ O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, s�
 | Caminho | O que é |
 |---|---|
 | `src/design/` | Tokens, tipografia e ícones **gerados do Figma**. Não edite: atualize com `npm run design`. |
-| `src/componentes/` | O fio e o nó, Botão, linha de tarefa, cartão Agora, navegação, estados, painéis, toasts, modal e folha, rádio, toggle, chip e o campo do assistente com voz. |
+| `src/componentes/` | O fio e o nó, Botão, linha de tarefa, cartão Agora, navegação, estados, painéis, toasts, modal e folha, rádio, toggle, chip, o campo do assistente com voz, e os compartilhados dos módulos: Abas, Segmentado, progresso, Aviso, etiquetas, campos, cartão de número e cabeçalho de página. |
+| `src/modulos/` | Uma pasta por módulo (Tarefas, Agenda, Estudos, Finanças, Jogador): tela, partes, leituras dos dados, vitrine e testes. |
 | `src/telas/` | A moldura (navegação por largura), o Hoje e Configurações (Assistente e Tema). |
 | `src/dados/` | A loja única (`loja.tsx`), uma fatia por módulo, a transação do assistente (`transacao.ts`) e os dados de exemplo. Ficam assim até existir o backend. |
 | `src/assistente/` | Gaveta e tela do assistente, conversa, cartão de proposta e o simulador que monta as propostas a partir dos dados. |
@@ -103,7 +118,12 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 - **Assistente:** gaveta fixa a partir de 1440, sobreposta abaixo disso e tela cheia no celular.
 - **Captura:** Ctrl K, o +, a voz e o cartão de confirmação.
 - **Configurações:** abas Assistente e Tema.
+- **Tarefas:** Kanban com arrastar (e teclado), Hoje, Calendário e Lista; filtros no endereço; detalhe, reagendar e lixeira.
+- **Agenda:** Semana e Dia, eventos do Nexus e do Google Calendar (só leitura) e as tarefas com hora.
+- **Estudos:** matérias com meta semanal, revisão espaçada, próxima prova e o Pomodoro, que continua contando fora da tela.
+- **Finanças:** saldo e previsão, envelopes com limite, lançamentos, reserva de emergência e importação de extrato OFX ou CSV com Desfazer.
+- **Jogador:** o XP é calculado a partir dos dados (tarefas no prazo, gastos lançados no dia, blocos de Pomodoro, revisões e missões); a penalidade some quando a tarefa é entregue, e o nível nunca cai.
 
-**Ainda não construído:** Tarefas, Agenda, Estudos, Finanças e Jogador, que aparecem no menu como "ainda não foi construído". Também não há backend nem login.
+**Ainda não construído:** Flashcards e o simulado cronometrado (v1.1), vistas salvas de Tarefas, Alertas, backend e login.
 
 **Voz:** a transcrição é feita no aparelho por padrão. Se o navegador não consegue, a voz fica indisponível com o motivo escrito, e dá para escolher "na nuvem" em Configurações > Assistente.

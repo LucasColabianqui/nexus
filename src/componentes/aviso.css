@@ -1,0 +1,68 @@
+/* Aviso: fundo tingido do tom, ícone colorido de forma própria, título em texto 1 e descrição em texto 2. */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-12);
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-4) var(--espaco-16);
+  border-radius: var(--raio-md);
+  color: var(--texto-1);
+}
+.aviso--sem-botoes {
+  padding-right: var(--espaco-16);
+}
+.aviso__moldura-icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--tamanho-alvo);
+}
+.aviso__textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-12) 0;
+}
+.aviso__descricao {
+  color: var(--texto-2);
+}
+/* A ação em texto e o x não encolhem; o texto da descrição é que quebra a linha. */
+.aviso > .botao,
+.aviso > .botao-icone {
+  flex: none;
+}
+
+.aviso--info {
+  background: var(--estado-info-sutil);
+}
+.aviso--info .aviso__icone {
+  color: var(--estado-info);
+}
+.aviso--sucesso {
+  background: var(--estado-sucesso-sutil);
+}
+.aviso--sucesso .aviso__icone {
+  color: var(--estado-sucesso);
+}
+.aviso--alerta {
+  background: var(--estado-alerta-sutil);
+}
+.aviso--alerta .aviso__icone {
+  color: var(--estado-alerta);
+}
+.aviso--perigo {
+  background: var(--estado-perigo-sutil);
+}
+.aviso--perigo .aviso__icone {
+  color: var(--estado-perigo);
+}
+
+/* Celular: ação e fechar com 48 px. */
+.moldura--celular .aviso > .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+.moldura--celular .aviso > .botao-icone {
+  width: var(--tamanho-linha-celular);
+  height: var(--tamanho-linha-celular);
+}
