@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react'
+import { VitrineAcesso } from './acesso/VitrineAcesso'
+import { VitrineAlertas } from './modulos/alertas/VitrineAlertas'
 import { VitrineAssistente } from './assistente/Vitrine'
 import { VitrineCaptura } from './captura/Vitrine'
 import { VitrineComponentes } from './componentes/VitrineComponentes'
@@ -19,6 +21,8 @@ const VITRINES: Record<string, { rotulo: string; componente: ComponentType<{ pon
   estudos: { rotulo: 'Estudos', componente: VitrineEstudos },
   financas: { rotulo: 'Finanças', componente: VitrineFinancas },
   jogador: { rotulo: 'Jogador', componente: VitrineJogador },
+  alertas: { rotulo: 'Alertas', componente: VitrineAlertas },
+  acesso: { rotulo: 'Entrar e Onboarding', componente: VitrineAcesso },
 }
 
 /**

@@ -1,0 +1,43 @@
+.vitrine-acesso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+}
+.vitrine-acesso__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-acesso__nota {
+  max-width: 760px;
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-acesso__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-32);
+}
+.vitrine-acesso__caso {
+  display: flex;
+  flex: 1 1 640px;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+}
+.vitrine-acesso__caso--celular {
+  flex: 0 1 390px;
+}
+.vitrine-acesso__quadro {
+  overflow: hidden;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-xl);
+}
+.vitrine-acesso__quadro > .acesso--computador {
+  min-height: 640px;
+}
+.vitrine-acesso__quadro--celular > .acesso {
+  min-height: 760px;
+}

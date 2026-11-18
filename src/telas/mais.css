@@ -1,0 +1,43 @@
+/* Mais (#/mais): coluna única de até 640 px, centrada (tópico 3 da especificação). */
+.mais {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.mais--computador {
+  gap: var(--espaco-24);
+  margin: 0;
+}
+.mais__grupo {
+  display: flex;
+  flex-direction: column;
+}
+.mais__lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha que leva a outro lugar: Lista/Linha dentro de um botão (56 px com descrição). */
+.linha-destino {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--texto-1);
+  text-align: left;
+  cursor: pointer;
+}
+.linha-destino:hover {
+  background: var(--fundo-superficie);
+}
+.linha-destino:active {
+  background: var(--fundo-superficie-2);
+}
+.linha-destino > .t-numero-p {
+  flex: none;
+}

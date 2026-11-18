@@ -1,24 +1,91 @@
+/* Computador e tablet: título e Abas na largura toda; o conteúdo das abas, em até 640 px (Figma, página 06). */
 .configuracoes {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-24);
-  max-width: 640px;
-}
-.configuracoes header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-4);
 }
 .configuracoes__painel {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-24);
+  max-width: 640px;
 }
 .configuracoes__grupo {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-4);
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Celular: coluna única de até 640, centrada; a raiz é uma lista que leva a cada seção. */
+.configuracoes--celular {
+  gap: var(--espaco-16);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.configuracoes--celular .configuracoes__painel {
+  gap: var(--espaco-16);
+}
+.configuracoes__lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Dados e backup: o que o arquivo leva à esquerda, o Exportar à direita (no celular, embaixo e na largura toda). */
+.configuracoes__backup {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-16);
+  margin-top: var(--espaco-12);
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.configuracoes__backup--celular {
+  flex-direction: column;
+  align-items: stretch;
+}
+.configuracoes__backup-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+.configuracoes__backup-textos > .t-numero-p {
+  margin-top: var(--espaco-4);
+}
+.configuracoes__estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-8);
+}
+/* Confirmação de Sair. */
+.configuracoes__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+.configuracoes__acoes--celular {
+  flex-direction: column;
+}
+.configuracoes__nota {
+  margin-top: var(--espaco-8);
+}
+
+/* Alvos de 48 no celular (botões, toggles e rádios), também na folha de Sair, que é renderizada aqui dentro. */
+.configuracoes--celular .botao,
+.configuracoes--celular .toggle,
+.configuracoes--celular .radio {
+  min-height: var(--tamanho-linha-celular);
 }

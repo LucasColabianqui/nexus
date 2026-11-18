@@ -13,7 +13,7 @@ npm run build      # checa os tipos e gera dist/
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
 ```bash
-npm test           # 529 testes (Vitest)
+npm test           # 640 testes (Vitest)
 ```
 
 ## Conferência
@@ -49,6 +49,10 @@ npm test           # 529 testes (Vitest)
 | `#/estudos` | Matérias, revisões, provas e o Pomodoro (abas Matérias, Revisão, Flashcards e Provas). |
 | `#/financas` | Saldo, envelopes, lançamentos, reserva e importação de extrato (OFX ou CSV). |
 | `#/jogador` | Nível, trilha, missões da semana, penalidades e atributos. |
+| `#/alertas` | Alertas tirados dos dados (fatura, prova, tarefa atrasada, envelope, proposta aplicada), com Marcar todos como lidos. |
+| `#/configuracoes/modulos` (`/assistente`, `/tema`, `/dados`) | Configurações: ligar e desligar módulos, privacidade do assistente, tema e Dados e backup (exportar JSON e Sair). |
+| `#/mais` | O "Mais" do celular: módulos ligados, Alertas e Configurações. |
+| `#/entrar` e `#/onboarding/1` | Entrar com a chave de acesso (exemplo: `7KQ2-9FJD-P4LA`) e o Onboarding de 4 passos, em tela cheia. Com `?acesso=fora` ou `?acesso=onboarding`, o app começa por eles. |
 
 **Ferramentas:**
 
@@ -57,7 +61,7 @@ npm test           # 529 testes (Vitest)
 | `#/vitrine/assistente` | O cartão de proposta em todos os estados e a conversa. |
 | `#/vitrine/captura` | Paleta, captura, confirmação, edição e todos os tipos. |
 | `#/vitrine/componentes` | Abas, Segmentado, progresso, avisos, etiquetas, campos e cartões de número. |
-| `#/vitrine/tarefas` (`agenda`, `estudos`, `financas`, `jogador`) | Os componentes de cada módulo em todos os estados do Figma. |
+| `#/vitrine/tarefas` (`agenda`, `estudos`, `financas`, `jogador`, `alertas`, `acesso`) | Os componentes de cada módulo em todos os estados do Figma. |
 | `/larguras.html?rota=hoje&tema=dark&estado=cheio` | O app em 390, 768 e 1024 lado a lado. |
 
 O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, só com mouse) ficam em **Configurações**, no menu.
@@ -68,7 +72,8 @@ O tema (claro é o padrão, escuro ou seguir o sistema) e a densidade (36 px, s�
 |---|---|
 | `src/design/` | Tokens, tipografia e ícones **gerados do Figma**. Não edite: atualize com `npm run design`. |
 | `src/componentes/` | O fio e o nó, Botão, linha de tarefa, cartão Agora, navegação, estados, painéis, toasts, modal e folha, rádio, toggle, chip, o campo do assistente com voz, e os compartilhados dos módulos: Abas, Segmentado, progresso, Aviso, etiquetas, campos, cartão de número e cabeçalho de página. |
-| `src/modulos/` | Uma pasta por módulo (Tarefas, Agenda, Estudos, Finanças, Jogador): tela, partes, leituras dos dados, vitrine e testes. |
+| `src/modulos/` | Uma pasta por módulo (Tarefas, Agenda, Estudos, Finanças, Jogador, Alertas): tela, partes, leituras dos dados, vitrine e testes. |
+| `src/acesso/` | Entrar (chave de acesso, tentativas e bloqueio) e o Onboarding. |
 | `src/telas/` | A moldura (navegação por largura), o Hoje e Configurações (Assistente e Tema). |
 | `src/dados/` | A loja única (`loja.tsx`), uma fatia por módulo, a transação do assistente (`transacao.ts`) e os dados de exemplo. Ficam assim até existir o backend. |
 | `src/assistente/` | Gaveta e tela do assistente, conversa, cartão de proposta e o simulador que monta as propostas a partir dos dados. |
@@ -124,6 +129,11 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 - **Finanças:** saldo e previsão, envelopes com limite, lançamentos, reserva de emergência e importação de extrato OFX ou CSV com Desfazer.
 - **Jogador:** o XP é calculado a partir dos dados (tarefas no prazo, gastos lançados no dia, blocos de Pomodoro, revisões e missões); a penalidade some quando a tarefa é entregue, e o nível nunca cai.
 
-**Ainda não construído:** Flashcards e o simulado cronometrado (v1.1), vistas salvas de Tarefas, Alertas, backend e login.
+- **Alertas:** calculados dos dados, com ids estáveis e destino ao tocar; o número do sino é o de não lidos.
+- **Acesso:** Entrar com a chave de acesso (validada no próprio app, contra a de exemplo, enquanto não há servidor), 5 tentativas e bloqueio de 15 min, e o Onboarding de 4 passos.
+- **Configurações:** abas Módulos, Assistente, Tema e Dados e backup. Desligar um módulo só tira ele do menu.
+- **Mais (celular):** os módulos ligados, Alertas e Configurações.
+
+**Ainda não construído:** os dados ainda não ficam salvos (recarregar a página volta aos dados de exemplo); Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade, Google Calendar e IA reais.
 
 **Voz:** a transcrição é feita no aparelho por padrão. Se o navegador não consegue, a voz fica indisponível com o motivo escrito, e dá para escolher "na nuvem" em Configurações > Assistente.

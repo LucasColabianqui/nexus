@@ -1,6 +1,8 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
 import type { Acao } from './acoes'
+import { acessoDeExemplo, reduzirAcesso, type EstadoAcesso } from './acesso'
 import { agendaDeExemplo, reduzirAgenda, type EstadoAgenda } from './agenda'
+import { alertasDeExemplo, reduzirAlertas, type EstadoAlertas } from './alertas'
 import { assistenteInicial, reduzirAssistente, type EstadoAssistente } from './assistente'
 import { estudosDeExemplo, reduzirEstudos, type EstadoEstudos } from './estudos'
 import { financasDeExemplo, reduzirFinancas, type EstadoFinancas } from './financas'
@@ -31,6 +33,8 @@ export interface Estado {
   config: EstadoConfig
   estudos: EstadoEstudos
   jogador: EstadoJogador
+  alertas: EstadoAlertas
+  acesso: EstadoAcesso
   assistente: EstadoAssistente
   ui: EstadoUi
 }
@@ -47,6 +51,8 @@ export function estadoInicial(demo: Demo = 'cheio'): Estado {
     config: configDeExemplo(),
     estudos: estudosDeExemplo(demo),
     jogador: jogadorDeExemplo(demo),
+    alertas: alertasDeExemplo(demo),
+    acesso: acessoDeExemplo(demo),
     assistente: assistenteInicial(),
     ui: uiInicial(),
   }
@@ -64,6 +70,8 @@ function porFatias(e: Estado, a: Acao): Estado {
     config: reduzirConfig(e.config, a),
     estudos: reduzirEstudos(e.estudos, a),
     jogador: reduzirJogador(e.jogador, a),
+    alertas: reduzirAlertas(e.alertas, a),
+    acesso: reduzirAcesso(e.acesso, a),
     assistente: reduzirAssistente(e.assistente, a),
     ui: reduzirUi(e.ui, a),
   }

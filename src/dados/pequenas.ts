@@ -78,17 +78,30 @@ export interface EstadoConfig {
     transcricao: 'aparelho' | 'nuvem'
     guardarConversas: boolean
   }
+  /**
+   * Módulos desligados em Configurações > Módulos (id → false). O menu mostra só os ligados; desligar não apaga nada.
+   * Ausente = ligado.
+   */
+  modulos: Record<string, boolean>
 }
-export type AcaoConfig = { tipo: 'config/assistente'; patch: Partial<EstadoConfig['assistente']> }
+export type AcaoConfig =
+  | { tipo: 'config/assistente'; patch: Partial<EstadoConfig['assistente']> }
+  | { tipo: 'config/modulo'; id: string; ligado: boolean }
 
 export function reduzirConfig(s: EstadoConfig, a: Acao): EstadoConfig {
-  return a.tipo === 'config/assistente' ? { ...s, assistente: { ...s.assistente, ...a.patch } } : s
+  if (a.tipo === 'config/assistente') return { ...s, assistente: { ...s.assistente, ...a.patch } }
+  if (a.tipo === 'config/modulo') return (s.modulos[a.id] ?? true) === a.ligado ? s : { ...s, modulos: { ...s.modulos, [a.id]: a.ligado } }
+  return s
 }
+
+/** O módulo está ligado? (Ausente = ligado.) */
+export const moduloLigado = (c: Pick<EstadoConfig, 'modulos'>, id: string): boolean => c.modulos[id] !== false
 
 export function configDeExemplo(): EstadoConfig {
   return {
     nome: 'Bia',
     livreMin: 360,
     assistente: { lerAgendaTarefas: true, lerNotasEstudos: true, lerValoresFinancas: false, transcricao: 'aparelho', guardarConversas: true },
+    modulos: {},
   }
 }

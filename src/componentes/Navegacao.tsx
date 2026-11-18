@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
+import { contarNaoLidos } from '../dados/alertas'
 import { useLoja } from '../dados/loja'
 import { destinosFixos, gruposDeModulos } from '../dados/modulos'
+import { moduloLigado } from '../dados/pequenas'
+import { useAgora } from '../dados/relogio'
 import { visiveis } from '../modulos/tarefas/dados'
 import { Icone } from './Icone'
 import { Assinatura, Simbolo } from './Marca'
@@ -40,14 +43,17 @@ interface PropsLateral {
   ativo: string
   recolhido: boolean
   sobreposta?: boolean
-  alertas?: number
   aoNavegar: (id: string) => void
   aoAlternarModo: () => void
 }
 
 /** Sidebar do computador: 248 px, ou trilho de 64 px recolhido. O fio corre pela borda esquerda. */
-export function NavLateral({ ativo, recolhido, sobreposta, alertas = 3, aoNavegar, aoAlternarModo }: PropsLateral) {
+export function NavLateral({ ativo, recolhido, sobreposta, aoNavegar, aoAlternarModo }: PropsLateral) {
   const { estado, despachar } = useLoja()
+  const agora = useAgora(60_000)
+  const alertas = contarNaoLidos(estado, agora)
+  // Só os módulos ligados em Configurações > Módulos; um grupo sem nenhum ligado some.
+  const grupos = gruposDeModulos.map((g) => ({ ...g, modulos: g.modulos.filter((m) => moduloLigado(estado.config, m.id)) })).filter((g) => g.modulos.length > 0)
   const [fechados, setFechados] = useState<Record<string, boolean>>({})
   const buscar = () => despachar({ tipo: 'ui/abrirCaptura', modo: 'busca' })
   // Tarefas abertas, contadas dos dados e com o mesmo critério da tela de Tarefas (inclusive no ?estado=vazio).
@@ -79,7 +85,7 @@ export function NavLateral({ ativo, recolhido, sobreposta, alertas = 3, aoNavega
       <div className="nav-lateral__miolo">
         <ul className="nav-lateral__lista">{destinosFixos.map(item)}</ul>
         <hr className="nav-lateral__divisor" />
-        {gruposDeModulos.map((g) => {
+        {grupos.map((g) => {
           const fechado = !!fechados[g.id]
           return (
             <div key={g.id} className="nav-lateral__grupo">
@@ -104,7 +110,7 @@ export function NavLateral({ ativo, recolhido, sobreposta, alertas = 3, aoNavega
       <div className="nav-lateral__rodape">
         <hr className="nav-lateral__divisor" />
         <ul className="nav-lateral__lista">
-          {item({ id: 'alertas', rotulo: 'Alertas', icone: 'sino', contagem: alertas })}
+          {item({ id: 'alertas', rotulo: 'Alertas', icone: 'sino', contagem: alertas || undefined })}
           {item({ id: 'configuracoes', rotulo: 'Configurações', icone: 'engrenagem' })}
           <li>
             <button type="button" className="item-nav" onClick={aoAlternarModo} aria-label={recolhido ? 'Expandir menu' : undefined} title={recolhido ? 'Expandir menu' : undefined}>
@@ -147,17 +153,21 @@ export function BotaoCaptura({ celular }: { celular?: boolean }) {
   )
 }
 
-const DESTINOS_CELULAR = [
-  { id: 'hoje', rotulo: 'Hoje', icone: 'casa' },
-  { id: 'agenda', rotulo: 'Agenda', icone: 'calendario' },
-  null,
-  { id: 'assistente', rotulo: 'Assistente', icone: 'assistente' },
-  { id: 'mais', rotulo: 'Mais', icone: 'grade' },
-] as const
-
 /** Barra inferior do celular: Hoje, um destino fixável (Agenda), o + central, Assistente e Mais. A borda de cima é o fio. */
 export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: (id: string) => void }) {
-  // Módulos que não têm destino na barra (Tarefas, Estudos, Finanças, Jogador…) moram em "Mais".
+  const { estado } = useLoja()
+  // O destino fixável é a Agenda; com ela desligada, vale o primeiro módulo ligado (sem nenhum, os Alertas).
+  const modulos = gruposDeModulos.flatMap((g) => g.modulos)
+  const fixavel = modulos.find((m) => m.id === 'agenda' && moduloLigado(estado.config, m.id)) ??
+    modulos.find((m) => moduloLigado(estado.config, m.id)) ?? { id: 'alertas', rotulo: 'Alertas', icone: 'sino' }
+  const DESTINOS_CELULAR = [
+    { id: 'hoje', rotulo: 'Hoje', icone: 'casa' },
+    { id: fixavel.id, rotulo: fixavel.rotulo, icone: fixavel.icone },
+    null,
+    { id: 'assistente', rotulo: 'Assistente', icone: 'assistente' },
+    { id: 'mais', rotulo: 'Mais', icone: 'grade' },
+  ]
+  // O que não tem destino na barra (Tarefas, Estudos, Finanças, Jogador, Alertas, Configurações…) mora em "Mais".
   const ativoNaBarra = DESTINOS_CELULAR.some((d) => d?.id === ativo) ? ativo : 'mais'
   return (
     <nav className="barra-inferior" aria-label="Navegação principal">

@@ -1,0 +1,122 @@
+/* Alertas (página 03 do Figma). Só variáveis de src/design/tokens.css. */
+
+.alertas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 1128px;
+}
+.alertas--celular {
+  gap: var(--espaco-16);
+}
+
+/* A lista fica numa coluna de 760 (como no Figma); no celular e no tablet, a largura toda. */
+.alertas__coluna {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+}
+
+.alertas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.alertas__grupo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.alertas__linhas {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha de alerta: a Lista/Linha, clicável. */
+.alerta {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.alerta:hover {
+  background: var(--fundo-superficie);
+}
+.moldura--celular .alerta,
+.alertas--celular .alerta {
+  min-height: var(--tamanho-linha-celular);
+}
+.alerta__titulo {
+  color: var(--texto-1);
+}
+.alerta:not(.alerta--nao-lido) .alerta__titulo {
+  color: var(--texto-2);
+}
+.alerta__quando {
+  flex: none;
+  white-space: nowrap;
+}
+.alerta--nao-lido .alerta__quando {
+  color: var(--texto-1);
+}
+
+/*
+ * Ícone com o nó de não lido no canto: forma cheia, com um anel do fundo para não colar no traço do ícone.
+ * Em cor neutra: o cobre fica só nos 4 lugares do design (nó do agora, item ativo, + de captura e ação principal).
+ * O não lido se distingue pela forma (o nó) e pelo peso 600 do título.
+ */
+.alerta__icone {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.alerta__marca {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border: var(--traco-fio) solid var(--fundo-app);
+  border-radius: 50%;
+  background: var(--texto-1);
+}
+.alerta:hover .alerta__marca {
+  border-color: var(--fundo-superficie);
+}
+
+/* ------------------------------------------------------------------ Vitrine (#/vitrine/alertas) */
+
+.vitrine-alertas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  max-width: 1128px;
+}
+.vitrine-alertas__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.vitrine-alertas__nota {
+  max-width: 760px;
+  padding-bottom: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.vitrine-alertas__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: var(--espaco-32);
+}
+.vitrine-alertas__caso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+}
+.vitrine-alertas__caso--celular {
+  width: min(390px, 100%);
+}

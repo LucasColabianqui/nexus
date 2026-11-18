@@ -6,6 +6,7 @@ import { Secao } from '../componentes/Lista'
 import { AgendaDoDia, HabitosDoDia, ResumoAssistente } from '../componentes/Paineis'
 import { CartaoAgora, LinhaTarefa, TarefasFeitas } from '../componentes/Tarefa'
 import type { Acao } from '../dados/acoes'
+import { contarNaoLidos } from '../dados/alertas'
 import { adicionarDias, dataLonga, dataMedia, duracao, horaMin, momento, novoId } from '../dados/formato'
 import { useLoja } from '../dados/loja'
 import { useAgora } from '../dados/relogio'
@@ -176,7 +177,9 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
 }
 
 function Cabecalho({ saudacao, hoje, folio, celular, acao }: { saudacao: string; hoje: string; folio: string; celular: boolean; acao?: ReactNode }) {
-  const { despachar } = useLoja()
+  const { estado } = useLoja()
+  const { ir } = useRota()
+  const naoLidos = contarNaoLidos(estado, useAgora(60_000))
   return (
     <header className="hoje__cabecalho">
       <div className="hoje__titulos">
@@ -188,9 +191,9 @@ function Cabecalho({ saudacao, hoje, folio, celular, acao }: { saudacao: string;
         <p className="t-numero-p texto-2">{folio}</p>
       </div>
       {celular ? (
-        <button type="button" className="hoje__alertas" aria-label="Alertas, 3 novos" onClick={() => despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), mensagem: 'Alertas chegam numa próxima etapa da v1.', tom: 'neutro' } })}>
+        <button type="button" className="hoje__alertas" aria-label={naoLidos ? `Alertas, ${naoLidos} ${naoLidos === 1 ? 'novo' : 'novos'}` : 'Alertas'} onClick={() => ir('alertas')}>
           <Icone nome="sino" />
-          <span className="t-numero-p">3</span>
+          {naoLidos > 0 && <span className="t-numero-p">{naoLidos}</span>}
         </button>
       ) : (
         acao

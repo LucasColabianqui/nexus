@@ -1,0 +1,242 @@
+/* Acesso (Figma 02): Entrar e Onboarding, em tela cheia, fora da moldura. */
+
+.acesso {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--fundo-app);
+  color: var(--texto-1);
+}
+
+/* Computador e tablet: o cartão (Entrar) ou a coluna (Onboarding) de 560 no meio; rola se não couber. */
+.acesso--computador {
+  padding: var(--espaco-48) var(--espaco-24);
+}
+.acesso--computador > .acesso__cartao,
+.acesso--computador > .acesso__coluna {
+  width: min(560px, 100%);
+  margin: auto;
+}
+
+/* Celular: coluna de cima para baixo; no onboarding, o rodapé desce até o fim da tela. */
+.acesso--celular {
+  flex-direction: column;
+  padding: var(--espaco-64) var(--espaco-16) var(--espaco-32);
+}
+.acesso--celular > .acesso__coluna {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Embutido na vitrine: sem altura de tela cheia. */
+.acesso--embutido {
+  min-height: 0;
+}
+
+.acesso__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  padding: var(--espaco-40);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+
+.acesso__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+
+.acesso__textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+/* O título recebe o foco só para o leitor de tela começar dele: não é um controle, então não leva anel. */
+.acesso__textos h1:focus,
+.acesso__textos h1:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.acesso__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+
+.acesso__ajuda {
+  display: flex;
+  justify-content: center;
+}
+
+/* Alvos de 48 no celular (botões, toggles e rádios). */
+.acesso--celular .botao {
+  min-height: var(--tamanho-linha-celular);
+}
+.acesso--celular .toggle,
+.acesso--celular .radio {
+  min-height: var(--tamanho-linha-celular);
+}
+
+/* ---------------------------------------------------------------- Onboarding */
+
+.onboarding__progresso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+.onboarding__fio {
+  display: flex;
+  align-items: center;
+}
+.onboarding__traco {
+  flex: 1;
+  height: var(--traco-fio);
+  background: var(--borda-forte);
+}
+.onboarding__traco--tracejado {
+  background: repeating-linear-gradient(to right, var(--borda-forte) 0 4px, transparent 4px 8px);
+}
+
+.onboarding__escolhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.onboarding--passo-3 .onboarding__escolhas {
+  align-items: flex-start;
+}
+.onboarding--passo-3 .onboarding__escolhas > .aviso {
+  align-self: stretch;
+}
+.onboarding--passo-4 .onboarding__escolhas {
+  gap: var(--espaco-24);
+}
+
+.onboarding__espaco {
+  flex: 1;
+}
+
+.onboarding__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+}
+
+/* Passo 1: linhas de escolha única. A escolhida ganha superfície 2, borda forte e o visto (forma, não só cor). */
+.onboarding__perfis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.onboarding__perfil {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 56px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border: var(--traco-fino) solid transparent;
+  border-radius: var(--raio-md);
+  cursor: pointer;
+}
+.onboarding__perfis--celular .onboarding__perfil {
+  min-height: 64px;
+}
+.onboarding__perfil:hover {
+  background: var(--fundo-superficie-2);
+}
+.onboarding__perfil--marcado {
+  border-color: var(--borda-forte);
+  background: var(--fundo-superficie-2);
+}
+.onboarding__perfil:has(input:focus-visible) {
+  box-shadow: var(--anel-foco);
+}
+.onboarding__perfil-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.onboarding__perfil-visto {
+  color: var(--texto-1);
+}
+
+.onboarding__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+  padding-top: var(--espaco-4);
+}
+.onboarding__nota .icone {
+  margin-top: var(--espaco-2);
+}
+
+/* Passo 2 e 4: grupos de toggles e rádios. */
+.onboarding__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding__em-breve li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+  min-height: var(--tamanho-alvo);
+}
+
+/* Passo 4: a mensagem do assistente e o exemplo de proposta, com o fio tracejado (ainda não aconteceu). */
+.onboarding__exemplo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  margin: 0;
+}
+.onboarding__mensagem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-12);
+}
+.onboarding__mensagem > .icone {
+  margin-top: var(--espaco-2);
+}
+.onboarding__proposta {
+  padding: var(--espaco-8) var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.onboarding__alteracao {
+  display: flex;
+  gap: var(--espaco-12);
+}
+.onboarding__no {
+  background: var(--fundo-superficie);
+  color: var(--texto-2);
+}
+.onboarding__alteracao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding: var(--espaco-8) 0;
+}
+.onboarding__alteracao-detalhe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-4) var(--espaco-8);
+}

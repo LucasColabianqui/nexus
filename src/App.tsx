@@ -1,16 +1,21 @@
 import { useEffect } from 'react'
+import { TelaAcesso } from './acesso/TelaAcesso'
 import { useAparencia } from './aparencia'
 import { TelaAssistente } from './assistente/TelaAssistente'
 import { EstadoVazio } from './componentes/Estados'
+import { precisaDeAcesso } from './dados/acesso'
 import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
+import { moduloLigado } from './dados/pequenas'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
 import { useRota } from './rotas'
 import { Configuracoes } from './telas/Configuracoes'
 import { Hoje } from './telas/Hoje'
+import { Mais } from './telas/Mais'
 import { Moldura } from './telas/Moldura'
 import { TelaAgenda } from './modulos/agenda/TelaAgenda'
+import { TelaAlertas } from './modulos/alertas/TelaAlertas'
 import { TelaEstudos } from './modulos/estudos/TelaEstudos'
 import { VigiaPomodoro } from './modulos/estudos/pomodoro'
 import { TelaFinancas } from './modulos/financas/TelaFinancas'
@@ -49,7 +54,7 @@ function Rotas() {
   const aparencia = useAparencia()
   const ponto = usePonto()
   const { caminho, ir } = useRota()
-  const { despachar } = useLoja()
+  const { estado, despachar } = useLoja()
   const tela = caminho[0]
 
   // No computador o assistente é a gaveta: a rota #/assistente abre a gaveta sobre o Hoje.
@@ -60,6 +65,9 @@ function Rotas() {
     }
   }, [tela, ponto, despachar, ir])
 
+  // Entrar e Onboarding ficam fora da moldura, em tela cheia.
+  if (tela === 'entrar' || tela === 'onboarding' || precisaDeAcesso(estado)) return <TelaAcesso ponto={ponto} />
+
   const conteudo =
     tela === 'hoje' ? (
       <Hoje ponto={ponto} />
@@ -67,6 +75,18 @@ function Rotas() {
       <TelaAssistente ponto={ponto} />
     ) : tela === 'vitrine' ? (
       <Vitrine ponto={ponto} />
+    ) : tela === 'alertas' ? (
+      <TelaAlertas ponto={ponto} />
+    ) : tela === 'mais' ? (
+      <Mais ponto={ponto} />
+    ) : MODULOS[tela] && !moduloLigado(estado.config, tela) ? (
+      <EstadoVazio
+        tipo="vazio"
+        titulo={`${rotuloDe(tela)} está desligado`}
+        descricao="Desligar só tira o módulo do menu: nada foi apagado. Ligue de novo para ver tudo como estava."
+        acao={`Ligar ${rotuloDe(tela)}`}
+        aoAgir={() => despachar({ tipo: 'config/modulo', id: tela, ligado: true })}
+      />
     ) : MODULOS[tela] ? (
       (() => {
         const Modulo = MODULOS[tela]
