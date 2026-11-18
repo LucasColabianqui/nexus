@@ -18,7 +18,7 @@ import type { Evento } from '../dados/agenda'
 import { adicionarDias, dataCurta, diasEntre, dinheiro, duracao, horaMin, isoData, momento, novoId, paraMinutos } from '../dados/formato'
 import { envelopeDaCategoria, type Lancamento } from '../dados/financas'
 import { reduzir, type Estado } from '../dados/loja'
-import type { Tarefa } from '../dados/tarefas'
+import { marcaDeAtraso, type Tarefa } from '../dados/tarefas'
 import { categoriaDaPergunta, lerCategoria, lerCompromisso, lerDia, lerHora, lerValor, normalizar, palavras } from './entender'
 import {
   BLOCO_MINIMO,
@@ -480,7 +480,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
     const t = m.tarefa
     const deOnde = diaNaAgenda(t, hoje)
     if (tocadas.has(t.id) || (deOnde === m.dia && t.hora === m.hora)) continue
-    const patch: Partial<Tarefa> = { prazo: m.dia, hora: m.hora, paraHoje: m.dia === hoje, ordemHoje: m.dia === hoje ? (t.ordemHoje ?? proximaOrdem(v)) : undefined, eventoId: m.evento?.id }
+    const patch: Partial<Tarefa> = { ...marcaDeAtraso(t, m.dia, hoje), prazo: m.dia, hora: m.hora, paraHoje: m.dia === hoje, ordemHoje: m.dia === hoje ? (t.ordemHoje ?? proximaOrdem(v)) : undefined, eventoId: m.evento?.id }
     if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(deOnde, t.hora), depois: quando(m.dia, m.hora) }), deOnde, m.dia)) continue
     tocadas.add(t.id)
     if (m.motivo === 'google' && m.evento) {
@@ -530,7 +530,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
         const ini = primeiroEncaixe(lacunas(v, dia, agora, new Set([t.id])), dur)
         if (ini === null) continue
         const hora = hhmm(ini)
-        const patch: Partial<Tarefa> = { prazo: dia, hora, paraHoje: dia === hoje, ordemHoje: dia === hoje ? proximaOrdem(v, hora) : undefined }
+        const patch: Partial<Tarefa> = { ...marcaDeAtraso(t, dia, hoje), prazo: dia, hora, paraHoje: dia === hoje, ordemHoje: dia === hoje ? proximaOrdem(v, hora) : undefined }
         if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(t.prazo, t.hora), depois: quando(dia, hora) }), t.prazo, dia)) continue
         tocadas.add(t.id)
         if (choque) explicacoes.push(`${maiuscula(noDia(t.prazo!))}, “${t.titulo}” batia com “${choque.titulo}”; trouxe para ${dia === hoje ? 'hoje' : nomeDoDia(dia)} às ${hora}.`)

@@ -29,7 +29,7 @@ import { financasDeExemplo } from './financas'
 import { adicionarDias, dataCurta, diaDaSemana, diasEntre, instante, isoData } from './formato'
 import type { Estado } from './loja'
 import { habitosDeExemplo } from './pequenas'
-import { tarefasDeExemplo } from './tarefas'
+import { prazoQueConta, tarefasDeExemplo } from './tarefas'
 import type { Demo } from './tipos'
 
 // ---------------------------------------------------------------- regras
@@ -346,7 +346,7 @@ export function eventosDeXp(f: FontesJogador, agora: Date): EventoXp[] {
   for (const t of f.tarefas.itens) {
     const feitaEm = t.etapa === 'concluida' ? (t.feitaEm ? Date.parse(t.feitaEm) : agoraMs) : undefined
     // Feita: vale o prazo da entrega (mudar o prazo depois não mexe no XP). Os dados de exemplo não têm e valem pelo prazo.
-    const prazo = feitaEm !== undefined && t.prazoNaEntrega !== undefined ? t.prazoNaEntrega || undefined : t.prazo
+    const prazo = feitaEm !== undefined && t.prazoNaEntrega !== undefined ? t.prazoNaEntrega || undefined : prazoQueConta(t)
     if (feitaEm !== undefined) {
       const noPrazo = !!prazo && dataDe(feitaEm) <= prazo
       eventos.push({ em: feitaEm, xp: noPrazo ? REGRAS.tarefaNoPrazo : REGRAS.tarefaForaDoPrazo, fonte: 'tarefa', ref: t.id })
@@ -516,8 +516,8 @@ export function lerJogador(f: FontesJogador, agora: Date): LeituraJogador {
 
   // O que cada penalidade de fato tirou (menos de 15 quando a barra já estava perto do começo do nível).
   const penalidades: Penalidade[] = f.tarefas.itens
-    .filter((t) => t.etapa !== 'concluida' && !t.removidaEm && t.prazo && inicioDaPenalidade(t.prazo, hoje, j))
-    .map((t) => ({ tarefaId: t.id, titulo: semana?.rotulosDeAtraso[t.id] ?? t.titulo, dias: diasEntre(t.prazo!, hoje), xp: tirado.get(t.id) ?? REGRAS.penalidade }))
+    .filter((t) => t.etapa !== 'concluida' && !t.removidaEm && prazoQueConta(t) && inicioDaPenalidade(prazoQueConta(t)!, hoje, j))
+    .map((t) => ({ tarefaId: t.id, titulo: semana?.rotulosDeAtraso[t.id] ?? t.titulo, dias: diasEntre(prazoQueConta(t)!, hoje), xp: tirado.get(t.id) ?? REGRAS.penalidade }))
     .sort((a, b) => b.dias - a.dias)
 
   const algoHoje =

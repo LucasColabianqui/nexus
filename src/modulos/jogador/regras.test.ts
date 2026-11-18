@@ -300,6 +300,29 @@ describe('penalidade', () => {
     expect(ler(provas).penalidades).toEqual([])
   })
 
+  it('adiar ou reagendar a tarefa atrasada não apaga a penalidade; só a entrega apaga', () => {
+    const inicio = estadoInicial('cheio')
+    const xp0 = ler(inicio).xpNoNivel
+    const amanha = adicionarDias(HOJE, 1)
+    for (const acao of [
+      { tipo: 'tarefas/adiar', id: 't-fisica', para: amanha, hoje: HOJE },
+      { tipo: 'tarefas/reagendar', id: 't-fisica', para: amanha, hoje: HOJE },
+      { tipo: 'tarefas/reagendar', id: 't-fisica', para: HOJE, hoje: HOJE },
+      { tipo: 'tarefas/reagendar', id: 't-fisica', hoje: HOJE },
+    ] as Acao[]) {
+      const e = aplicar(inicio, acao)
+      expect(ler(e).penalidades.map((p) => [p.tarefaId, p.dias])).toEqual([['t-fisica', 2]])
+      expect(ler(e).xpNoNivel).toBe(xp0)
+      // Entregar depois do novo prazo: +5 (fora do prazo que contava) e a penalidade volta.
+      expect(ler(aplicar(e, { tipo: 'tarefas/concluir', id: 't-fisica', em: EM })).xpNoNivel).toBe(xp0 + 5 + 15 + 30)
+    }
+  })
+
+  it('remarcar antes de vencer não deixa marca de atraso', () => {
+    const e = aplicar(estadoInicial('cheio'), { tipo: 'tarefas/adiar', id: 't-lista3', para: adicionarDias(HOJE, 2), hoje: HOJE })
+    expect(e.tarefas.itens.find((t) => t.id === 't-lista3')!.vencidaEm).toBeUndefined()
+  })
+
   it('a tarefa atrasada que foi para a lixeira não pesa mais', () => {
     const e = aplicar(estadoInicial('cheio'), { tipo: 'tarefas/remover', id: 't-fisica', em: EM })
     expect(ler(e).penalidades).toEqual([])

@@ -18,6 +18,7 @@ import {
   alvoDa,
   diaPorExtenso,
   diasDaSemana,
+  rotuloDoPeriodo,
   folioDaSemana,
   folioDoDia,
   ICONE_ORIGEM,
@@ -269,11 +270,19 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
 
   // ------------------------------------------------------------ semana e dia
 
+  const periodo = rotuloDoPeriodo(vista, data, hoje, celular)
+  const noPeriodoDeHoje = periodo === 'Hoje' || periodo === 'Esta semana'
   const navegacao = (
     <div className="agenda__navegacao" role="group" aria-label={vista === 'semana' ? 'Trocar de semana' : 'Trocar de dia'}>
       <BotaoIcone icone="chevron-esquerda" rotulo={vista === 'semana' ? 'Semana anterior' : 'Dia anterior'} onClick={() => irPara(vista, adicionarDias(data, -passo))} />
-      <Botao tipo="texto" onClick={() => irPara(vista, hoje)} aria-label={vista === 'semana' ? 'Voltar para a semana de hoje' : 'Voltar para hoje'}>
-        Hoje
+      <Botao
+        tipo="texto"
+        className="agenda__periodo"
+        onClick={() => irPara(vista, hoje)}
+        aria-label={noPeriodoDeHoje ? (vista === 'semana' ? 'Esta semana' : 'Hoje') : `${periodo}. Voltar para ${vista === 'semana' ? 'a semana de hoje' : 'hoje'}`}
+        title={noPeriodoDeHoje ? undefined : `Voltar para ${vista === 'semana' ? 'a semana de hoje' : 'hoje'}`}
+      >
+        {periodo}
       </Botao>
       <BotaoIcone icone="chevron-direita" rotulo={vista === 'semana' ? 'Próxima semana' : 'Próximo dia'} onClick={() => irPara(vista, adicionarDias(data, passo))} />
     </div>

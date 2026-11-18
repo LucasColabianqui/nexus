@@ -56,8 +56,12 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
   const [filtros, setFiltros] = useState<Filtros>(() => filtrosDaUrl(window.location.hash.split('?')[1] ?? ''))
   const [etapaCelular, setEtapaCelular] = useState<EtapaTarefa>('andamento')
   const [reagendando, setReagendando] = useState<Tarefa | null>(null)
-  const ultimaVista = useRef<Vista>('kanban')
-  if (vista) ultimaVista.current = vista
+  // A vista de onde a pessoa veio, com os filtros (ex.: "kanban?projeto=…"), para o Voltar do Detalhe.
+  const ultimaVista = useRef<string>('kanban')
+  if (vista) {
+    const busca = window.location.hash.split('?')[1]
+    ultimaVista.current = busca ? `${vista}?${busca}` : vista
+  }
 
   // Os filtros vão para o endereço (sem criar histórico), para a página voltar igual.
   useEffect(() => {
@@ -188,7 +192,14 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
     const doGrupo = todas.filter((x) => eloDe(x) === grupo && (aberta(x) || x.id === t.id)).sort(porPrazo)
     return (
       <div className="tarefas tarefas--detalhe">
-        <CabecalhoPagina titulo="Tarefas" folio={folio} plataforma={plataforma} acoes={acoesDoCabecalho(false)} />
+        <CabecalhoPagina
+          titulo="Tarefas"
+          folio={folio}
+          plataforma={plataforma}
+          aoVoltar={voltar}
+          rotuloVoltar={`Voltar para ${VISTAS.find((v) => v.id === ultimaVista.current.split('?')[0])?.rotulo ?? 'as tarefas'}`}
+          acoes={acoesDoCabecalho(false)}
+        />
         <div className="tarefas-detalhe-layout">
           <nav className="tarefas-detalhe-layout__lista" aria-label={`Tarefas de ${grupo}`}>
             <GrupoDeTarefas titulo={grupo} tarefas={doGrupo} hoje={hoje} selecionada={t.id} contagem={String(doGrupo.filter(aberta).length)} />

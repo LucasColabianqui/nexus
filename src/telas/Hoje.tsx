@@ -73,7 +73,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
   const adiarAgora = (t: Tarefa) => {
     const prox = pendentes[0]
     const antes = retrato([t.id, prox?.id])
-    const acoes: Acao[] = [{ tipo: 'tarefas/adiar', id: t.id, para: adicionarDias(hoje, 1) }]
+    const acoes: Acao[] = [{ tipo: 'tarefas/adiar', id: t.id, para: adicionarDias(hoje, 1), hoje }]
     if (prox) acoes.push({ tipo: 'tarefas/atualizar', id: prox.id, patch: { etapa: 'andamento', bloco: { restanteSeg: (prox.duracaoMin ?? 25) * 60 } } })
     despachar({ tipo: 'sistema/lote', acoes })
     avisar(`“${t.titulo}” foi para amanhã.`, { tipo: 'tarefas/restaurarRetrato', itens: antes })

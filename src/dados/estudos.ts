@@ -291,9 +291,11 @@ export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
     }
 
     case 'estudos/desfazerSessao': {
+      // Com outro Pomodoro já aberto não dá para reabrir esta sessão: ela continua registrada (o foco e o XP dos
+      // blocos não somem). Tirar só o registro apagaria um estudo que aconteceu.
+      if (s.pomodoro) return s
       const tinha = s.sessoes.some((x) => x.id === a.sessaoId)
-      if (!tinha && s.pomodoro) return s
-      return { ...s, sessoes: tinha ? s.sessoes.filter((x) => x.id !== a.sessaoId) : s.sessoes, pomodoro: s.pomodoro ?? a.pomodoro }
+      return { ...s, sessoes: tinha ? s.sessoes.filter((x) => x.id !== a.sessaoId) : s.sessoes, pomodoro: a.pomodoro }
     }
 
     case 'estudos/concluirRevisao': {

@@ -432,3 +432,11 @@
   border-radius: var(--raio-xl);
   background: var(--fundo-superficie);
 }
+/* O rótulo entre as setas muda de largura ("Hoje", "Próxima semana"): uma largura mínima segura as setas no lugar. */
+.agenda__periodo {
+  min-width: 7.5em;
+  justify-content: center;
+}
+.moldura--celular .agenda__periodo {
+  min-width: 5.5em;
+}

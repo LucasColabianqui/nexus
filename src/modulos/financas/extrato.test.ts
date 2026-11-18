@@ -297,7 +297,7 @@ describe('CSV · layouts de banco que enganavam', () => {
 
   it('fatura antiga do Nubank, com a categoria (date,category,title,amount), também', () => {
     const r = lerExtrato('fatura.csv', 'date,category,title,amount\n2026-11-04,transporte,99 Pop,12.50\n')
-    expect(r.ok && r.lancamentos).toEqual([{ data: '2026-11-04', descricao: '99 Pop', valorCentavos: -1250 }])
+    expect(r.ok && r.lancamentos).toEqual([{ data: '2026-11-04', descricao: '99 Pop', valorCentavos: -1250, cartao: true }])
   })
 
   it('a conta do Nubank (Data,Valor,Identificador,Descrição) continua com o sinal do banco', () => {

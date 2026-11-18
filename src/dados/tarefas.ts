@@ -50,6 +50,11 @@ export interface Tarefa extends Versionado {
    * para que mudar o prazo depois não mude o passado. Sai ao reabrir.
    */
   prazoNaEntrega?: string
+  /**
+   * O primeiro prazo que passou sem entrega, guardado quando o prazo de uma tarefa atrasada é remarcado. A penalidade
+   * do Jogador conta a partir dele: adiar não apaga o atraso, só a entrega apaga.
+   */
+  vencidaEm?: string
   /** Na lixeira desde (30 dias). */
   removidaEm?: string
   criadaPor: 'voce' | 'assistente' | 'captura'
@@ -80,7 +85,7 @@ export type AcaoTarefas =
   | { tipo: 'tarefas/excluir'; id: string }
   | { tipo: 'tarefas/pausar'; id: string; em: string }
   | { tipo: 'tarefas/retomar'; id: string; em: string }
-  | { tipo: 'tarefas/adiar'; id: string; para: string }
+  | { tipo: 'tarefas/adiar'; id: string; para: string; /** Para guardar o atraso de uma tarefa já vencida. */ hoje?: string }
   /**
    * Troca o prazo sem mudar a etapa (Reagendar, no Detalhe). Para hoje: entra no fim da lista do Hoje.
    * Para outro dia (ou sem prazo, `para` ausente): sai do Hoje; se era a tarefa do agora, volta a pendente e
@@ -128,6 +133,16 @@ function restanteDe(bloco: Bloco | undefined, em: string): number {
   return bloco.restanteSeg ?? BLOCO_PADRAO_SEG
 }
 
+/** O que guardar ao remarcar o prazo: se a tarefa já estava atrasada, o atraso continua contando do primeiro prazo. */
+export function marcaDeAtraso(t: Tarefa, novoPrazo: string | undefined, hoje: string): Pick<Tarefa, 'vencidaEm'> | Record<string, never> {
+  if (t.etapa === 'concluida' || !t.prazo || t.prazo >= hoje || novoPrazo === t.prazo) return {}
+  return { vencidaEm: t.vencidaEm && t.vencidaEm < t.prazo ? t.vencidaEm : t.prazo }
+}
+
+/** O prazo que conta para o Jogador: o primeiro que venceu, se a tarefa foi remarcada atrasada. */
+export const prazoQueConta = (t: Pick<Tarefa, 'prazo' | 'vencidaEm'>): string | undefined =>
+  t.vencidaEm && (!t.prazo || t.vencidaEm < t.prazo) ? t.vencidaEm : t.prazo
+
 export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
   switch (a.tipo) {
     case 'tarefas/criar':
@@ -137,7 +152,7 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
     case 'tarefas/concluir': {
       const alvo = s.itens.find((t) => t.id === a.id)
       if (!alvo || alvo.etapa === 'concluida') return s
-      let itens = atualizarItem(s.itens, a.id, { etapa: 'concluida', feitaEm: a.em, prazoNaEntrega: alvo.prazo ?? '', bloco: undefined })
+      let itens = atualizarItem(s.itens, a.id, { etapa: 'concluida', feitaEm: a.em, prazoNaEntrega: prazoQueConta(alvo) ?? '', bloco: undefined })
       if (alvo.etapa === 'andamento' && alvo.paraHoje) {
         const prox = proximaDoHoje(itens, a.id)
         if (prox) itens = atualizarItem(itens, prox.id, { etapa: 'andamento', bloco: { restanteSeg: (prox.duracaoMin ?? 25) * 60 } })
@@ -154,7 +169,7 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
       let itens = atualizarItem(s.itens, a.id, (t) => ({
         etapa: a.etapa,
         feitaEm: a.etapa === 'concluida' ? (t.feitaEm ?? a.em) : undefined,
-        prazoNaEntrega: a.etapa === 'concluida' ? (t.feitaEm ? t.prazoNaEntrega : (t.prazo ?? '')) : undefined,
+        prazoNaEntrega: a.etapa === 'concluida' ? (t.feitaEm ? t.prazoNaEntrega : (prazoQueConta(t) ?? '')) : undefined,
         ...(saiDoAgora ? { bloco: undefined } : entraNoAgora && !t.bloco ? { bloco: blocoCheio(t) } : {}),
       }))
       if (saiDoAgora && alvo.paraHoje) itens = promoverProxima(itens, a.id)
@@ -175,16 +190,26 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
         })),
       }
     case 'tarefas/adiar':
-      return { itens: atualizarItem(s.itens, a.id, { prazo: a.para, paraHoje: false, ordemHoje: undefined, etapa: 'pendente', bloco: undefined }) }
+      return {
+        itens: atualizarItem(s.itens, a.id, (t) => ({
+          ...(a.hoje ? marcaDeAtraso(t, a.para, a.hoje) : {}),
+          prazo: a.para,
+          paraHoje: false,
+          ordemHoje: undefined,
+          etapa: 'pendente',
+          bloco: undefined,
+        })),
+      }
     case 'tarefas/reagendar': {
       const alvo = s.itens.find((t) => t.id === a.id)
       if (!alvo) return s
       if (a.para && a.para === a.hoje) {
         const fim = Math.max(0, ...s.itens.filter((t) => t.paraHoje && !t.removidaEm && t.id !== a.id).map((t) => t.ordemHoje ?? 0))
-        return { itens: atualizarItem(s.itens, a.id, { prazo: a.para, paraHoje: true, ordemHoje: alvo.paraHoje ? alvo.ordemHoje : fim + 1 }) }
+        return { itens: atualizarItem(s.itens, a.id, { ...marcaDeAtraso(alvo, a.para, a.hoje), prazo: a.para, paraHoje: true, ordemHoje: alvo.paraHoje ? alvo.ordemHoje : fim + 1 }) }
       }
       const eraAgora = alvo.paraHoje && alvo.etapa === 'andamento'
       let itens = atualizarItem(s.itens, a.id, {
+        ...marcaDeAtraso(alvo, a.para, a.hoje),
         prazo: a.para,
         paraHoje: false,
         ordemHoje: undefined,

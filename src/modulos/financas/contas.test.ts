@@ -263,3 +263,37 @@ describe('prévia da importação', () => {
     expect(JSON.stringify(e)).toBe(antes)
   })
 })
+
+describe('fatura do cartão e extrato da conta juntos (sem contar as compras duas vezes)', () => {
+  const importar = (s: EstadoFinancas, arquivo: string, lidos: Parameters<typeof prepararImportacao>[2]) => {
+    let n = 0
+    const p = prepararImportacao(s, arquivo, lidos, 0, '2026-11', () => `l-imp-${arquivo}-${n++}`)
+    return reduzirFinancas(s, { tipo: 'financas/importar', lancamentos: lancamentosParaImportar(p, true), arquivo, em: `${HOJE}T15:00:00.000Z` })
+  }
+
+  it('as compras do cartão entram em Despesas e nos envelopes, mas o Saldo só muda com a fatura', () => {
+    const antes = resumoDoMes(exemplo(), HOJE)
+    const e = importar(exemplo(), 'cartao.csv', [{ data: '2026-11-10', descricao: 'Uber Trip', valorCentavos: -2000, cartao: true }])
+    const r = resumoDoMes(e, HOJE)
+    expect(e.lancamentos.find((l) => l.descricao === 'Uber Trip')?.meio).toBe('cartao')
+    expect(r.despesasCentavos).toBe(antes.despesasCentavos - 2000)
+    expect(r.saldoCentavos).toBe(antes.saldoCentavos)
+    // A fatura prevista continua na Previsão: é quando o dinheiro sai da conta.
+    expect(r.previsaoCentavos).toBe(antes.previsaoCentavos)
+    expect(r.anteriorCentavos).toBe(antes.anteriorCentavos)
+  })
+
+  it('o pagamento da fatura no extrato da conta não é gasto novo e tira a fatura prevista da Previsão', () => {
+    const comCartao = importar(exemplo(), 'cartao.csv', [{ data: '2026-11-10', descricao: 'Uber Trip', valorCentavos: -2000, cartao: true }])
+    const antes = resumoDoMes(comCartao, HOJE)
+    const e = importar(comCartao, 'conta.ofx', [{ data: '2026-11-16', descricao: 'PAGAMENTO DE FATURA', valorCentavos: -86000 }])
+    const pago = e.lancamentos.find((l) => l.descricao.toLowerCase().includes('fatura') && l.origem === 'importacao')!
+    expect(pago.categoria).toBe('Cartão de crédito')
+    expect(pago.envelopeId).toBeUndefined()
+    const r = resumoDoMes(e, HOJE)
+    expect(r.despesasCentavos).toBe(antes.despesasCentavos)
+    expect(r.saldoCentavos).toBe(antes.saldoCentavos - 86000)
+    expect(r.previstos.map((l) => l.id)).toEqual([])
+    expect(r.previsaoCentavos).toBe(antes.previsaoCentavos)
+  })
+})

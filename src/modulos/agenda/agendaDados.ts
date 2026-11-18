@@ -4,7 +4,7 @@
  */
 import type { Evento } from '../../dados/agenda'
 import { alteracoesEfetivas } from '../../dados/assistente'
-import { adicionarDias, dataCurta, dataMedia, diaDaSemana, duracao, paraHhmm, paraMinutos } from '../../dados/formato'
+import { adicionarDias, dataCurta, dataMedia, diaDaSemana, diasEntre, duracao, paraHhmm, paraMinutos } from '../../dados/formato'
 import { reduzir, type Estado } from '../../dados/loja'
 import type { Tarefa } from '../../dados/tarefas'
 
@@ -86,6 +86,33 @@ export function lerRotaAgenda(caminho: string[], hoje: string, padrao: Vista): {
 }
 
 export const rotaAgenda = (vista: Vista, data: string) => `agenda/${vista}/${data}`
+
+const NOMES_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+
+/**
+ * O rótulo do botão entre as setas: onde a pessoa está em relação a hoje, curto o bastante para não empurrar as setas.
+ *  - Dia: Hoje, Amanhã, Ontem; até 6 dias à frente, o nome do dia ("Sexta"); até 6 para trás, "Há 3 dias"; mais longe, a data ("25/11").
+ *  - Semana: Esta semana, Próxima semana, Semana passada, "Em 3 semanas", "Há 3 semanas".
+ * Clicar sempre volta para hoje; quando o rótulo não é o de hoje, o botão diz isso no title e no nome acessível.
+ * `curto` (celular, onde a linha divide espaço com o Novo evento): Próx. semana, Sem. passada, Em 3 sem., Há 3 sem.
+ */
+export function rotuloDoPeriodo(vista: Vista, data: string, hoje: string, curto = false): string {
+  if (vista === 'semana') {
+    const n = Math.round(diasEntre(diasDaSemana(hoje)[0], diasDaSemana(data)[0]) / 7)
+    if (n === 0) return 'Esta semana'
+    if (n === 1) return curto ? 'Próx. semana' : 'Próxima semana'
+    if (n === -1) return curto ? 'Sem. passada' : 'Semana passada'
+    const s = curto ? 'sem.' : 'semanas'
+    return n > 0 ? `Em ${n} ${s}` : `Há ${-n} ${s}`
+  }
+  const n = diasEntre(hoje, data)
+  if (n === 0) return 'Hoje'
+  if (n === 1) return 'Amanhã'
+  if (n === -1) return 'Ontem'
+  if (n > 1 && n <= 6) return NOMES_DIAS[diaDaSemana(data)]
+  if (n < -1 && n >= -6) return `Há ${-n} dias`
+  return dataCurta(data)
+}
 
 // ---------------------------------------------------------------- o que entra na agenda
 

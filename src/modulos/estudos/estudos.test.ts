@@ -229,14 +229,15 @@ describe('registro da sessão', () => {
     expect(minutosNaSemana(e.estudos, '2026-11-17').get('m-calculo')).toBe(240)
   })
 
-  it('desfazer depois de começar outra sessão só tira o registro (não troca a sessão nova)', () => {
+  it('desfazer depois de começar outra sessão não faz nada: a sessão nova fica e a registrada continua valendo', () => {
     let e = concluir(iniciar(), 25 * MIN)
     const aberta = p(e)
     e = reduzir(e, { tipo: 'estudos/encerrarSessao', em: em(27 * MIN) })
     e = reduzir(e, { tipo: 'estudos/iniciarPomodoro', sessaoId: 'sessao-2', materiaId: 'm-fisica', em: em(28 * MIN) })
     e = reduzir(e, { tipo: 'estudos/desfazerSessao', sessaoId: 'sessao-1', pomodoro: aberta })
     expect(p(e).sessaoId).toBe('sessao-2')
-    expect(e.estudos.sessoes.some((x) => x.id === 'sessao-1')).toBe(false)
+    expect(e.estudos.sessoes.some((x) => x.id === 'sessao-1')).toBe(true)
+    expect(minutosNaSemana(e.estudos, '2026-11-17').get('m-calculo')).toBe(265)
   })
 
   it('menos de 1 min de foco: encerra sem registrar', () => {

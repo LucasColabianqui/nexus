@@ -23,6 +23,7 @@ import {
   lerRotaAgenda,
   medirBloco,
   rotuloDoDia,
+  rotuloDoPeriodo,
   type Faixa,
 } from './agendaDados'
 
@@ -255,4 +256,31 @@ describe('propostas do assistente na agenda (tracejadas)', () => {
       expect(real, pr.titulo).toMatchObject({ tipo: 'tarefa', inicio: pr.inicio, fim: pr.fim })
     }
   })
+})
+
+describe('rótulo entre as setas', () => {
+  const H = '2026-11-17' // terça
+  it('no Dia: Hoje, Amanhã, Ontem, o nome do dia, "Há N dias" e a data', () => {
+    expect(rotuloDoPeriodo('dia', H, H)).toBe('Hoje')
+    expect(rotuloDoPeriodo('dia', '2026-11-18', H)).toBe('Amanhã')
+    expect(rotuloDoPeriodo('dia', '2026-11-16', H)).toBe('Ontem')
+    expect(rotuloDoPeriodo('dia', '2026-11-20', H)).toBe('Sexta')
+    expect(rotuloDoPeriodo('dia', '2026-11-14', H)).toBe('Há 3 dias')
+    expect(rotuloDoPeriodo('dia', '2026-11-25', H)).toBe('25/11')
+    expect(rotuloDoPeriodo('dia', '2026-11-03', H)).toBe('03/11')
+  })
+  it('na Semana: Esta semana, Próxima semana, Semana passada e a distância em semanas', () => {
+    expect(rotuloDoPeriodo('semana', '2026-11-22', H)).toBe('Esta semana')
+    expect(rotuloDoPeriodo('semana', '2026-11-23', H)).toBe('Próxima semana')
+    expect(rotuloDoPeriodo('semana', '2026-11-09', H)).toBe('Semana passada')
+    expect(rotuloDoPeriodo('semana', '2026-12-01', H)).toBe('Em 2 semanas')
+    expect(rotuloDoPeriodo('semana', '2026-10-27', H)).toBe('Há 3 semanas')
+  })
+})
+
+it('no celular, a semana usa a forma curta (a linha divide espaço com o Novo evento)', () => {
+  expect(rotuloDoPeriodo('semana', '2026-11-23', '2026-11-17', true)).toBe('Próx. semana')
+  expect(rotuloDoPeriodo('semana', '2026-11-09', '2026-11-17', true)).toBe('Sem. passada')
+  expect(rotuloDoPeriodo('semana', '2026-12-01', '2026-11-17', true)).toBe('Em 2 sem.')
+  expect(rotuloDoPeriodo('semana', '2026-11-17', '2026-11-17', true)).toBe('Esta semana')
 })

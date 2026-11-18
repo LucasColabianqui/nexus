@@ -21,6 +21,8 @@ export interface LancamentoLido {
   valorCentavos: number
   /** FITID do OFX, quando vem. */
   idExterno?: string
+  /** Veio da fatura do cartão (compra no crédito). */
+  cartao?: boolean
 }
 
 export type ResultadoExtrato =
@@ -355,7 +357,7 @@ export function lerCsv(texto: string): { lancamentos: LancamentoLido[]; ignorado
     if (valor === 0) continue
     if (c.cartao) valor = -valor
     const descricao = limparDescricao(descricaoBruta) || (valor < 0 ? 'Saída sem descrição' : 'Entrada sem descrição')
-    lancamentos.push({ data, descricao, valorCentavos: valor })
+    lancamentos.push({ data, descricao, valorCentavos: valor, ...(c.cartao ? { cartao: true } : {}) })
   }
   return { lancamentos, ignorados }
 }

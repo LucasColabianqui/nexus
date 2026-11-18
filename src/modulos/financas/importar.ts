@@ -3,7 +3,7 @@
  * e nada toca a loja. Só o Confirmar despacha `financas/importar`.
  */
 import { lerCategoria } from '../../assistente/entender'
-import { envelopeDaCategoria, mesDe, ordenarLancamentos, type EstadoFinancas, type Lancamento } from '../../dados/financas'
+import { CATEGORIA_FATURA, envelopeDaCategoria, mesDe, ordenarLancamentos, type EstadoFinancas, type Lancamento } from '../../dados/financas'
 import { novoId } from '../../dados/formato'
 import type { LancamentoLido } from './extrato'
 
@@ -39,6 +39,8 @@ const chave = (l: { data: string; valorCentavos: number; descricao: string }) =>
 /** Categoria e envelope de um lançamento do banco, pelas mesmas palavras que o assistente entende ("uber", "mercado"). */
 export function classificar(estado: EstadoFinancas, descricao: string, valorCentavos: number): { categoria: string; envelopeId?: string } {
   const receita = valorCentavos > 0
+  // Na conta, o pagamento da fatura: não é gasto novo (as compras dela são), fica na categoria da fatura, sem envelope.
+  if (!receita && /\bfatura\b|pag(amento|to)?\.? (do |de )?cartao/.test(normalizar(descricao))) return { categoria: CATEGORIA_FATURA }
   const cat = lerCategoria(descricao, receita)
   if (receita) return { categoria: cat.categoria }
   const envelope = cat.envelope ? estado.envelopes.find((e) => e.nome === cat.envelope) : envelopeDaCategoria(estado, cat.categoria)
@@ -97,6 +99,7 @@ export function prepararImportacao(
       data: x.data,
       origem: 'importacao',
       ...classificar(estado, x.descricao, x.valorCentavos),
+      ...(x.cartao ? { meio: 'cartao' as const } : {}),
       ...(x.idExterno ? { idExterno: x.idExterno } : {}),
     }
     const jaRegistrado = [...livres]

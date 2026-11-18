@@ -20,7 +20,16 @@ export interface Lancamento extends Versionado {
   idExterno?: string
   /** Quando foi lançado no Nexus (ISO). O Jogador só dá XP ao gasto lançado no próprio dia. */
   criadoEm?: string
+  /**
+   * 'cartao': compra no cartão de crédito (veio da fatura importada). É gasto, entra em Despesas e nos envelopes,
+   * mas o dinheiro só sai da conta quando a fatura é paga: não mexe no Saldo.
+   */
+  meio?: 'cartao'
 }
+
+/** Categoria do pagamento da fatura (o previsto e o que sai da conta). */
+export const CATEGORIA_FATURA = 'Cartão de crédito'
+const ehPagamentoDeFatura = (l: Lancamento) => l.categoria === CATEGORIA_FATURA && l.meio !== 'cartao' && l.valorCentavos < 0
 
 export interface EstadoFinancas {
   lancamentos: Lancamento[]
@@ -127,13 +136,19 @@ export function resumoDoMes(s: EstadoFinancas, hoje: string): ResumoDoMes {
   const fim = fimDoMes(hoje)
   const doMes = s.lancamentos.filter((l) => mesDe(l.data) === mes)
   const ate = doMes.filter((l) => l.data <= hoje)
-  const previstos = [...doMes.filter((l) => l.data > hoje)].sort((a, b) => a.data.localeCompare(b.data))
+  // A fatura prevista sai da previsão quando o pagamento de verdade do mês já entrou (pelo extrato da conta).
+  const faturaPaga = ate.some(ehPagamentoDeFatura)
+  const previstos = [...doMes.filter((l) => l.data > hoje && !(faturaPaga && ehPagamentoDeFatura(l)))].sort((a, b) => a.data.localeCompare(b.data))
+  // Com as compras do cartão importadas, elas são o gasto; pagar a fatura é só levar o dinheiro da conta ao cartão.
+  // Contar as duas coisas em Despesas seria contar as mesmas compras duas vezes.
+  const temComprasNoCartao = s.lancamentos.some((l) => l.meio === 'cartao')
   const receitas = ate.filter((l) => l.valorCentavos > 0)
-  const despesas = ate.filter((l) => l.valorCentavos < 0)
+  const despesas = ate.filter((l) => l.valorCentavos < 0 && !(temComprasNoCartao && ehPagamentoDeFatura(l)))
   const soma = (lista: Lancamento[]) => lista.reduce((t, l) => t + l.valorCentavos, 0)
   const receitasCentavos = soma(receitas)
   const despesasCentavos = soma(despesas)
-  const desdeOInicial = s.lancamentos.filter((l) => l.data > s.saldoInicial.data && l.data <= hoje)
+  // O Saldo é o dinheiro da conta: a compra no cartão só sai dele na fatura.
+  const desdeOInicial = s.lancamentos.filter((l) => l.data > s.saldoInicial.data && l.data <= hoje && l.meio !== 'cartao')
   const saldoCentavos = s.saldoInicial.valorCentavos + soma(desdeOInicial)
   const saldoDoMesCentavos = receitasCentavos + despesasCentavos
   return {
@@ -146,7 +161,8 @@ export function resumoDoMes(s: EstadoFinancas, hoje: string): ResumoDoMes {
     nReceitas: receitas.length,
     nDespesas: despesas.length,
     saldoDoMesCentavos,
-    anteriorCentavos: saldoCentavos - saldoDoMesCentavos,
+    // O que veio de antes: o saldo menos o que o mês moveu na conta (as compras no cartão não moveram).
+    anteriorCentavos: saldoCentavos - soma(ate.filter((l) => l.meio !== 'cartao')),
     saldoCentavos,
     previsaoCentavos: saldoCentavos + soma(previstos),
   }

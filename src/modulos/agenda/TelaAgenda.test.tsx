@@ -87,7 +87,7 @@ describe('semana e dia', () => {
     await user.click(screen.getByRole('button', { name: 'Semana anterior' }))
     await user.click(screen.getByRole('button', { name: 'Semana anterior' }))
     await folio('09 a 15/11 · nada marcado')
-    await user.click(screen.getByRole('button', { name: 'Voltar para a semana de hoje' }))
+    await user.click(screen.getByRole('button', { name: 'Semana passada. Voltar para a semana de hoje' }))
     await folio('16 a 22/11 · 9 compromissos · 3 tarefas com hora')
 
     await user.click(screen.getByRole('button', { name: 'qua 18: ver quarta-feira, 18/11' }))

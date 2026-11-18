@@ -13,7 +13,7 @@ npm run build      # checa os tipos e gera dist/
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
 ```bash
-npm test           # 522 testes (Vitest)
+npm test           # 529 testes (Vitest)
 ```
 
 ## Conferência
