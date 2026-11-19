@@ -6,9 +6,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { NavLateral } from '../componentes/Navegacao'
 import { Toasts } from '../componentes/Toasts'
 import type { Acao } from '../dados/acoes'
-import { definirRelogio, instante } from '../dados/formato'
+import { agora, definirRelogio, instante } from '../dados/formato'
 import { ProvedorLoja, useLoja, type Estado } from '../dados/loja'
+import { CHAVE_DADOS, CHAVE_RELOGIO, pagina, prepararPersistencia } from '../dados/persistencia'
 import { Configuracoes } from './Configuracoes'
+import { textoDoBackup } from './configuracoesDados'
 
 let loja: { estado: Estado; despachar: Dispatch<Acao> }
 function Espiao() {
@@ -167,11 +169,167 @@ describe('Dados e backup', () => {
     return { blobs, nomes }
   }
 
-  it('o texto é honesto: os dados ficam só neste navegador; nada de importar', () => {
+  it('o texto é honesto: sem a persistência ativa (testes, demonstração), diz que nada fica guardado', () => {
     montar('#/configuracoes/dados')
-    expect(screen.getByText(/seus dados ficam só neste navegador/)).toBeTruthy()
-    expect(screen.getByText(/sincronização entre aparelhos chega junto com a conta/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
+    expect(screen.getByText(/Nesta visita nada fica guardado/)).toBeTruthy()
+    expect(screen.queryByText(/continuam aqui quando você volta/)).toBeNull()
+  })
+
+  /** Escolhe um arquivo no seletor escondido de "Importar backup". */
+  const escolher = async (user: ReturnType<typeof userEvent.setup>, nome: string, conteudo: string) => {
+    const seletor = document.querySelector<HTMLInputElement>('input[type=file]')!
+    await user.upload(seletor, new File([conteudo], nome, { type: 'application/json' }))
+  }
+
+  it('Importar backup: o arquivo do Exportar tudo troca os dados depois do Confirmar, e o Desfazer volta', async () => {
+    const user = montar('#/configuracoes/dados')
+    const antes = loja.estado
+    const backup = JSON.parse(textoDoBackup(antes, new Date(instante('2026-11-16', '10:00'))))
+    backup.dados.tarefas.itens = backup.dados.tarefas.itens.slice(0, 2)
+    backup.dados.config.nome = 'Bia (backup)'
+    await user.click(screen.getByRole('button', { name: 'Importar backup' }))
+    await escolher(user, 'nexus-2026-11-16.json', JSON.stringify(backup))
+    // Nada muda antes do Confirmar.
+    expect(loja.estado.tarefas.itens.length).toBe(antes.tarefas.itens.length)
+    const dialogo = screen.getByRole('dialog', { name: 'Trocar os dados desta visita?' })
+    expect(within(dialogo).getByText(/O backup de 16\/11 \(nexus-2026-11-16\.json\)/)).toBeTruthy()
+    // Diz tudo o que troca, não só os módulos.
+    expect(within(dialogo).getByText(/hábitos, notas, Jogador, alertas lidos, a conversa e as propostas do assistente/)).toBeTruthy()
+    await user.click(within(dialogo).getByRole('button', { name: 'Trocar os dados' }))
+    expect(loja.estado.tarefas.itens.length).toBe(2)
+    expect(loja.estado.config.nome).toBe('Bia (backup)')
+    // A sessão desta visita fica.
+    expect(loja.estado.acesso).toBe(antes.acesso)
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(loja.estado.tarefas.itens.length).toBe(antes.tarefas.itens.length)
+    expect(loja.estado.config.nome).toBe('Bia')
+  })
+
+  it('Importar backup: um arquivo que não é do Nexus mostra o aviso e não muda nada', async () => {
+    const user = montar('#/configuracoes/dados')
+    const antes = loja.estado
+    await escolher(user, 'planilha.json', JSON.stringify({ linhas: [1, 2, 3] }))
+    expect(screen.getByText('Esse arquivo não é um backup do Nexus')).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: /Trocar os dados/ })).toBeNull()
+    await escolher(user, 'quebrado.json', '{ isso não é json')
+    expect(screen.getByText(/Não deu para ler quebrado\.json/)).toBeTruthy()
+    expect(loja.estado).toBe(antes)
+  })
+
+  it('Voltar aos dados de exemplo pede confirmação e avisa que não tem Desfazer', async () => {
+    const user = montar('#/configuracoes/dados')
+    await user.click(screen.getByRole('button', { name: 'Voltar aos dados de exemplo' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Voltar aos dados de exemplo?' })
+    expect(within(dialogo).getByText(/não tem Desfazer/)).toBeTruthy()
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog', { name: 'Voltar aos dados de exemplo?' })).toBeNull()
+  })
+
+  describe('com e sem os dados guardados', () => {
+    /** Uma carga normal da página: a persistência vale. */
+    const comDadosGuardados = () => {
+      window.history.replaceState(null, '', '/')
+      prepararPersistencia()
+    }
+    /** Uma carga de demonstração (?estado=): nada é lido, gravado nem apagado. */
+    const naDemonstracao = () => {
+      window.history.replaceState(null, '', '/?estado=cheio')
+      prepararPersistencia()
+    }
+    afterEach(() => {
+      naDemonstracao()
+      window.history.replaceState(null, '', '/')
+      localStorage.clear()
+    })
+
+    it('na demonstração, Voltar aos dados de exemplo não apaga o que está guardado: só esta visita recomeça', async () => {
+      localStorage.setItem(CHAVE_DADOS, 'os dados de verdade')
+      localStorage.setItem(CHAVE_RELOGIO, '123')
+      naDemonstracao()
+      const recarregar = vi.spyOn(pagina, 'recarregar').mockImplementation(() => {})
+      const user = montar('#/configuracoes/dados')
+      expect(screen.getByText(/Nesta visita nada fica guardado/)).toBeTruthy()
+      act(() => loja.despachar({ tipo: 'config/modulo', id: 'agenda', ligado: false }))
+      await user.click(screen.getByRole('button', { name: 'Voltar aos dados de exemplo' }))
+      const dialogo = screen.getByRole('dialog', { name: 'Voltar aos dados de exemplo?' })
+      expect(within(dialogo).getByText(/Nada guardado neste navegador é apagado/)).toBeTruthy()
+      await user.click(within(dialogo).getByRole('button', { name: 'Recomeçar' }))
+      expect(localStorage.getItem(CHAVE_DADOS)).toBe('os dados de verdade')
+      expect(localStorage.getItem(CHAVE_RELOGIO)).toBe('123')
+      expect(recarregar).not.toHaveBeenCalled()
+      expect(loja.estado.config.modulos).toEqual({})
+      expect(loja.estado.acesso.sessao).toBe('dentro')
+      expect(screen.getByText('Esta visita voltou aos dados de exemplo.')).toBeTruthy()
+    })
+
+    it('com os dados guardados, Voltar aos dados de exemplo apaga o guardado e o relógio e recarrega', async () => {
+      comDadosGuardados()
+      localStorage.setItem(CHAVE_DADOS, 'os dados de verdade')
+      const recarregar = vi.spyOn(pagina, 'recarregar').mockImplementation(() => {})
+      const user = montar('#/configuracoes/dados')
+      expect(screen.getByText(/continuam aqui quando você volta/)).toBeTruthy()
+      await user.click(screen.getByRole('button', { name: 'Voltar aos dados de exemplo' }))
+      const dialogo = screen.getByRole('dialog', { name: 'Voltar aos dados de exemplo?' })
+      expect(within(dialogo).getByText(/Tudo o que você fez neste navegador será apagado/)).toBeTruthy()
+      await user.click(within(dialogo).getByRole('button', { name: 'Apagar e recomeçar' }))
+      expect(localStorage.getItem(CHAVE_DADOS)).toBeNull()
+      expect(localStorage.getItem(CHAVE_RELOGIO)).toBeNull()
+      expect(recarregar).toHaveBeenCalledTimes(1)
+    })
+
+    it('Importar um backup de dias depois adianta o relógio do app até ele: nada do backup fica no futuro', async () => {
+      comDadosGuardados()
+      const marca = Number(localStorage.getItem(CHAVE_RELOGIO))
+      const user = montar('#/configuracoes/dados')
+      const quando = instante('2026-11-20', '10:00')
+      const backup = textoDoBackup(loja.estado, new Date(quando))
+      await user.click(screen.getByRole('button', { name: 'Importar backup' }))
+      await escolher(user, 'nexus-2026-11-20.json', backup)
+      const dialogo = screen.getByRole('dialog', { name: 'Trocar os dados deste navegador?' })
+      expect(within(dialogo).getByText(/O backup de 20\/11/)).toBeTruthy()
+      await user.click(within(dialogo).getByRole('button', { name: 'Trocar os dados' }))
+      expect(agora().getTime()).toBe(quando)
+      // A marca guardada anda junto: a próxima carga (e as outras abas) seguem o mesmo relógio.
+      expect(Number(localStorage.getItem(CHAVE_RELOGIO))).toBe(marca - (quando - instante('2026-11-17', '14:32')))
+    })
+
+    it('Importar um backup mais antigo não volta o relógio', async () => {
+      const user = montar('#/configuracoes/dados')
+      await escolher(user, 'nexus-2026-11-16.json', textoDoBackup(loja.estado, new Date(instante('2026-11-16', '10:00'))))
+      await user.click(within(screen.getByRole('dialog', { name: /Trocar os dados/ })).getByRole('button', { name: 'Trocar os dados' }))
+      expect(agora().getTime()).toBe(instante('2026-11-17', '14:32'))
+    })
+  })
+
+  it('Importar backup: itens incompletos do arquivo ficam de fora, e o diálogo avisa antes', async () => {
+    const user = montar('#/configuracoes/dados')
+    const antes = loja.estado
+    const backup = JSON.parse(textoDoBackup(antes, new Date(instante('2026-11-16', '10:00'))))
+    backup.dados.tarefas.itens.push({ id: 't-x', etapa: 'andamento', paraHoje: true, versao: 1 }, null)
+    await escolher(user, 'editado.json', JSON.stringify(backup))
+    const dialogo = screen.getByRole('dialog', { name: /Trocar os dados/ })
+    expect(within(dialogo).getByText('2 itens do arquivo estão incompletos e ficam de fora.')).toBeTruthy()
+    await user.click(within(dialogo).getByRole('button', { name: 'Trocar os dados' }))
+    expect(loja.estado.tarefas.itens.length).toBe(antes.tarefas.itens.length)
+    expect(loja.estado.tarefas.itens.some((t) => t === null || t.id === 't-x')).toBe(false)
+  })
+
+  it('Desfazer a importação depois de outra mudança não apaga calado: avisa, e só o "Desfazer mesmo assim" volta', async () => {
+    const user = montar('#/configuracoes/dados')
+    const antes = loja.estado
+    const backup = JSON.parse(textoDoBackup(antes, new Date(instante('2026-11-16', '10:00'))))
+    backup.dados.tarefas.itens = backup.dados.tarefas.itens.slice(0, 2)
+    await escolher(user, 'nexus-2026-11-16.json', JSON.stringify(backup))
+    await user.click(within(screen.getByRole('dialog', { name: /Trocar os dados/ })).getByRole('button', { name: 'Trocar os dados' }))
+    // Depois da importação, outra mudança (aqui, ou vinda de outra aba).
+    act(() => loja.despachar({ tipo: 'config/modulo', id: 'tarefas', ligado: false }))
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(loja.estado.tarefas.itens.length).toBe(2)
+    expect(loja.estado.config.modulos).toEqual({ tarefas: false })
+    expect(screen.getByText('Os dados mudaram depois da importação. Desfazer agora também desfaz essas mudanças.')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Desfazer mesmo assim' }))
+    expect(loja.estado.tarefas.itens.length).toBe(antes.tarefas.itens.length)
+    expect(loja.estado.config.modulos).toEqual({})
   })
 
   it('Exportar tudo baixa nexus-AAAA-MM-DD.json com um JSON válido, sem a ui', async () => {
@@ -249,6 +407,7 @@ describe('celular', () => {
     const secoes = within(screen.getByRole('navigation', { name: 'Seções de Configurações' })).getAllByRole('button')
     expect(secoes.map((b) => b.querySelector('.t-corpo-forte')!.textContent)).toEqual(['Módulos', 'Assistente', 'Tema', 'Dados e backup'])
     expect(secoes[0].textContent).toContain('5 de 5 ligados')
+    expect(secoes[3].textContent).toContain('exportar, importar, recomeçar e sair')
     await user.click(screen.getByRole('button', { name: 'Voltar para Mais' }))
     expect(window.location.hash).toBe('#/mais')
   })

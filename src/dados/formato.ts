@@ -17,6 +17,31 @@ export function agora(): Date {
   return new Date(relogio())
 }
 
+/**
+ * O relógio de demonstração parte de quando a pessoa abriu o app pela primeira vez neste navegador (e não de cada
+ * carga): com os dados guardados, o tempo continua de onde estava. Chamado pelo main.tsx antes de montar o app.
+ */
+export function ancorarRelogio(partidaReal: number) {
+  relogio = () => INICIO_DEMO + (Date.now() - partidaReal)
+}
+
+/** A partida real (Date.now()) que faz o relógio de demonstração marcar `instanteDemo` no instante real `real`. */
+export function partidaPara(instanteDemo: number, real = Date.now()): number {
+  return real - (instanteDemo - INICIO_DEMO)
+}
+
+/**
+ * Adianta o relógio de demonstração até `instanteMs`, se ele estiver antes (um backup importado de dias depois não
+ * pode ficar no futuro). Nunca volta. Devolve quanto adiantou, em ms (0 se nada mudou).
+ */
+export function adiantarRelogio(instanteMs: number): number {
+  const delta = instanteMs - relogio()
+  if (!(delta > 0)) return 0
+  const antes = relogio
+  relogio = () => antes() + delta
+  return delta
+}
+
 /** Só para testes: fixa o relógio num instante (ms) ou numa função. */
 export function definirRelogio(r: number | (() => number)) {
   relogio = typeof r === 'number' ? () => r : r

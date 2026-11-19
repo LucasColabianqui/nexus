@@ -78,6 +78,14 @@ function porFatias(e: Estado, a: Acao): Estado {
   return (Object.keys(n) as (keyof Estado)[]).every((k) => n[k] === e[k]) ? e : n
 }
 
+/** Troca os dados inteiros. Ficam a `ui` do momento e a sessão desta aba (o acesso é por aba: ver acesso.ts). */
+const carregar = (e: Estado, novo: Estado): Estado => ({ ...novo, ui: e.ui, acesso: e.acesso })
+
+/** Os dados de `e` (tudo menos a ui e a sessão) ainda são os de `outro`: nada mudou desde que ele foi carregado. */
+function mesmosDados(e: Estado, outro: Estado): boolean {
+  return (Object.keys(e) as (keyof Estado)[]).every((k) => k === 'ui' || k === 'acesso' || e[k] === outro[k])
+}
+
 /** Redutor raiz: lote, reinício e a transação do assistente; o resto vai para as fatias. */
 export function reduzir(e: Estado, a: Acao): Estado {
   switch (a.tipo) {
@@ -85,6 +93,23 @@ export function reduzir(e: Estado, a: Acao): Estado {
       return a.acoes.reduce(reduzir, e)
     case 'sistema/reiniciar':
       return estadoInicial(a.demo)
+    case 'sistema/carregar':
+      return carregar(e, a.estado)
+    case 'sistema/desfazerImportacao':
+      if (mesmosDados(e, a.importado)) return carregar(e, a.anterior)
+      // Algo mudou depois da importação (aqui ou em outra aba): voltar sem avisar perderia isso calado.
+      return {
+        ...e,
+        ui: reduzirUi(e.ui, {
+          tipo: 'ui/toast',
+          toast: {
+            id: 'toast-desfazer-importacao',
+            tom: 'alerta',
+            mensagem: 'Os dados mudaram depois da importação. Desfazer agora também desfaz essas mudanças.',
+            acao: { rotulo: 'Desfazer mesmo assim', despachar: { tipo: 'sistema/carregar', estado: a.anterior } },
+          },
+        }),
+      }
     case 'assistente/confirmar':
       return confirmarProposta(e, a.propostaId, a.em, reduzir)
     case 'assistente/desfazer':

@@ -13,7 +13,7 @@ npm run build      # checa os tipos e gera dist/
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
 ```bash
-npm test           # 640 testes (Vitest)
+npm test           # 690 testes (Vitest)
 ```
 
 ## Conferência
@@ -28,7 +28,7 @@ npm test           # 640 testes (Vitest)
 | `/?estado=carregando` | Carregando. |
 | `/?estado=erro` | Google Calendar sem resposta e importação de extrato com erro. |
 
-**Demonstração dos fluxos** (só em desenvolvimento; os parâmetros saem da URL depois de usados):
+**Demonstração dos fluxos** (só em desenvolvimento; os parâmetros saem da URL depois de usados; com eles, nada é lido nem gravado nos dados guardados):
 
 | Endereço | O que mostra |
 |---|---|
@@ -50,7 +50,7 @@ npm test           # 640 testes (Vitest)
 | `#/financas` | Saldo, envelopes, lançamentos, reserva e importação de extrato (OFX ou CSV). |
 | `#/jogador` | Nível, trilha, missões da semana, penalidades e atributos. |
 | `#/alertas` | Alertas tirados dos dados (fatura, prova, tarefa atrasada, envelope, proposta aplicada), com Marcar todos como lidos. |
-| `#/configuracoes/modulos` (`/assistente`, `/tema`, `/dados`) | Configurações: ligar e desligar módulos, privacidade do assistente, tema e Dados e backup (exportar JSON e Sair). |
+| `#/configuracoes/modulos` (`/assistente`, `/tema`, `/dados`) | Configurações: ligar e desligar módulos, privacidade do assistente, tema e Dados e backup (exportar e importar backup, voltar aos dados de exemplo e Sair). |
 | `#/mais` | O "Mais" do celular: módulos ligados, Alertas e Configurações. |
 | `#/entrar` e `#/onboarding/1` | Entrar com a chave de acesso (exemplo: `7KQ2-9FJD-P4LA`) e o Onboarding de 4 passos, em tela cheia. Com `?acesso=fora` ou `?acesso=onboarding`, o app começa por eles. |
 
@@ -134,6 +134,8 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 - **Configurações:** abas Módulos, Assistente, Tema e Dados e backup. Desligar um módulo só tira ele do menu.
 - **Mais (celular):** os módulos ligados, Alertas e Configurações.
 
-**Ainda não construído:** os dados ainda não ficam salvos (recarregar a página volta aos dados de exemplo); Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade, Google Calendar e IA reais.
+- **Dados salvos neste navegador** (`localStorage`, chave `nexus.dados`): conferidos item a item ao abrir, com cópia à parte do que não der para ler; o relógio de demonstração continua de onde parou; duas abas ficam em sincronia. A sessão de acesso é de cada aba. `?estado=` e os parâmetros de demonstração não leem nem gravam nada.
+
+**Ainda não construído:** Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade, Google Calendar e IA reais.
 
 **Voz:** a transcrição é feita no aparelho por padrão. Se o navegador não consegue, a voz fica indisponível com o motivo escrito, e dá para escolher "na nuvem" em Configurações > Assistente.

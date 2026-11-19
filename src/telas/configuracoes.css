@@ -89,3 +89,14 @@
 .configuracoes--celular .radio {
   min-height: var(--tamanho-linha-celular);
 }
+/* Importar e recomeçar: o Secundário e o Texto lado a lado; no celular, um embaixo do outro, largos. */
+.configuracoes__acoes-dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.configuracoes__acoes-dados--celular {
+  flex-direction: column;
+  align-items: stretch;
+}

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { Densidade, Tema } from '../aparencia'
 import { Abas } from '../componentes/Abas'
 import { Aviso } from '../componentes/Aviso'
@@ -9,8 +9,9 @@ import { Icone } from '../componentes/Icone'
 import { Secao } from '../componentes/Lista'
 import { plataformaDe, type Plataforma } from '../componentes/plataforma'
 import { Sobreposicao } from '../componentes/Sobreposicao'
-import { agora, horaMin, novoId } from '../dados/formato'
-import { useLoja } from '../dados/loja'
+import { agora, ancorarRelogio, dataCurta, horaMin, isoData, novoId } from '../dados/formato'
+import { estadoInicial, useLoja, type Estado } from '../dados/loja'
+import { adiantarRelogioAte, apagarGuardado, conferirGuardado, instanteDoArquivo, pagina, persistenciaAtiva, suspenderGravacao } from '../dados/persistencia'
 import { usePonto } from '../ponto'
 import { useRota } from '../rotas'
 import {
@@ -80,7 +81,7 @@ function RaizCelular({ nome, tema, aoAbrir, aoVoltar }: { nome: string; tema: Te
     modulos: lerModulos(estado.config).folio,
     assistente: 'o que ele lê, voz e histórico',
     tema: `tema ${NOME_TEMA[tema]}`,
-    dados: 'exportar tudo e sair da conta',
+    dados: 'exportar, importar, recomeçar e sair',
   }
   const icone: Record<IdAba, string> = { modulos: 'grade', assistente: 'assistente', tema: tema === 'dark' ? 'lua' : 'sol', dados: 'pasta' }
   return (
@@ -237,6 +238,12 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
   const [exportado, setExportado] = useState<Exportado | null>(null)
   const [falhou, setFalhou] = useState(false)
   const [confirmarSair, setConfirmarSair] = useState(false)
+  // Backup lido do arquivo, esperando o "Trocar os dados". `instante`: quando o arquivo foi feito, no relógio do app.
+  const [importando, setImportando] = useState<{ estado: Estado; nome: string; data?: string; instante?: number; descartados: number } | null>(null)
+  const [arquivoRuim, setArquivoRuim] = useState<string | null>(null)
+  const [confirmarRecomeco, setConfirmarRecomeco] = useState(false)
+  const seletor = useRef<HTMLInputElement>(null)
+  const guardando = persistenciaAtiva()
   const idMotivo = useId()
   const celular = plataforma === 'celular'
   // Na demonstração "carregando", os módulos ainda não chegaram: exportar agora daria um backup pela metade.
@@ -258,6 +265,60 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
     }
   }
 
+  const lerArquivo = async (ev: ChangeEvent<HTMLInputElement>) => {
+    const arquivo = ev.target.files?.[0]
+    ev.target.value = ''
+    if (!arquivo) return
+    try {
+      const bruto: unknown = JSON.parse(await arquivo.text())
+      const lido = conferirGuardado(bruto)
+      if (!lido) throw new Error('não é do Nexus')
+      const instante = instanteDoArquivo(bruto)
+      const data = instante !== undefined ? dataCurta(isoData(new Date(instante))) : undefined
+      setArquivoRuim(null)
+      setImportando({ estado: lido.estado, nome: arquivo.name, data, instante, descartados: lido.descartados })
+    } catch {
+      setImportando(null)
+      setArquivoRuim(arquivo.name)
+    }
+  }
+
+  const importar = () => {
+    if (!importando) return
+    const anterior = estado
+    const importado = importando.estado
+    // A sessão é desta aba: o backup não desloga nem pula o onboarding de quem está aqui (sistema/carregar a mantém).
+    despachar({ tipo: 'sistema/carregar', estado: importado })
+    // Um backup de dias depois não pode ficar no futuro: o relógio do app anda até o instante do arquivo (nunca volta).
+    if (importando.instante !== undefined) adiantarRelogioAte(importando.instante)
+    despachar({
+      tipo: 'ui/toast',
+      toast: {
+        id: novoId('toast'),
+        tom: 'sucesso',
+        mensagem: `Backup importado: ${importando.nome}.`,
+        // Só desfaz calado se nada mudou desde a importação (ver sistema/desfazerImportacao).
+        acao: { rotulo: 'Desfazer', despachar: { tipo: 'sistema/desfazerImportacao', anterior, importado } },
+      },
+    })
+    setImportando(null)
+  }
+
+  const recomecar = () => {
+    setConfirmarRecomeco(false)
+    if (persistenciaAtiva()) {
+      // Nada de gravar o estado atual na saída da página: o próximo carregamento começa do exemplo.
+      suspenderGravacao()
+      apagarGuardado()
+      pagina.recarregar()
+      return
+    }
+    // Demonstração (ou navegador sem armazenamento): nada guardado é tocado. Só esta visita volta ao começo.
+    ancorarRelogio(Date.now())
+    despachar({ tipo: 'sistema/carregar', estado: estadoInicial(estado.demo) })
+    despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: 'sucesso', mensagem: 'Esta visita voltou aos dados de exemplo.' } })
+  }
+
   const sair = () => {
     setConfirmarSair(false)
     // Sair interrompe o que está aberto: a captura e a gaveta do assistente fecham antes de voltar para Entrar.
@@ -267,6 +328,26 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
     ir('entrar')
   }
 
+  const naoImportar = (
+    <Botao key="cancelar" onClick={() => setImportando(null)}>
+      Cancelar
+    </Botao>
+  )
+  const simImportar = (
+    <Botao key="importar" tipo="primario" onClick={importar}>
+      Trocar os dados
+    </Botao>
+  )
+  const naoRecomecar = (
+    <Botao key="cancelar" onClick={() => setConfirmarRecomeco(false)}>
+      Cancelar
+    </Botao>
+  )
+  const simRecomecar = (
+    <Botao key="recomecar" tipo="perigo" onClick={recomecar}>
+      {guardando ? 'Apagar e recomeçar' : 'Recomeçar'}
+    </Botao>
+  )
   const cancelar = (
     <Botao key="cancelar" onClick={() => setConfirmarSair(false)}>
       Cancelar
@@ -292,13 +373,14 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       )}
       <Grupo titulo="Backup">
         <p className="t-corpo texto-2">
-          Por enquanto, seus dados ficam só neste navegador: nada vai para um servidor. A sincronização entre aparelhos chega junto com a conta. Até lá, exporte um
-          backup de vez em quando.
+          {guardando
+            ? 'Seus dados ficam guardados neste navegador e continuam aqui quando você volta. Nada vai para um servidor: a sincronização entre aparelhos chega junto com a conta. Até lá, exporte um backup de vez em quando.'
+            : 'Nesta visita nada fica guardado (demonstração, aba privada ou armazenamento bloqueado): ao recarregar, o app volta aos dados de exemplo. Exporte um backup para não perder o que fez.'}
         </p>
         <div className={`configuracoes__backup${celular ? ' configuracoes__backup--celular' : ''}`}>
           <div className="configuracoes__backup-textos">
             <p className="t-corpo-forte">Exportar tudo</p>
-            <p className="t-corpo-pequeno texto-2">Um arquivo JSON com tarefas, agenda, estudos, finanças, Jogador e configurações.</p>
+            <p className="t-corpo-pequeno texto-2">Um arquivo JSON com todos os dados: tarefas, agenda, estudos, finanças, hábitos, notas, Jogador, assistente e configurações.</p>
             <p className="t-numero-p texto-2">{nomeHoje}</p>
           </div>
           <Botao tipo="primario" onClick={exportar} disabled={carregando} aria-describedby={carregando ? idMotivo : undefined} largo={celular}>
@@ -317,7 +399,30 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
             Baixado às <span className="t-numero-p">{exportado.hora}</span> · <span className="t-numero-p">{exportado.nome}</span> · {exportado.tamanho}
           </p>
         )}
-        <p className="configuracoes__nota t-corpo-pequeno texto-2">Importar um backup chega junto com a sincronização.</p>
+      </Grupo>
+      <Grupo titulo="Importar e recomeçar">
+        {arquivoRuim && (
+          <Aviso
+            tom="perigo"
+            titulo="Esse arquivo não é um backup do Nexus"
+            descricao={`Não deu para ler ${arquivoRuim}. Use o arquivo baixado em "Exportar tudo" (nexus-AAAA-MM-DD.json).`}
+            aoFechar={() => setArquivoRuim(null)}
+          />
+        )}
+        <p className="t-corpo texto-2">
+          {guardando
+            ? 'Importar troca os dados deste navegador pelos do arquivo. Dá para desfazer logo depois.'
+            : 'Importar troca os dados desta visita pelos do arquivo. Dá para desfazer logo depois. Os dados guardados neste navegador não são tocados.'}
+        </p>
+        <div className={`configuracoes__acoes-dados${celular ? ' configuracoes__acoes-dados--celular' : ''}`}>
+          <Botao onClick={() => seletor.current?.click()} disabled={carregando} largo={celular}>
+            Importar backup
+          </Botao>
+          <Botao tipo="texto" onClick={() => setConfirmarRecomeco(true)} largo={celular}>
+            Voltar aos dados de exemplo
+          </Botao>
+        </div>
+        <input ref={seletor} type="file" accept=".json,application/json" hidden onChange={lerArquivo} aria-label="Arquivo de backup" tabIndex={-1} />
       </Grupo>
       <Grupo titulo="Conta">
         <p className="t-corpo texto-2">Você entrou como {estado.config.nome}, com a chave de acesso do e-mail de boas-vindas.</p>
@@ -327,6 +432,46 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
           </Botao>
         </div>
       </Grupo>
+
+      <Sobreposicao
+        aberto={importando !== null}
+        aoFechar={() => setImportando(null)}
+        titulo={guardando ? 'Trocar os dados deste navegador?' : 'Trocar os dados desta visita?'}
+        variante={celular ? 'folha' : 'modal'}
+        largura={celular ? undefined : 480}
+      >
+        <p className="t-corpo texto-2">
+          {importando?.data ? `O backup de ${importando.data}` : 'O backup'} ({importando?.nome}) substitui todos os dados que estão aqui agora: tarefas, agenda,
+          estudos, finanças, hábitos, notas, Jogador, alertas lidos, a conversa e as propostas do assistente e as configurações. Você continua com a mesma sessão.
+          Logo depois, dá para desfazer pelo aviso.
+        </p>
+        {importando && importando.descartados > 0 && (
+          <p className="t-corpo texto-2">
+            {importando.descartados === 1 ? '1 item do arquivo está incompleto e fica' : `${importando.descartados} itens do arquivo estão incompletos e ficam`} de
+            fora.
+          </p>
+        )}
+        <div className={`configuracoes__acoes${celular ? ' configuracoes__acoes--celular' : ''}`}>
+          {celular ? [simImportar, naoImportar] : [naoImportar, simImportar]}
+        </div>
+      </Sobreposicao>
+
+      <Sobreposicao
+        aberto={confirmarRecomeco}
+        aoFechar={() => setConfirmarRecomeco(false)}
+        titulo="Voltar aos dados de exemplo?"
+        variante={celular ? 'folha' : 'modal'}
+        largura={celular ? undefined : 480}
+      >
+        <p className="t-corpo texto-2">
+          {guardando
+            ? 'Tudo o que você fez neste navegador será apagado e o app recomeça na terça, 17/11, com os dados de exemplo. Isso não tem Desfazer: exporte um backup antes se quiser guardar.'
+            : 'O que você fez nesta visita será descartado e o app recomeça na terça, 17/11, com os dados de exemplo. Nada guardado neste navegador é apagado. Isso não tem Desfazer.'}
+        </p>
+        <div className={`configuracoes__acoes${celular ? ' configuracoes__acoes--celular' : ''}`}>
+          {celular ? [simRecomecar, naoRecomecar] : [naoRecomecar, simRecomecar]}
+        </div>
+      </Sobreposicao>
 
       {/* Sempre montada: fechar passa pelo close() do <dialog>, e o navegador devolve o foco ao botão Sair. */}
       <Sobreposicao aberto={confirmarSair} aoFechar={() => setConfirmarSair(false)} titulo="Sair da conta?" variante={celular ? 'folha' : 'modal'} largura={celular ? undefined : 480}>

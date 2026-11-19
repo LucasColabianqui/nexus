@@ -1,16 +1,20 @@
-import { useEffect } from 'react'
+import { Component, useEffect, type ReactNode } from 'react'
 import { TelaAcesso } from './acesso/TelaAcesso'
 import { useAparencia } from './aparencia'
 import { TelaAssistente } from './assistente/TelaAssistente'
+import { Botao } from './componentes/Botao'
 import { EstadoVazio } from './componentes/Estados'
 import { precisaDeAcesso } from './dados/acesso'
+import { agora, isoData } from './dados/formato'
+import { Gravador } from './dados/Gravador'
 import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
+import { guardadoComoEsta, pagina, porDeLado, type Persistencia } from './dados/persistencia'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
 import { useRota } from './rotas'
-import { Configuracoes } from './telas/Configuracoes'
+import { baixarArquivo, Configuracoes } from './telas/Configuracoes'
 import { Hoje } from './telas/Hoje'
 import { Mais } from './telas/Mais'
 import { Moldura } from './telas/Moldura'
@@ -42,11 +46,69 @@ function demoDaUrl(): Demo {
   return e && DEMOS.includes(e) ? e : 'cheio'
 }
 
-export function App() {
+/**
+ * `persistencia` vem do main.tsx: com ela ativa, a loja começa do que está guardado neste navegador e o Gravador
+ * grava cada mudança. Sem ela (testes, ?estado= e ?acesso=), tudo fica só na memória, como antes.
+ */
+export function App({ persistencia }: { persistencia?: Persistencia }) {
   return (
-    <ProvedorLoja demo={demoDaUrl()}>
-      <Rotas />
-    </ProvedorLoja>
+    <Socorro ativa={persistencia?.ativa}>
+      <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.inicial}>
+        {persistencia?.ativa && <Gravador ilegivel={persistencia.ilegivel} incompletos={persistencia.incompletos} />}
+        <Rotas />
+      </ProvedorLoja>
+    </Socorro>
+  )
+}
+
+/**
+ * Se algo quebrar a tela (um dado guardado que escapou da conferência, um erro do app), em vez da página em branco a
+ * cada carga, um caminho de volta: baixar os dados como estão e voltar aos dados de exemplo (o guardado fica à parte,
+ * em nexus.dados.ilegivel), ou só recarregar. Fica fora da loja: funciona mesmo que a loja seja o que quebrou.
+ */
+export class Socorro extends Component<{ ativa?: boolean; children: ReactNode }, { quebrou: boolean }> {
+  state = { quebrou: false }
+
+  static getDerivedStateFromError() {
+    return { quebrou: true }
+  }
+
+  render() {
+    return this.state.quebrou ? <TelaDeSocorro ativa={!!this.props.ativa} /> : this.props.children
+  }
+}
+
+function TelaDeSocorro({ ativa }: { ativa: boolean }) {
+  const guardado = ativa ? guardadoComoEsta() : null
+  return (
+    <main style={{ maxWidth: 560, margin: '0 auto', padding: '48px 16px', display: 'grid', gap: 16, justifyItems: 'center' }}>
+      <EstadoVazio
+        tipo="erro"
+        titulo="Esta tela não abriu"
+        descricao={
+          ativa
+            ? 'Algo nos dados guardados neste navegador impediu o app de abrir. Baixe uma cópia dos dados como estão e volte aos dados de exemplo: o conteúdo atual fica guardado à parte, nada é apagado de vez.'
+            : 'Algo impediu o app de abrir. Recarregue para começar de novo.'
+        }
+      />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+        {guardado && <Botao onClick={() => baixarArquivo(`nexus-guardado-${isoData(agora())}.json`, guardado)}>Baixar os dados como estão</Botao>}
+        {ativa && (
+          <Botao
+            tipo="primario"
+            onClick={() => {
+              porDeLado()
+              pagina.recarregar()
+            }}
+          >
+            Voltar aos dados de exemplo
+          </Botao>
+        )}
+        <Botao tipo={ativa ? 'texto' : 'primario'} onClick={() => pagina.recarregar()}>
+          Recarregar
+        </Botao>
+      </div>
+    </main>
   )
 }
 
