@@ -11,3 +11,5 @@ figma/capturas/
 .env
 .env.*
 !.env.example
+# token do Google Calendar (servidor local)
+.nexus-google.json

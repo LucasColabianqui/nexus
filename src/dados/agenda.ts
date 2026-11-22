@@ -28,6 +28,19 @@ export type AcaoAgenda =
   /** Apaga de vez um evento do Nexus (o Desfazer do toast cria de novo com o mesmo id). */
   | { tipo: 'agenda/excluir'; id: string }
   | { tipo: 'agenda/sincronizar'; estado: EstadoAgenda['sincronizacao']['estado']; salvoAs?: string }
+  /**
+   * Eventos de verdade do Google Calendar entre `de` e `ate`: trocam os do Google nesse intervalo e todos os de exemplo
+   * (ids sem o prefixo "g-"). `removidos` são os ids que saem (as tarefas ligadas a eles perdem o vínculo).
+   */
+  | { tipo: 'agenda/receberGoogle'; eventos: Evento[]; de: string; ate: string; salvoAs: string; removidos: string[] }
+
+/** Evento que veio do Google de verdade (os de exemplo não têm o prefixo). */
+export const ehDoGoogleReal = (e: Pick<Evento, 'id' | 'origem'>) => e.origem === 'google' && e.id.startsWith('g-')
+
+/** Os eventos do Google que saem quando chegam os de verdade entre `de` e `ate`. */
+export function saemNaSincronizacao(s: EstadoAgenda, de: string, ate: string): Evento[] {
+  return s.eventos.filter((e) => e.origem === 'google' && (!ehDoGoogleReal(e) || (e.data >= de && e.data <= ate)))
+}
 
 export function reduzirAgenda(s: EstadoAgenda, a: Acao): EstadoAgenda {
   switch (a.tipo) {
@@ -48,6 +61,14 @@ export function reduzirAgenda(s: EstadoAgenda, a: Acao): EstadoAgenda {
     }
     case 'agenda/sincronizar':
       return { ...s, sincronizacao: { estado: a.estado, salvoAs: a.salvoAs ?? s.sincronizacao.salvoAs } }
+    case 'agenda/receberGoogle': {
+      const sai = new Set(saemNaSincronizacao(s, a.de, a.ate).map((e) => e.id))
+      const novos = a.eventos.filter((e) => ehDoGoogleReal(e))
+      const ids = new Set(novos.map((e) => e.id))
+      // O mesmo evento que já estava (fora do intervalo) não entra duas vezes.
+      const ficam = s.eventos.filter((e) => !sai.has(e.id) && !ids.has(e.id))
+      return { eventos: [...ficam, ...novos], sincronizacao: { estado: 'ok', salvoAs: a.salvoAs } }
+    }
     default:
       return s
   }

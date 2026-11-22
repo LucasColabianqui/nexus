@@ -7,6 +7,7 @@ import { EstadoVazio } from './componentes/Estados'
 import { precisaDeAcesso } from './dados/acesso'
 import { agora, isoData } from './dados/formato'
 import { Gravador } from './dados/Gravador'
+import { SincronizadorGoogle } from './google/cliente'
 import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
@@ -55,6 +56,7 @@ export function App({ persistencia }: { persistencia?: Persistencia }) {
     <Socorro ativa={persistencia?.ativa}>
       <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.inicial}>
         {persistencia?.ativa && <Gravador ilegivel={persistencia.ilegivel} incompletos={persistencia.incompletos} />}
+        {persistencia?.ativa && <SincronizadorGoogle />}
         <Rotas />
       </ProvedorLoja>
     </Socorro>

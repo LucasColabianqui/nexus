@@ -222,6 +222,12 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
       }
       return { itens }
     }
+    case 'agenda/receberGoogle': {
+      // Os eventos de exemplo (ou que sumiram do Google) saem: a tarefa fica, sem o vínculo, e volta a aparecer sozinha.
+      const sai = new Set(a.removidos.filter((id) => !a.eventos.some((e) => e.id === id)))
+      if (!s.itens.some((t) => t.eventoId && sai.has(t.eventoId))) return s
+      return { itens: s.itens.map((t) => (t.eventoId && sai.has(t.eventoId) ? { ...t, eventoId: undefined } : t)) }
+    }
     case 'tarefas/ordenarHoje': {
       let itens = s.itens
       a.ids.forEach((id, i) => {

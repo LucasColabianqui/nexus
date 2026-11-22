@@ -25,6 +25,20 @@ export function ancorarRelogio(partidaReal: number) {
   relogio = () => INICIO_DEMO + (Date.now() - partidaReal)
 }
 
+let real = false
+
+/**
+ * Relógio real (Date.now()): vale depois que a pessoa conecta o Google Calendar, porque com os eventos de verdade o
+ * "hoje" e o "agora" precisam ser os de verdade. Chamado pelo main.tsx (marca `real` em nexus.relogio) e pela outra aba.
+ */
+export function usarRelogioReal() {
+  real = true
+  relogio = () => Date.now()
+}
+
+/** O app está no relógio real (e não no de demonstração)? */
+export const emRelogioReal = () => real
+
 /** A partida real (Date.now()) que faz o relógio de demonstração marcar `instanteDemo` no instante real `real`. */
 export function partidaPara(instanteDemo: number, real = Date.now()): number {
   return real - (instanteDemo - INICIO_DEMO)
@@ -35,6 +49,8 @@ export function partidaPara(instanteDemo: number, real = Date.now()): number {
  * pode ficar no futuro). Nunca volta. Devolve quanto adiantou, em ms (0 se nada mudou).
  */
 export function adiantarRelogio(instanteMs: number): number {
+  // O relógio real não se adianta: ele já é o de verdade.
+  if (real) return 0
   const delta = instanteMs - relogio()
   if (!(delta > 0)) return 0
   const antes = relogio
@@ -44,6 +60,7 @@ export function adiantarRelogio(instanteMs: number): number {
 
 /** Só para testes: fixa o relógio num instante (ms) ou numa função. */
 export function definirRelogio(r: number | (() => number)) {
+  real = false
   relogio = typeof r === 'number' ? () => r : r
 }
 

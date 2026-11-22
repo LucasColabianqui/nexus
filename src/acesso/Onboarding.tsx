@@ -11,6 +11,7 @@ import type { Perfil } from '../dados/acesso'
 import { horaMin } from '../dados/formato'
 import { useLoja } from '../dados/loja'
 import { moduloLigado, type EstadoConfig } from '../dados/pequenas'
+import { conectarGoogle, useGoogle } from '../google/cliente'
 import type { Ponto } from '../ponto'
 import {
   acoesDoPerfil,
@@ -66,10 +67,16 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
   )
 
   const conectada = estado.acesso.agenda === 'conectada'
+  const google = useGoogle()
 
   const conectar = () => {
     if (conectando) return
     setConectando(true)
+    // Google de verdade configurado no servidor: vai para o login e volta para este passo.
+    if (google?.configurado) {
+      conectarGoogle('#/onboarding/3')
+      return
+    }
     conexao.current = window.setTimeout(() => {
       conexao.current = undefined
       setConectando(false)

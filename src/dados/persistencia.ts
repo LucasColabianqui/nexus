@@ -18,7 +18,7 @@ import type { EstadoAgenda, Evento } from './agenda'
 import type { Alteracao, Decisao, Mensagem, OpcaoDecisao, Proposta } from './assistente'
 import type { EstadoEstudos, Materia, Pomodoro, Revisao, SessaoEstudo } from './estudos'
 import type { Envelope, EstadoFinancas, Lancamento } from './financas'
-import { adiantarRelogio, agora, partidaPara } from './formato'
+import { adiantarRelogio, agora, partidaPara, usarRelogioReal } from './formato'
 import type { Atributo, CriterioMissao, EstadoJogador, Missao, MissaoFechada, SemanaJogador } from './jogador'
 import type { Estado } from './loja'
 import { estadoInicial } from './loja'
@@ -29,6 +29,8 @@ import type { Ref } from './tipos'
 export const CHAVE_DADOS = 'nexus.dados'
 export const CHAVE_ILEGIVEL = 'nexus.dados.ilegivel'
 export const CHAVE_RELOGIO = 'nexus.relogio'
+/** Valor de `nexus.relogio` quando o app usa o relógio real (depois de conectar o Google Calendar). */
+export const RELOGIO_REAL = 'real'
 export const FORMATO = 'nexus-dados'
 /** Sobe quando o formato guardado mudar de um jeito que pede migração (ver `migrar`). */
 export const VERSAO = 1
@@ -474,6 +476,8 @@ export interface Persistencia {
   incompletos?: number
   /** Instante real em que o relógio de demonstração começou (para ancorá-lo). */
   partidaReal?: number
+  /** O app usa o relógio real (marca `real` em nexus.relogio): não há partida para ancorar. */
+  relogioReal?: boolean
 }
 
 /**
@@ -487,7 +491,9 @@ export function prepararPersistencia(agoraReal = Date.now()): Persistencia {
   const s = armazenamento()
   if (!s || ehDemonstracao()) return { ativa: false }
   try {
-    const marca = marcaDoRelogio(s.getItem(CHAVE_RELOGIO))
+    const textoRelogio = s.getItem(CHAVE_RELOGIO)
+    const relogioReal = textoRelogio === RELOGIO_REAL
+    const marca = marcaDoRelogio(relogioReal ? null : textoRelogio)
     let partidaReal = Number.isFinite(marca) && marca <= agoraReal ? marca : agoraReal
     const bruto = s.getItem(CHAVE_DADOS)
     let r: Persistencia = { ativa: true }
@@ -520,8 +526,10 @@ export function prepararPersistencia(agoraReal = Date.now()): Persistencia {
         if (ultimo !== undefined) partidaReal = Math.min(partidaReal, partidaPara(ultimo, agoraReal))
       }
     }
-    s.setItem(CHAVE_RELOGIO, String(partidaReal))
     ativaNestaCarga = true
+    // No relógio real não há partida: o "agora" é o de verdade, e a marca `real` fica como está.
+    if (relogioReal) return { ...r, relogioReal: true }
+    s.setItem(CHAVE_RELOGIO, String(partidaReal))
     return { ...r, partidaReal }
   } catch {
     // O navegador recusou (modo privado, armazenamento bloqueado): segue sem guardar, como antes.
@@ -597,6 +605,20 @@ export function porDeLado(): boolean {
     // Sem como mexer no armazenamento: a próxima carga confere o que vier.
   }
   return true
+}
+
+/**
+ * Passa o app para o relógio real e guarda a escolha (as próximas cargas e as outras abas seguem). Chamado quando o
+ * Google Calendar conecta. Na demonstração (persistência desligada), vale só nesta carga.
+ */
+export function passarParaRelogioReal() {
+  usarRelogioReal()
+  if (!ativaNestaCarga) return
+  try {
+    armazenamento()?.setItem(CHAVE_RELOGIO, RELOGIO_REAL)
+  } catch {
+    // Sem como guardar: nesta carga já vale; na próxima, o app volta ao relógio de demonstração.
+  }
 }
 
 /**

@@ -14,6 +14,7 @@ import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
 import type { Ponto } from '../../ponto'
 import { useRota } from '../../rotas'
+import { conectarGoogle, jaSincronizou, sincronizarAgora, useGoogle } from '../../google/cliente'
 import {
   alvoDa,
   diaPorExtenso,
@@ -74,6 +75,10 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
   const [chaveAberta, setChaveAberta] = useState<string | null>(null)
   const [formulario, setFormulario] = useState<{ modo: 'criar' | 'editar'; valores: ValoresEvento; id?: string } | null>(null)
   const [reconectando, setReconectando] = useState<'tentar' | 'reconectar' | null>(null)
+  // Google de verdade (credenciais no .env): os botões conectam e sincronizam de fato; sem ele, seguem simulados.
+  const google = useGoogle()
+  const estadoAtual = useRef(estado)
+  estadoAtual.current = estado
   const temporizador = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(temporizador.current), [])
 
@@ -154,6 +159,16 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
   const sinc = estado.agenda.sincronizacao
   const reconectar = (modo: 'tentar' | 'reconectar') => {
     if (reconectando) return
+    if (google?.configurado) {
+      if (modo === 'reconectar' || !google.conectado) {
+        setReconectando('reconectar')
+        conectarGoogle('#/agenda')
+        return
+      }
+      setReconectando('tentar')
+      void sincronizarAgora(() => estadoAtual.current, despachar).finally(() => setReconectando(null))
+      return
+    }
     setReconectando(modo)
     temporizador.current = window.setTimeout(() => {
       const hora = horaMin(agoraDoRelogio())
@@ -318,6 +333,15 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
           {navegacao}
           {botaoNovo}
         </div>
+      )}
+      {google?.configurado && !google.conectado && !jaSincronizou(estado) && sinc.estado !== 'desconectado' && (
+        <Aviso
+          tom="info"
+          titulo="Os eventos do Google aqui são de exemplo"
+          descricao="Conecte a sua conta para ver a sua agenda de verdade. O Nexus só lê: nada é criado nem mudado no Google."
+          acao={reconectando ? 'Conectando…' : 'Conectar Google Calendar'}
+          aoAgir={() => reconectar('reconectar')}
+        />
       )}
       {sinc.estado === 'desconectado' && (
         <Aviso

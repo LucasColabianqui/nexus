@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } 
 import type { Densidade, Tema } from '../aparencia'
 import { Abas } from '../componentes/Abas'
 import { consultarEstadoIa, iaPermitida } from '../assistente/ia/cliente'
+import { conectarGoogle, desconectarGoogle, useGoogle } from '../google/cliente'
 import type { EstadoIa } from '../assistente/ia/protocolo'
 import { Aviso } from '../componentes/Aviso'
 import { Botao } from '../componentes/Botao'
@@ -258,6 +259,45 @@ function AbaTema({ tema, densidade, aoMudarTema, aoMudarDensidade }: Props) {
   )
 }
 
+// ---------------------------------------------------------------- Google Calendar
+
+/** A conexão com o Google Calendar: só aparece quando o servidor tem as credenciais (GOOGLE_CLIENT_ID no .env). */
+function GrupoGoogle({ celular }: { celular: boolean }) {
+  const { despachar } = useLoja()
+  const google = useGoogle()
+  const [ocupado, setOcupado] = useState(false)
+  if (!google?.configurado) return null
+  const desconectar = async () => {
+    setOcupado(true)
+    const ok = await desconectarGoogle()
+    setOcupado(false)
+    if (ok) despachar({ tipo: 'agenda/sincronizar', estado: 'desconectado' })
+    despachar({
+      tipo: 'ui/toast',
+      toast: { id: novoId('toast'), tom: ok ? 'neutro' : 'perigo', mensagem: ok ? 'Google Calendar desconectado. Os eventos já salvos ficam até você conectar de novo.' : 'Não deu para desconectar agora. Tente de novo.' },
+    })
+  }
+  return (
+    <Grupo titulo="Google Calendar">
+      <p className="configuracoes__estado t-corpo texto-2">
+        <Icone nome={google.conectado ? 'sucesso' : 'info'} tamanho={16} />
+        {google.conectado ? (google.email ? `Conectado como ${google.email}. O Nexus só lê a agenda.` : 'Conectado. O Nexus só lê a agenda.') : 'Não conectado: a Agenda mostra eventos de exemplo.'}
+      </p>
+      <div>
+        {google.conectado ? (
+          <Botao onClick={desconectar} carregando={ocupado} largo={celular}>
+            Desconectar
+          </Botao>
+        ) : (
+          <Botao icone="calendario" onClick={() => conectarGoogle('#/configuracoes/dados')} largo={celular}>
+            Conectar Google Calendar
+          </Botao>
+        )}
+      </div>
+    </Grupo>
+  )
+}
+
 // ---------------------------------------------------------------- Dados e backup
 
 /** Entrega o texto como um arquivo baixado pelo navegador (o link temporário some logo depois). */
@@ -477,6 +517,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
         </div>
         <input ref={seletor} type="file" accept=".json,application/json" hidden onChange={lerArquivo} aria-label="Arquivo de backup" tabIndex={-1} />
       </Grupo>
+      <GrupoGoogle celular={celular} />
       <Grupo titulo="Conta">
         <p className="t-corpo texto-2">Você entrou como {estado.config.nome}, com a chave de acesso do e-mail de boas-vindas.</p>
         <div>

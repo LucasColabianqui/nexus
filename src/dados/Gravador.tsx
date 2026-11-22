@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ancorarRelogio, novoId } from './formato'
+import { ancorarRelogio, novoId, usarRelogioReal } from './formato'
 import { useLoja } from './loja'
-import { CHAVE_DADOS, CHAVE_RELOGIO, doGuardado, gravar, marcaDoRelogio, pagina, paraGuardar } from './persistencia'
+import { CHAVE_DADOS, CHAVE_RELOGIO, doGuardado, gravar, marcaDoRelogio, pagina, paraGuardar, RELOGIO_REAL } from './persistencia'
 
 /** Espera depois da última mudança antes de gravar (digitar não grava a cada tecla). */
 const ESPERA_MS = 400
@@ -68,6 +68,8 @@ export function Gravador({ ilegivel, incompletos }: { ilegivel?: boolean; incomp
         pagina.recarregar()
         return
       }
+      // A outra aba conectou o Google Calendar: esta também passa para o relógio real.
+      if (novo === RELOGIO_REAL) return usarRelogioReal()
       // A outra aba adiantou o relógio (importou um backup de dias depois): este segue o mesmo relógio.
       const marca = marcaDoRelogio(novo)
       if (Number.isFinite(marca)) ancorarRelogio(marca)
