@@ -12,8 +12,10 @@ npm run build      # checa os tipos e gera dist/
 
 Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 
+**Assistente com IA (opcional).** Copie `.env.example` para `.env` e preencha `GROQ_API_KEY` com uma chave da Groq (console.groq.com > API Keys). Reinicie o `npm run dev`. O modelo padrão é `openai/gpt-oss-120b` (troque com `GROQ_MODELO`). Sem chave, o assistente funciona no modo simples. O `.env` não vai para o git.
+
 ```bash
-npm test           # 690 testes (Vitest)
+npm test           # 749 testes (Vitest)
 ```
 
 ## Conferência
@@ -113,7 +115,8 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 - **Desfazer** vale por 24 h, por linha ou tudo, e só se o item não mudou depois.
 - O Google Calendar é **só leitura**.
 - Os valores de Finanças ficam **fechados por padrão**. A pessoa pode liberar só para a conversa.
-- O assistente ainda é um **simulador** (`src/assistente/simulador.ts`): lê os dados e monta propostas coerentes com a agenda. Trocar por um modelo de IA de verdade não muda o contrato.
+- Com a chave da Groq no `.env`, uma **IA de verdade** entende o pedido em palavras livres e escolhe uma ferramenta (montar o dia, mover tarefa, registrar lançamento, consultar valores, pedido de evento) ou responde a partir de um resumo dos dados. Quem monta a proposta continua sendo o planejador (`src/assistente/simulador.ts`), com o mesmo contrato. A chave fica só no servidor local do Vite (`src/assistente/ia/servidor.ts`, rotas `/api/assistente`), que só aceita pedidos do próprio app.
+- O resumo que vai para a IA respeita Configurações > Assistente (inclusive no histórico da conversa). Sem chave, ou se a Groq falhar, o assistente responde no **modo simples** e avisa quando foi falha.
 
 ## Estado atual
 
@@ -136,6 +139,6 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 
 - **Dados salvos neste navegador** (`localStorage`, chave `nexus.dados`): conferidos item a item ao abrir, com cópia à parte do que não der para ler; o relógio de demonstração continua de onde parou; duas abas ficam em sincronia. A sessão de acesso é de cada aba. `?estado=` e os parâmetros de demonstração não leem nem gravam nada.
 
-**Ainda não construído:** Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade, Google Calendar e IA reais.
+**Ainda não construído:** Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade e Google Calendar real.
 
 **Voz:** a transcrição é feita no aparelho por padrão. Se o navegador não consegue, a voz fica indisponível com o motivo escrito, e dá para escolher "na nuvem" em Configurações > Assistente.

@@ -16,10 +16,10 @@ import { alteracoesEfetivas, type Alteracao, type Decisao, type Mensagem, type O
 import { alterarTarefa, criarTarefa } from '../dados/alteracoes'
 import type { Evento } from '../dados/agenda'
 import { adicionarDias, dataCurta, diasEntre, dinheiro, duracao, horaMin, isoData, momento, novoId, paraMinutos } from '../dados/formato'
-import { envelopeDaCategoria, type Lancamento } from '../dados/financas'
+import { envelopeDaCategoria, resumoDoMes, type Lancamento } from '../dados/financas'
 import { reduzir, type Estado } from '../dados/loja'
 import { marcaDeAtraso, type Tarefa } from '../dados/tarefas'
-import { categoriaDaPergunta, lerCategoria, lerCompromisso, lerDia, lerHora, lerValor, normalizar, palavras } from './entender'
+import { categoriaDaPergunta, lerCategoria, lerCompromisso, lerDia, lerHora, lerValor, normalizar, palavras, type Categoria } from './entender'
 import {
   BLOCO_MINIMO,
   diaMontado,
@@ -54,6 +54,8 @@ const BLOCO_ESTUDO = 45
 interface Contexto {
   e: Estado
   texto: string
+  /** O que a pessoa escreveu, para a proposta citar (com a IA, `texto` pode ser outro). Padrão: `texto`. */
+  pedido?: string
   n: string
   agora: Date
   hoje: string
@@ -102,7 +104,7 @@ function comProposta(c: Contexto, texto: string, p: Omit<Proposta, 'id' | 'numer
     ...p,
     id,
     numero: c.e.assistente.numero + 1,
-    pedido: c.texto.trim(),
+    pedido: (c.pedido ?? c.texto).trim(),
     estado: 'aberta',
     removidas: [],
     criadaEm: c.em,
@@ -130,7 +132,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   const n = c.n
 
   if (/^\s*pode (ver|ler) os valores/.test(n)) return depoisDeLiberar(c)
-  if (perguntaValores(n)) return responderValores(c, texto)
+  if (perguntaValores(n)) return responderValores(c, consultaDaPergunta(texto))
   if (/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(n)) return propostaDinheiro(c)
   if (pedeEvento(n)) return respostaEvento(c)
   if (/\bmont\w*\b.*\bdia\b|\bplanej\w*\b.*\b(dia|amanha|hoje|semana)\b|\borganiz\w*\b.*\bdia\b/.test(n)) {
@@ -147,6 +149,57 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   )
 }
 
+// ---------------------------------------------------------------- entrada direta (IA)
+
+/**
+ * O que a IA escolheu, com os argumentos já conferidos (ver ia/cliente.ts). O planejador monta a resposta direto
+ * daqui, sem transformar os argumentos numa frase e reler essa frase: palavras de um título ou de uma descrição
+ * nunca trocam a ferramenta, e a data vai com o ano.
+ */
+export type Ferramenta =
+  | { tipo: 'montarDia'; amanha: boolean }
+  | { tipo: 'mover'; tarefaId: string; dia: string; hora?: string }
+  | { tipo: 'lancar'; receita: boolean; centavos: number; descricao: string; data: string }
+  | { tipo: 'valores'; consulta: Consulta }
+  | { tipo: 'evento'; titulo?: string; dia?: string; hora?: string }
+
+/**
+ * A resposta para a ferramenta que a IA chamou. `original` é o que a pessoa escreveu: é o pedido que a proposta
+ * cita, e, para montar o dia, o planejador ainda lê nele as mudanças ditas ("a reunião passou para quinta").
+ */
+export function responderFerramenta(e: Estado, f: Ferramenta, original: string, agora: Date, base: string = novoId('r')): Resposta {
+  const c: Contexto = { e, texto: original, pedido: original, n: normalizar(original), agora, hoje: isoData(agora), em: momento(agora), base, seq: 0 }
+  switch (f.tipo) {
+    case 'montarDia':
+      return montarDia(c, { amanha: f.amanha, completo: true })
+    case 'mover': {
+      const t = e.tarefas.itens.find((x) => x.id === f.tarefaId && ativa(x))
+      if (!t) return so(c, 'Não achei essa tarefa entre as abertas. Não mudei nada.')
+      const evento = eventoParecido(e, t, f.dia, f.hora)
+      const hora = f.hora ?? evento?.inicio ?? t.hora
+      if (diaNaAgenda(t, c.hoje) === f.dia && t.hora === hora) return so(c, `“${t.titulo}” já está ${quando(f.dia, hora)}. Não mudei nada.`)
+      return montarDia(c, { amanha: false, completo: false }, [{ tarefa: t, dia: f.dia, hora, evento, motivo: 'pedido' }])
+    }
+    case 'lancar':
+      return propostaLancamento(c, { receita: f.receita, centavos: f.centavos, cat: categoriaDoLancamento(f.descricao, f.receita), data: f.data })
+    case 'valores':
+      return responderValores(c, f.consulta)
+    case 'evento':
+      return respostaEvento(c, f)
+  }
+}
+
+/**
+ * Categoria de um lançamento só pela descrição que a IA mandou. Um gasto nunca cai numa categoria de renda
+ * ("bolsa nova" é Outros, não Estágio); sem palavra conhecida, a descrição é a própria ("Umas balas").
+ */
+function categoriaDoLancamento(descricao: string, receita: boolean): Categoria {
+  const d = descricao.trim()
+  const achada = categoriaDaPergunta(/^\d+$/.test(d) ? `no ${d}` : d)
+  if (achada && (achada.categoria === 'Renda') === receita) return achada
+  return { descricao: d.replace(/^\p{L}/u, (x) => x.toUpperCase()), categoria: receita ? 'Renda' : 'Outros' }
+}
+
 // ---------------------------------------------------------------- dinheiro
 
 function perguntaValores(n: string): boolean {
@@ -159,7 +212,29 @@ function perguntaValores(n: string): boolean {
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
-function responderValores(c: Contexto, pergunta: string): Resposta {
+/** Os períodos que o planejador sabe somar. */
+export type Periodo = 'mes' | 'mes_passado' | 'hoje' | 'ontem' | 'semana'
+export const PERIODOS: readonly Periodo[] = ['mes', 'mes_passado', 'hoje', 'ontem', 'semana']
+
+/** Uma pergunta de valores: gastos, receitas ou o saldo, num período, de uma categoria (ou de tudo). */
+export interface Consulta {
+  tipo: 'gasto' | 'receita' | 'saldo'
+  periodo: Periodo
+  /** Categoria conhecida ("mercado", "ifood"). */
+  cat?: Categoria
+  /** Palavra livre, quando não é uma categoria conhecida ("dentista"): procura na descrição e na categoria. */
+  termo?: string
+}
+
+/** A consulta escrita numa frase ("quanto gastei no mercado ontem?"). */
+function consultaDaPergunta(pergunta: string): Consulta {
+  const n = normalizar(pergunta)
+  const tipo = /\bsaldo\b/.test(n) ? 'saldo' : /\b(recebi|ganhei|entrou|receita)\b/.test(n) ? 'receita' : 'gasto'
+  const periodo: Periodo = /\bhoje\b/.test(n) ? 'hoje' : /\bontem\b/.test(n) ? 'ontem' : /\bsemana\b/.test(n) ? 'semana' : /\bmes passado\b/.test(n) ? 'mes_passado' : 'mes'
+  return { tipo, periodo, cat: categoriaDaPergunta(pergunta) }
+}
+
+function responderValores(c: Contexto, q: Consulta): Resposta {
   const { e, hoje } = c
   if (!e.config.assistente.lerValoresFinancas && !e.assistente.valoresLiberados) {
     return so(
@@ -168,26 +243,37 @@ function responderValores(c: Contexto, pergunta: string): Resposta {
       'permissao',
     )
   }
-  const n = normalizar(pergunta)
-  const receita = /\b(recebi|ganhei|entrou|receita)\b/.test(n)
+  if (q.tipo === 'saldo') {
+    // O saldo é o dinheiro da conta agora (o mesmo de Finanças), não o gasto do mês.
+    const r = resumoDoMes(e.financas, hoje)
+    return so(
+      c,
+      `Seu saldo na conta agora é ${dinheiro(r.saldoCentavos)}. Em ${MESES[Number(hoje.slice(5, 7)) - 1]}, entraram ${dinheiro(r.receitasCentavos)} e saíram ${dinheiro(Math.abs(r.despesasCentavos))}.`,
+    )
+  }
+  const receita = q.tipo === 'receita'
   let de = hoje.slice(0, 8) + '01'
   let ate = hoje
   let periodo = `em ${MESES[Number(hoje.slice(5, 7)) - 1]}`
-  if (/\bhoje\b/.test(n)) [de, periodo] = [hoje, 'hoje']
-  else if (/\bontem\b/.test(n)) [de, ate, periodo] = [adicionarDias(hoje, -1), adicionarDias(hoje, -1), 'ontem']
-  else if (/\bsemana\b/.test(n)) [de, periodo] = [adicionarDias(hoje, -6), 'nos últimos 7 dias']
-  else if (/\bmes passado\b/.test(n)) {
+  if (q.periodo === 'hoje') [de, periodo] = [hoje, 'hoje']
+  else if (q.periodo === 'ontem') [de, ate, periodo] = [adicionarDias(hoje, -1), adicionarDias(hoje, -1), 'ontem']
+  else if (q.periodo === 'semana') [de, periodo] = [adicionarDias(hoje, -6), 'nos últimos 7 dias']
+  else if (q.periodo === 'mes_passado') {
     const fimAnterior = adicionarDias(hoje.slice(0, 8) + '01', -1)
     ;[de, ate, periodo] = [fimAnterior.slice(0, 8) + '01', fimAnterior, `em ${MESES[Number(fimAnterior.slice(5, 7)) - 1]}`]
   }
-  const cat = categoriaDaPergunta(pergunta)
+  const cat = q.cat
+  const termo = !cat && q.termo?.trim() ? q.termo.trim() : ''
   const env = cat?.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : undefined
   const daCategoria = (l: Lancamento) =>
-    !cat || (env ? l.envelopeId === env.id : false) || normalizar(l.descricao).includes(normalizar(cat.descricao)) || (!cat.envelope && l.categoria === cat.categoria)
+    termo
+      ? normalizar(l.descricao).includes(normalizar(termo)) || normalizar(l.categoria).includes(normalizar(termo))
+      : !cat || (env ? l.envelopeId === env.id : false) || normalizar(l.descricao).includes(normalizar(cat.descricao)) || (!cat.envelope && l.categoria === cat.categoria)
   const lancs = e.financas.lancamentos.filter((l) => l.data >= de && l.data <= ate && (receita ? l.valorCentavos > 0 : l.valorCentavos < 0) && daCategoria(l))
   const total = lancs.reduce((s, l) => s + Math.abs(l.valorCentavos), 0)
-  const alvo = cat ? ` em ${cat.descricao}` : ''
-  if (!lancs.length) return so(c, `Não achei ${receita ? 'receitas' : 'gastos'}${cat ? ` com ${cat.descricao.toLowerCase()}` : ''} ${periodo}.`)
+  const nome = cat?.descricao ?? termo
+  const alvo = nome ? ` em ${nome}` : ''
+  if (!lancs.length) return so(c, `Não achei ${receita ? 'receitas' : 'gastos'}${nome ? ` com ${nome.toLowerCase()}` : ''} ${periodo}.`)
   return so(c, `${maiuscula(periodo)}, você ${receita ? 'recebeu' : 'gastou'} ${dinheiro(total)}${alvo} (${plural(lancs.length, 'lançamento', 'lançamentos')}).`)
 }
 
@@ -196,23 +282,28 @@ function depoisDeLiberar(c: Contexto): Resposta {
   if (!c.e.assistente.valoresLiberados) return so(c, 'Os valores de Finanças continuam fechados para mim. Nada mudou.')
   const conversa = c.e.assistente.conversa
   const iPermissao = conversa.map((m) => m.tipo).lastIndexOf('permissao')
-  const pergunta = conversa
-    .slice(0, Math.max(0, iPermissao))
-    .reverse()
-    .find((m) => m.autor === 'voce' && perguntaValores(normalizar(m.texto ?? '')))
-  if (!pergunta?.texto) return so(c, 'Combinado: nesta conversa eu vejo os valores de Finanças. O que você quer saber?')
-  return responderValores(c, pergunta.texto)
+  // Só a mensagem que pediu a permissão (a sua logo antes dela), nunca uma pergunta mais antiga sobre outra coisa.
+  const pergunta = iPermissao < 0 ? undefined : [...conversa.slice(0, iPermissao)].reverse().find((m) => m.autor === 'voce')
+  if (!pergunta?.texto || !perguntaValores(normalizar(pergunta.texto))) {
+    return so(c, 'Combinado: nesta conversa eu vejo os valores de Finanças. O que você quer saber?')
+  }
+  return responderValores(c, consultaDaPergunta(pergunta.texto))
 }
 
 function propostaDinheiro(c: Contexto): Resposta {
-  const { e, n, hoje, agora } = c
+  const { n, hoje } = c
   const receita = /\b(recebi|ganhei)\b/.test(n)
   const valor = lerValor(c.texto)
   if (valor.centavos === undefined || valor.aproximado) {
     return so(c, `Quanto foi, exatamente? Me diga o valor (por exemplo, “${receita ? 'recebi 1600 da bolsa' : 'gastei 45 no mercado'}”) que eu preparo o lançamento. Nada foi registrado.`)
   }
-  const cat = lerCategoria(c.texto, receita)
   const data = /\banteontem\b/.test(n) ? adicionarDias(hoje, -2) : /\bontem\b/.test(n) ? adicionarDias(hoje, -1) : hoje
+  return propostaLancamento(c, { receita, centavos: valor.centavos, cat: lerCategoria(c.texto, receita), data })
+}
+
+function propostaLancamento(c: Contexto, { receita, centavos, cat, data }: { receita: boolean; centavos: number; cat: Categoria; data: string }): Resposta {
+  const { e, hoje, agora } = c
+  const valor = { centavos }
   const hora = data === hoje ? horaMin(agora) : undefined
   const envelope = receita ? undefined : cat.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : envelopeDaCategoria(e.financas, cat.categoria)
   const id = `l-${c.base}`
@@ -248,12 +339,13 @@ function pedeEvento(n: string): boolean {
   return /\b(cri\w*|marc\w*|agend[ae]r?|coloc\w*|adicion\w*|bot\w*)\b/.test(n) && /\b(evento|reuniao|consulta|compromisso|encontro|entrevista)\b/.test(n)
 }
 
-function respostaEvento(c: Contexto): Resposta {
+/** `dito`: o que a IA já entendeu (título, dia AAAA-MM-DD, hora); o que faltar sai do texto. */
+function respostaEvento(c: Contexto, dito: { titulo?: string; dia?: string; hora?: string } = {}): Resposta {
   const { e, hoje } = c
   const intro = 'Na v1 eu só leio o Google Calendar: não crio nem mudo eventos lá.'
-  const titulo = lerCompromisso(c.texto)
-  const dia = lerDia(c.texto, hoje)
-  const hora = lerHora(c.texto)
+  const titulo = dito.titulo ?? lerCompromisso(c.texto)
+  const dia = dito.dia ?? lerDia(c.texto, hoje)
+  const hora = dito.hora ?? lerHora(c.texto)
   if (!titulo || !dia) return so(c, `${intro} Se quiser, crio uma tarefa no Nexus para não esquecer: me diga o que é, o dia e a hora.`)
   const dur = 60
   let aviso = ''
@@ -442,7 +534,8 @@ function provas(e: Estado, dia: string): { evento: Evento; materia: string }[] {
     .map((x) => ({ evento: x, materia: x.titulo.replace(/^prova d[aeo]s?\s+/i, '') }))
 }
 
-function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; completo: boolean }): Resposta {
+/** `jaDitos`: as mudanças já entendidas (pela IA); sem elas, saem do texto do pedido. */
+function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; completo: boolean }, jaDitos?: Movimento[]): Resposta {
   const { e, hoje, agora } = c
   if (!e.config.assistente.lerAgendaTarefas) {
     return so(c, 'Para montar o dia eu preciso ler a sua agenda e as suas tarefas, e isso está desligado em Configurações > Assistente. Nada foi alterado.')
@@ -474,7 +567,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   }
 
   // 1. Mudanças ditas no pedido ou vistas no Google Calendar (as que já estão no lugar ficam como estão).
-  const doPedido = movimentosDoPedido(c, e)
+  const doPedido = jaDitos ?? movimentosDoPedido(c, e)
   const movimentos = [...doPedido, ...(completo ? movimentosDoGoogle(e, dia, new Set(doPedido.map((m) => m.tarefa.id))) : [])]
   for (const m of movimentos) {
     const t = m.tarefa

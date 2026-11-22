@@ -6,3 +6,8 @@ dist/
 figma/capturas/
 # configuração local do app (caminhos desta máquina)
 .claude/
+
+# chaves e configuração local (nunca vão para o git)
+.env
+.env.*
+!.env.example

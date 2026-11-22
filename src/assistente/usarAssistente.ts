@@ -1,5 +1,6 @@
 /**
- * Ganchos do assistente: o respondedor (que chama o simulador) e as ações da conversa e do cartão de proposta.
+ * Ganchos do assistente: o respondedor (a IA pelo servidor local, com o simulador como reserva) e as ações da conversa
+ * e do cartão de proposta.
  * Confirmar e Desfazer só despacham: quem aplica tudo ou nada é a raiz da loja (src/dados/transacao.ts).
  */
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
@@ -7,11 +8,52 @@ import type { Acao } from '../dados/acoes'
 import { alteracoesEfetivas, type Mensagem, type Proposta } from '../dados/assistente'
 import { agora, duracao, horaMin, isoData, momento, novoId } from '../dados/formato'
 import { reduzir, useLoja, type Estado } from '../dados/loja'
-import { plural, responder } from './simulador'
+import { avisoDeFalha, consultarEstadoIa, iaPermitida, montarPedido, pedirIa, perguntaQuePediuValores, traduzirResposta } from './ia/cliente'
+import { plural, responder, type Resposta } from './simulador'
 import { maiuscula, planejado, seuDia } from './tempo'
 
 /** Quanto o assistente "pensa" antes de responder. */
 export const ESPERA_RESPOSTA_MS = 700
+
+/** Mensagens sendo respondidas agora (pela IA, que demora): fechar e reabrir a gaveta não responde duas vezes. */
+const emAndamento = new Set<string>()
+
+/** Pedidos que vêm de botões do app (não da pessoa) vão direto ao planejador, sem passar pela IA. */
+const doApp = (texto: string) => /^\s*pode (ver|ler) os valores/i.test(texto)
+
+/**
+ * A resposta a uma mensagem: pela IA quando ela está ligada no servidor (o planejador monta a proposta da ferramenta
+ * que ela escolher); senão, ou se a IA falhar, pelo planejador direto (o modo simples), com um aviso quando a IA falhou.
+ * `atual` dá o estado de agora DEPOIS da espera da rede: a proposta é montada com os dados que valem quando chega.
+ */
+export async function responderPedido(atual: () => Estado, mensagemId: string, texto: string, reserva: string = texto): Promise<Resposta> {
+  const base = novoId('r')
+  if ((await consultarEstadoIa()).ativa) {
+    const pedido = montarPedido(atual(), mensagemId, agora())
+    if (pedido) {
+      const r = await pedirIa(pedido)
+      if (r.ok) return traduzirResposta(r.resposta, atual(), texto, agora(), base)
+      const aviso = avisoDeFalha(r.erro)
+      const simples = responder(atual(), reserva, agora(), base)
+      if (!aviso) return simples
+      const em = momento(agora())
+      return { ...simples, mensagens: [{ id: `${base}-aviso`, autor: 'assistente', tipo: 'texto', texto: aviso, em }, ...simples.mensagens] }
+    }
+  }
+  return responder(atual(), reserva, agora(), base)
+}
+
+/**
+ * Depois de "Liberar só nesta conversa" (`texto` é a frase do botão): com a IA ligada, ela responde de novo a
+ * pergunta que pediu a permissão, como a pessoa escreveu, agora vendo os valores. Sem IA, ou se ela falhar, o
+ * planejador responde como antes.
+ */
+export async function responderLiberacao(atual: () => Estado, texto: string): Promise<Resposta> {
+  const e = atual()
+  const pergunta = e.assistente.valoresLiberados ? perguntaQuePediuValores(e.assistente.conversa) : undefined
+  if (pergunta?.texto && (await consultarEstadoIa()).ativa) return responderPedido(atual, pergunta.id, pergunta.texto, texto)
+  return responder(atual(), texto, agora())
+}
 
 /**
  * Respondedor: responde, na ordem, as mensagens suas que estão na fila (uma por vez, depois de uma pequena espera).
@@ -29,8 +71,8 @@ export function useRespondedor() {
 
   useEffect(() => {
     if (!proxima || respondida.current === proxima) return
-    const t = window.setTimeout(() => {
-      if (respondida.current === proxima) return
+    const t = window.setTimeout(async () => {
+      if (respondida.current === proxima || emAndamento.has(proxima)) return
       respondida.current = proxima
       const em = momento(agora())
       const erro = (texto: string): Mensagem => ({ id: novoId('msg'), autor: 'assistente', tipo: 'erro', texto, em })
@@ -43,10 +85,27 @@ export function useRespondedor() {
         despachar({ tipo: 'assistente/responder', mensagens: [erro('Sem conexão agora: não consegui ler sua agenda e suas tarefas. Nada foi alterado.')], respondeA: proxima })
         return
       }
+      const texto = pedido.texto ?? ''
+      // Sem IA possível (testes): o planejador responde na hora, como sempre.
+      if (!iaPermitida()) {
+        try {
+          despachar({ tipo: 'assistente/responder', ...responder(atual.current, texto, agora()), respondeA: proxima })
+        } catch {
+          despachar({ tipo: 'assistente/responder', mensagens: [erro('Algo deu errado do meu lado e não consegui responder. Nada foi alterado.')], respondeA: proxima })
+        }
+        return
+      }
+      emAndamento.add(proxima)
       try {
-        despachar({ tipo: 'assistente/responder', ...responder(atual.current, pedido.texto ?? '', agora()), respondeA: proxima })
+        // A frase do botão "Liberar" não vai para a IA: vai a pergunta que pediu a permissão.
+        const resposta = doApp(texto) ? await responderLiberacao(() => atual.current, texto) : await responderPedido(() => atual.current, proxima, texto)
+        // A conversa foi apagada enquanto a IA pensava: só tira o pedido da fila.
+        const aindaExiste = atual.current.assistente.conversa.some((m) => m.id === proxima)
+        despachar({ tipo: 'assistente/responder', ...(aindaExiste ? resposta : { mensagens: [] }), respondeA: proxima })
       } catch {
         despachar({ tipo: 'assistente/responder', mensagens: [erro('Algo deu errado do meu lado e não consegui responder. Nada foi alterado.')], respondeA: proxima })
+      } finally {
+        emAndamento.delete(proxima)
       }
     }, ESPERA_RESPOSTA_MS)
     return () => window.clearTimeout(t)

@@ -1,6 +1,8 @@
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { Densidade, Tema } from '../aparencia'
 import { Abas } from '../componentes/Abas'
+import { consultarEstadoIa, iaPermitida } from '../assistente/ia/cliente'
+import type { EstadoIa } from '../assistente/ia/protocolo'
 import { Aviso } from '../componentes/Aviso'
 import { Botao } from '../componentes/Botao'
 import { CabecalhoPagina } from '../componentes/CabecalhoPagina'
@@ -49,11 +51,12 @@ export function Configuracoes(props: Props) {
   const { estado } = useLoja()
   const rotaAba = abaDaRota(caminho)
   const nome = estado.config.nome
+  const ia = useEstadoIa()
   const painel = (aba: IdAba) =>
     aba === 'modulos' ? <AbaModulos comFolio={plataforma !== 'celular'} /> : aba === 'assistente' ? <AbaAssistente /> : aba === 'tema' ? <AbaTema {...props} /> : <AbaDados plataforma={plataforma} />
 
   if (plataforma === 'celular') {
-    if (!rotaAba) return <RaizCelular nome={nome} tema={props.tema} aoAbrir={(aba) => ir(`configuracoes/${aba}`)} aoVoltar={() => ir('mais')} />
+    if (!rotaAba) return <RaizCelular nome={nome} tema={props.tema} iaAtiva={!!ia?.ativa} aoAbrir={(aba) => ir(`configuracoes/${aba}`)} aoVoltar={() => ir('mais')} />
     const folio = rotaAba === 'modulos' ? lerModulos(estado.config).folio : rotaAba === 'dados' ? `conta de ${nome}` : undefined
     return (
       <div className="configuracoes configuracoes--celular">
@@ -64,9 +67,10 @@ export function Configuracoes(props: Props) {
   }
 
   const aba = rotaAba ?? 'modulos'
+  const folio = ia?.ativa ? `conta de ${nome} · dados salvos neste navegador; ${AVISO_GROQ}` : `conta de ${nome} · dados só neste navegador`
   return (
     <div className="configuracoes">
-      <CabecalhoPagina titulo="Configurações" folio={`conta de ${nome} · dados só neste navegador`} plataforma={plataforma} />
+      <CabecalhoPagina titulo="Configurações" folio={folio} plataforma={plataforma} />
       <Abas rotulo="Seções de Configurações" abas={ABAS_CONFIG} ativa={aba} aoTrocar={(id) => ir(`configuracoes/${id}`)} classePainel="configuracoes__painel" plataforma={plataforma}>
         {painel(aba)}
       </Abas>
@@ -75,7 +79,7 @@ export function Configuracoes(props: Props) {
 }
 
 /** Celular: a raiz de Configurações é uma lista que leva a cada seção. */
-function RaizCelular({ nome, tema, aoAbrir, aoVoltar }: { nome: string; tema: Tema; aoAbrir: (aba: IdAba) => void; aoVoltar: () => void }) {
+function RaizCelular({ nome, tema, iaAtiva, aoAbrir, aoVoltar }: { nome: string; tema: Tema; iaAtiva: boolean; aoAbrir: (aba: IdAba) => void; aoVoltar: () => void }) {
   const { estado } = useLoja()
   const descricao: Record<IdAba, string> = {
     modulos: lerModulos(estado.config).folio,
@@ -94,7 +98,9 @@ function RaizCelular({ nome, tema, aoAbrir, aoVoltar }: { nome: string; tema: Te
           ))}
         </ul>
       </nav>
-      <p className="t-corpo-pequeno texto-2">Por enquanto, seus dados ficam só neste navegador.</p>
+      <p className="t-corpo-pequeno texto-2">
+        {iaAtiva ? `Seus dados ficam salvos neste navegador; ${AVISO_GROQ}.` : 'Por enquanto, seus dados ficam só neste navegador.'}
+      </p>
     </div>
   )
 }
@@ -150,13 +156,57 @@ function AbaModulos({ comFolio }: { comFolio: boolean }) {
 
 // ---------------------------------------------------------------- Assistente e Tema (já existiam)
 
+/** A IA está ligada no servidor local? `null` enquanto confere. (Nos testes, nunca: o assistente usa o modo simples.) */
+function useEstadoIa(): EstadoIa | null {
+  const [ia, setIa] = useState<EstadoIa | null>(iaPermitida() ? null : { ativa: false })
+  useEffect(() => {
+    if (!iaPermitida()) return
+    let vivo = true
+    void consultarEstadoIa().then((x) => vivo && setIa(x))
+    return () => {
+      vivo = false
+    }
+  }, [])
+  return ia
+}
+
+/** O fólio e as frases sobre onde ficam os dados: com a IA ligada, a conversa e o resumo liberado saem para a Groq. */
+const AVISO_GROQ = 'o assistente envia a conversa e o resumo que você liberou para a Groq'
+
 function AbaAssistente() {
   const { estado, despachar } = useLoja()
   const a = estado.config.assistente
   const mudar = (patch: Partial<typeof a>) => despachar({ tipo: 'config/assistente', patch })
+  const ia = useEstadoIa()
   return (
     <>
       <Aviso tom="info" titulo="Confirmação sempre ligada" descricao="O assistente nunca altera seus dados sem você confirmar. Isso não pode ser desligado." />
+      <Grupo titulo="Inteligência">
+        {ia === null ? (
+          <p className="configuracoes__estado t-corpo-pequeno texto-2">
+            <Icone nome="relogio" tamanho={16} />
+            Conferindo se a IA está ligada…
+          </p>
+        ) : ia.ativa ? (
+          <>
+            <p className="configuracoes__estado t-corpo texto-2">
+              <Icone nome="sucesso" tamanho={16} />
+              IA ligada: Groq{ia.modelo ? <> · <span className="t-numero-p">{ia.modelo}</span></> : null}.
+            </p>
+            <p className="t-corpo-pequeno texto-2">
+              Para responder, o texto da conversa e o resumo do que você liberou acima vão para a Groq. Se a IA falhar, o assistente responde no modo simples.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="configuracoes__estado t-corpo texto-2">
+              <Icone nome="info" tamanho={16} />
+              Modo simples: o assistente entende pedidos diretos (montar o dia, mover tarefas, registrar gastos), sem IA.
+            </p>
+            <p className="t-corpo-pequeno texto-2">Para ligar a IA, ponha a chave da Groq (GROQ_API_KEY) no arquivo .env do projeto e reinicie o servidor.</p>
+          </>
+        )}
+      </Grupo>
       <Grupo titulo="O que o assistente pode ler">
         <Toggle rotulo="Agenda e tarefas" ligado={a.lerAgendaTarefas} aoAlternar={(v) => mudar({ lerAgendaTarefas: v })} />
         <Toggle rotulo="Notas e estudos" ligado={a.lerNotasEstudos} aoAlternar={(v) => mudar({ lerNotasEstudos: v })} />
@@ -244,6 +294,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
   const [confirmarRecomeco, setConfirmarRecomeco] = useState(false)
   const seletor = useRef<HTMLInputElement>(null)
   const guardando = persistenciaAtiva()
+  const ia = useEstadoIa()
   const idMotivo = useId()
   const celular = plataforma === 'celular'
   // Na demonstração "carregando", os módulos ainda não chegaram: exportar agora daria um backup pela metade.
@@ -374,7 +425,9 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       <Grupo titulo="Backup">
         <p className="t-corpo texto-2">
           {guardando
-            ? 'Seus dados ficam guardados neste navegador e continuam aqui quando você volta. Nada vai para um servidor: a sincronização entre aparelhos chega junto com a conta. Até lá, exporte um backup de vez em quando.'
+            ? `Seus dados ficam guardados neste navegador e continuam aqui quando você volta. ${
+                ia?.ativa ? `Nenhum servidor guarda seus dados (só ${AVISO_GROQ}, para responder)` : 'Nada vai para um servidor'
+              }: a sincronização entre aparelhos chega junto com a conta. Até lá, exporte um backup de vez em quando.`
             : 'Nesta visita nada fica guardado (demonstração, aba privada ou armazenamento bloqueado): ao recarregar, o app volta aos dados de exemplo. Exporte um backup para não perder o que fez.'}
         </p>
         <div className={`configuracoes__backup${celular ? ' configuracoes__backup--celular' : ''}`}>

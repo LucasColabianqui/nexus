@@ -103,10 +103,13 @@ export function ocupados(e: Estado, dia: string, agora: Date, ignorar: ReadonlyS
     const agoraMin = paraMinutos(horaMin(agora))
     lista.push({ ini: 0, fim: agoraMin, origem: 'agora', id: 'agora', titulo: 'agora' })
     const correndo = e.tarefas.itens.find((t) => ativa(t) && t.etapa === 'andamento' && t.bloco?.terminaEm)
-    if (correndo?.bloco?.terminaEm) {
+    // O bloco que corre agora ocupa até terminar; um bloco que já terminou (ou a tarefa que a proposta está tirando
+    // daqui) não ocupa nada: senão viraria um intervalo ao contrário ("15:14–14:56").
+    if (correndo?.bloco?.terminaEm && !ignorar.has(correndo.id)) {
       const termina = new Date(correndo.bloco.terminaEm)
-      if (isoData(termina) === dia) {
-        lista.push({ ini: agoraMin, fim: paraMinutos(horaMin(termina)), origem: 'tarefa', id: correndo.id, titulo: correndo.titulo })
+      const fim = paraMinutos(horaMin(termina))
+      if (isoData(termina) === dia && fim > agoraMin) {
+        lista.push({ ini: agoraMin, fim, origem: 'tarefa', id: correndo.id, titulo: correndo.titulo })
       }
     }
   }
