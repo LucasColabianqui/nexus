@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { contarNaoLidos } from '../dados/alertas'
 import { useLoja } from '../dados/loja'
 import { destinosFixos, gruposDeModulos } from '../dados/modulos'
@@ -28,6 +28,7 @@ function ItemNav({ id, rotulo, icone, contagem, ativo, aberto, recolhido, aoNave
       <button
         type="button"
         className={`item-nav${ativo ? ' item-nav--ativo' : ''}${aberto ? ' item-nav--aberto' : ''}`}
+        data-destino={id}
         aria-current={ativo ? 'page' : undefined}
         aria-expanded={aberto}
         aria-label={recolhido ? (contagem ? `${rotulo}, ${contagem}` : rotulo) : undefined}
@@ -60,6 +61,24 @@ export function NavLateral({ ativo, recolhido, sobreposta, assistenteAberto = fa
   // Só os módulos ligados em Configurações > Módulos; um grupo sem nenhum ligado some.
   const grupos = gruposDeModulos.map((g) => ({ ...g, modulos: g.modulos.filter((m) => moduloLigado(estado.config, m.id)) })).filter((g) => g.modulos.length > 0)
   const [fechados, setFechados] = useState<Record<string, boolean>>({})
+  // O nó cobre do item ativo desliza pelo fio, do item de antes até o novo (movimento.css: data-chegou e --de-y).
+  const raiz = useRef<HTMLElement>(null)
+  const ultimoY = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const el = raiz.current?.querySelector<HTMLElement>('.item-nav--ativo')
+    if (!el) {
+      ultimoY.current = null
+      return
+    }
+    const r = el.getBoundingClientRect()
+    const y = r.top + r.height / 2
+    if (ultimoY.current !== null && Math.abs(ultimoY.current - y) > 1) {
+      el.style.setProperty('--de-y', `${Math.round(ultimoY.current - y)}px`)
+      // Dois nomes de animação iguais: trocar entre eles recomeça a animação sem mexer na classe (que é do React).
+      el.dataset.chegou = el.dataset.chegou === 'a' ? 'b' : 'a'
+    }
+    ultimoY.current = y
+  }, [ativo, recolhido, fechados])
   const buscar = () => despachar({ tipo: 'ui/abrirCaptura', modo: 'busca' })
   // Tarefas abertas, contadas dos dados e com o mesmo critério da tela de Tarefas (inclusive no ?estado=vazio).
   const abertas = visiveis(estado.tarefas.itens, estado.demo).filter((t) => t.etapa !== 'concluida').length
@@ -75,7 +94,7 @@ export function NavLateral({ ativo, recolhido, sobreposta, assistenteAberto = fa
     />
   )
   return (
-    <nav className={`nav-lateral${recolhido ? ' nav-lateral--recolhido' : ''}${sobreposta ? ' nav-lateral--sobreposta' : ''}`} aria-label="Navegação principal">
+    <nav ref={raiz} className={`nav-lateral${recolhido ? ' nav-lateral--recolhido' : ''}${sobreposta ? ' nav-lateral--sobreposta' : ''}`} aria-label="Navegação principal">
       <div className="nav-lateral__topo">
         <div className="nav-lateral__marca">
           {recolhido ? <Simbolo /> : <Assinatura />}
@@ -111,7 +130,7 @@ export function NavLateral({ ativo, recolhido, sobreposta, assistenteAberto = fa
                 >
                   <span className="grupo-nav__rotulo">{g.rotulo}</span>
                   <span className="t-numero-p texto-3">{g.modulos.length}</span>
-                  <Icone nome={fechado ? 'chevron-direita' : 'chevron-baixo'} tamanho={16} />
+                  <Icone nome="chevron-baixo" tamanho={16} className={fechado ? 'grupo-nav__seta--fechada' : ''} />
                 </button>
               )}
               {(recolhido || !fechado) && <ul className="nav-lateral__lista">{g.modulos.map(item)}</ul>}
@@ -194,6 +213,7 @@ export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: 
             key={d.id}
             type="button"
             className={`destino${ativoNaBarra === d.id ? ' destino--ativo' : ''}`}
+            data-destino={d.id}
             aria-current={ativoNaBarra === d.id ? 'page' : undefined}
             onClick={() => aoNavegar(d.id)}
           >

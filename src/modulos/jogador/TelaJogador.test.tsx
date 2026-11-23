@@ -33,7 +33,8 @@ describe('tela do Jogador', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Jogador' })).toBeTruthy()
     expect(screen.getByText('Semana 47: o Nó segura a terça.')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Nível 7 · o Nó está firme' })).toBeTruthy()
-    expect(screen.getByText('1.240 XP · faltam 260 · sequência de 6 dias')).toBeTruthy()
+    // O número do XP fica num <span> à parte (a entrada do Jogador conta ele do zero): a frase é o texto do parágrafo.
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === '1.240 XP · faltam 260 · sequência de 6 dias')).toBeTruthy()
     expect(fracao()).toBe('1.240 de 1.500 XP')
 
     const trilha = screen.getByRole('region', { name: 'Trilha de nível' })

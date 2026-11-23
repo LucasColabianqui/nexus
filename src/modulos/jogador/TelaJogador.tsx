@@ -8,6 +8,8 @@ import { useAgora } from '../../dados/relogio'
 import type { Ponto } from '../../ponto'
 import { useRota } from '../../rotas'
 import { PainelJogador } from './PainelJogador'
+import { historicoDoXp } from './historico'
+import { conquistas } from '../../momentos/regras'
 import './jogador.css'
 
 /** O Jogador (#/jogador): XP e nível calculados do que já aconteceu nos outros módulos. */
@@ -30,7 +32,8 @@ export function TelaJogador({ ponto }: { ponto: Ponto }) {
   if (estado.demo === 'carregando') {
     return <JogadorCarregando key={tentativa} plataforma={plataforma} aoTentarDeNovo={() => setTentativa((n) => n + 1)} />
   }
-  return <PainelJogador leitura={lerJogador(estado, agora)} plataforma={plataforma} aoVerTarefas={() => ir('tarefas')} />
+  const l = lerJogador(estado, agora)
+  return <PainelJogador leitura={l} plataforma={plataforma} aoVerTarefas={() => ir('tarefas')} conquistas={conquistas(l, estado)} historico={historicoDoXp(l, estado)} />
 }
 
 type FaseEspera = 'inicio' | 'esqueleto' | 'demorou'

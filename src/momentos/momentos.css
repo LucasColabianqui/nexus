@@ -1,0 +1,96 @@
+/* Momentos de recompensa (Momentos.tsx). O movimento é do GSAP; aqui ficam o desenho e o lugar de cada um. */
+
+/* 1, pequeno: "+10 XP" que sobe do item Jogador do menu. */
+.momento-xp {
+  position: fixed;
+  z-index: 60;
+  padding: 2px var(--espaco-8);
+  border: var(--traco-fino) solid color-mix(in srgb, var(--marca-acento) 40%, transparent);
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+  color: var(--marca-acento);
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+
+/* 2, médio: cartão no topo, centralizado no conteúdo. */
+.momento {
+  position: fixed;
+  top: var(--espaco-16);
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  width: min(420px, calc(100vw - 32px));
+  padding: var(--espaco-12) var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+  translate: -50% 0;
+  cursor: pointer;
+}
+.momento__fio {
+  flex: none;
+  overflow: visible;
+}
+.momento__fio-linha {
+  fill: none;
+  stroke: var(--marca-acento);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.momento__fio-no {
+  fill: var(--marca-acento);
+}
+.momento__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+/* 3, grande: subir de nível. */
+.nivel-novo__corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-12);
+  padding-bottom: var(--espaco-8);
+  text-align: center;
+}
+.nivel-novo__palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+}
+.nivel-novo__no {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+/* Ondas cobre que se abrem atrás do Nó (o GSAP faz elas crescerem e sumirem). */
+.nivel-novo__onda {
+  position: absolute;
+  inset: 22px;
+  border: var(--traco-fio) solid color-mix(in srgb, var(--marca-acento) 55%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 1.35;
+}
+.nivel-novo__numero {
+  color: var(--texto-1);
+}
+.nivel-novo__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-16);
+}

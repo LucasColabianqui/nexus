@@ -8,24 +8,38 @@ import './toasts.css'
 const ICONE: Record<Toast['tom'], string> = { neutro: 'info', sucesso: 'sucesso', alerta: 'alerta', perigo: 'erro' }
 
 /** Fica 6 s (10 s com ação), pausa com ponteiro ou foco; erro nunca some sozinho. */
+/** Tempo da saída (desce e some, ver movimento.css); sem animação possível, sai na hora. */
+const SAIDA_MS = 200
+const semMovimento = () => typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 function UmToast({ toast }: { toast: Toast }) {
   const { despachar } = useLoja()
   const [pausado, setPausado] = useState(false)
+  const [saindo, setSaindo] = useState(false)
   const restante = useRef(toast.acao ? 10_000 : 6_000)
+  const remover = () => despachar({ tipo: 'ui/removerToast', id: toast.id })
+  /** Some com a saída (200 ms) e então sai do estado. */
+  const sair = () => {
+    if (semMovimento()) return remover()
+    setSaindo(true)
+    window.setTimeout(remover, SAIDA_MS)
+  }
 
   useEffect(() => {
-    if (pausado || toast.tom === 'perigo') return
+    if (pausado || saindo || toast.tom === 'perigo') return
     const inicio = Date.now()
-    const t = window.setTimeout(() => despachar({ tipo: 'ui/removerToast', id: toast.id }), restante.current)
+    const t = window.setTimeout(sair, restante.current)
     return () => {
       window.clearTimeout(t)
       restante.current -= Date.now() - inicio
     }
-  }, [pausado, toast, despachar])
+    // sair só usa o despachar e o id do toast, que já estão aqui.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pausado, saindo, toast, despachar])
 
   return (
     <div
-      className={`toast toast--${toast.tom}`}
+      className={`toast toast--${toast.tom}${saindo ? ' toast--saindo' : ''}`}
       onPointerEnter={() => setPausado(true)}
       onPointerLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
@@ -39,13 +53,13 @@ function UmToast({ toast }: { toast: Toast }) {
           className="toast__acao t-rotulo"
           onClick={() => {
             despachar(toast.acao!.despachar)
-            despachar({ tipo: 'ui/removerToast', id: toast.id })
+            sair()
           }}
         >
           {toast.acao.rotulo}
         </button>
       )}
-      <BotaoIcone icone="fechar" rotulo="Fechar aviso" onClick={() => despachar({ tipo: 'ui/removerToast', id: toast.id })} />
+      <BotaoIcone icone="fechar" rotulo="Fechar aviso" onClick={sair} />
     </div>
   )
 }

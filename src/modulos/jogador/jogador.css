@@ -17,6 +17,71 @@
 .jogador__no {
   flex: none;
 }
+/* O Nó em 3D: um pouco maior que o SVG, e o canvas não pega a rolagem da página. */
+.jogador__no--3d {
+  display: grid;
+  place-items: center;
+}
+.no-3d canvas {
+  touch-action: pan-y;
+}
+
+/*
+ * O Jogador é a tela mais viva do app (a entrada é do GSAP, em PainelJogador): aqui ficam os loops leves que seguem
+ * depois dela, só com "reduzir movimento" desligado.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Um brilho passa pela barra de XP de tempos em tempos. */
+  .jogador__nivel .progresso-barra__trilho {
+    position: relative;
+    overflow: hidden;
+  }
+  .jogador__nivel .progresso-barra__cheio {
+    position: relative;
+    overflow: hidden;
+  }
+  .jogador__nivel .progresso-barra__cheio::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, white 55%, transparent) 50%, transparent 80%);
+    translate: -100% 0;
+    animation: jogador-brilho 3.6s ease-in-out 1.6s infinite;
+  }
+  /* O nível de agora pulsa na trilha. */
+  .trilha__passo--agora .no--agora {
+    animation: jogador-pulso 2.2s ease-in-out infinite;
+  }
+  /* Missão: a linha desliza um pouco no hover; a feita tem o nó cheio. */
+  @media (hover: hover) {
+    .missoes__lista > li {
+      transition: translate 160ms var(--mov-saida);
+    }
+    .missoes__lista > li:hover {
+      translate: 4px 0;
+    }
+  }
+}
+@keyframes jogador-brilho {
+  0% {
+    translate: -100% 0;
+  }
+  45%,
+  100% {
+    translate: 100% 0;
+  }
+}
+@keyframes jogador-pulso {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--marca-acento) 0%, transparent);
+    scale: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--marca-acento) 20%, transparent);
+    scale: 1.08;
+  }
+}
 .jogador__nivel {
   display: flex;
   flex: 1;
@@ -178,4 +243,164 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--espaco-32);
+}
+
+/* ---------------------------------------------------------------- atributos: o número e um fio de 10 nós */
+.atributo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.atributo .cartao-numero {
+  padding-bottom: calc(var(--espaco-16) + 10px);
+}
+.atributo__fio {
+  position: absolute;
+  right: var(--espaco-16);
+  bottom: var(--espaco-12);
+  left: var(--espaco-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+/* O fio passa por trás dos nós. */
+.atributo__fio::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--traco-fino);
+  background: var(--borda-sutil);
+}
+.atributo__no {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--fundo-superficie);
+}
+.atributo__no--aceso {
+  border-color: var(--marca-acento);
+  background: var(--marca-acento);
+}
+
+/* ---------------------------------------------------------------- conquistas */
+.conquistas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.conquistas__lista {
+  display: flex;
+  flex-direction: column;
+}
+.conquista {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 52px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border-radius: var(--raio-md);
+  outline: none;
+}
+.conquista:focus-visible {
+  box-shadow: var(--anel-foco);
+}
+.conquista:hover {
+  background: var(--fundo-superficie-2);
+}
+.conquista__no {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: var(--traco-fio) dashed var(--borda-forte);
+  border-radius: 50%;
+}
+.conquista--alcancada .conquista__no {
+  border: var(--traco-fio) solid var(--marca-acento);
+  background: radial-gradient(circle, var(--marca-acento) 0 3.5px, var(--fundo-app) 4px);
+}
+.conquista:not(.conquista--alcancada) .conquista__texto .t-corpo-forte {
+  color: var(--texto-2);
+}
+.conquista__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.conquista__falta {
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- histórico de evolução (no fio) */
+.historico__lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--espaco-16);
+}
+.historico__lista::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: calc(var(--espaco-16) + 3.5px);
+  width: var(--traco-fino);
+  background: var(--borda-sutil);
+}
+.historico__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 48px;
+  padding: var(--espaco-4) 0;
+}
+.historico__no {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+  box-shadow: 0 0 0 3px var(--fundo-app);
+}
+.historico__item--perdeu .historico__no {
+  background: var(--estado-perigo);
+}
+.historico__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.historico__texto > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.historico__xp {
+  flex: none;
+  color: var(--marca-acento);
+}
+.historico__item--perdeu .historico__xp {
+  color: var(--estado-perigo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Os nós do atributo acendem em fila ao abrir. */
+  .atributo__no--aceso {
+    animation: mov-estalo 420ms var(--mov-mola) backwards;
+    animation-delay: calc(700ms + var(--i) * 45ms);
+  }
+  /* A conquista alcançada brilha devagar; a que falta, não se mexe. */
+  .conquista--alcancada .conquista__no {
+    transition: scale 200ms var(--mov-mola);
+  }
+  .conquista--alcancada:hover .conquista__no {
+    scale: 1.25;
+  }
 }

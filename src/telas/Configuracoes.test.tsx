@@ -125,7 +125,8 @@ describe('Módulos', () => {
       expect(loja.estado.ui.toasts).toHaveLength(1)
       act(() => vi.advanceTimersByTime(9_000))
       expect(screen.getByRole('button', { name: 'Desfazer' })).toBeTruthy()
-      act(() => vi.advanceTimersByTime(1_100))
+      // Os 10 s e mais os 0,2 s da saída (o toast desce e some antes de sair do estado).
+      act(() => vi.advanceTimersByTime(1_300))
       expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull()
     } finally {
       vi.useRealTimers()

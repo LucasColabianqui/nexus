@@ -1,0 +1,388 @@
+/*
+ * Movimento do app (Fio do Dia): curto, calmo e com propósito. O que entra sobe um pouco e aparece; o que se completa
+ * dá um pequeno "estalo" de mola; o que mede (barras) enche. Nada fica em loop fora do Jogador e do repouso do
+ * assistente. Tudo só com "reduzir movimento" desligado.
+ *
+ * Seguindo as skills de animação (Motion: CSS para entradas e trocas de estado simples; molas como linear()):
+ * - anima só opacidade e as propriedades separadas `translate` e `scale` (nunca `transform`), para não brigar com o que
+ *   já usa transform (o arraste do Kanban, o modal centralizado, o GSAP do Jogador);
+ * - preenchimento `backwards`: depois de entrar, o elemento fica livre (nada de estilo preso no fim).
+ */
+:root {
+  --mov-rapido: 160ms;
+  --mov-medio: 260ms;
+  --mov-lento: 600ms;
+  --mov-saida: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Mola com um leve passo além (≈ spring de 0,35 s, bounce 0,3), amostrada em linear(). */
+  --mov-mola: linear(0, 0.06 3%, 0.24 8%, 0.62 17%, 0.92 26%, 1.06 34%, 1.1 40%, 1.08 46%, 1.03 55%, 1 66%, 0.99 78%, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------------------------------------------------------------- a página entra */
+  .moldura__conteudo > :is(.hoje, .tarefas, .agenda, .estudos, .financas, .jogador, .configuracoes, .alertas, .mais) {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+
+  /* ---------------------------------------------------------------- listas em fila (as 10 primeiras linhas) */
+  .para-hoje__lista > li,
+  .kanban-coluna__lista > li:not(.kanban-cartao-vaga),
+  .materiais__fila > li,
+  .linha-material {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+  :is(.para-hoje__lista, .kanban-coluna__lista, .materiais__fila) > li:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  :is(.para-hoje__lista, .kanban-coluna__lista, .materiais__fila) > li:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  :is(.para-hoje__lista, .kanban-coluna__lista, .materiais__fila) > li:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  :is(.para-hoje__lista, .kanban-coluna__lista, .materiais__fila) > li:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  :is(.para-hoje__lista, .kanban-coluna__lista, .materiais__fila) > li:nth-child(n + 6) {
+    animation-delay: 150ms;
+  }
+
+  /* ---------------------------------------------------------------- o nó: concluir dá um estalo de mola */
+  .no--feito {
+    animation: mov-estalo 420ms var(--mov-mola);
+  }
+  /* O nó do agora respira devagar: é o único ponto vivo da tela. */
+  .agora .no--agora {
+    animation: mov-respira 2.8s ease-in-out infinite;
+  }
+
+  /* ---------------------------------------------------------------- barras enchem ao aparecer (no Jogador, quem enche é o GSAP) */
+  .progresso-barra__cheio {
+    transition: width var(--mov-lento) var(--mov-saida);
+  }
+  :not(.jogador__nivel) > .progresso-barra > .progresso-barra__trilho > .progresso-barra__cheio {
+    transform-origin: left center;
+    animation: mov-enche var(--mov-lento) var(--mov-saida) backwards;
+  }
+
+  /* ---------------------------------------------------------------- avisos que chegam */
+  .toast {
+    animation: mov-sobe var(--mov-medio) var(--mov-mola) backwards;
+  }
+  /* Modal e folha abrem E fecham com movimento (@starting-style + display/overlay discretos). */
+  .sobreposicao {
+    transition:
+      opacity var(--mov-medio) var(--mov-saida),
+      scale var(--mov-medio) var(--mov-saida),
+      translate 320ms var(--mov-saida),
+      overlay var(--mov-medio) allow-discrete,
+      display var(--mov-medio) allow-discrete;
+  }
+  .sobreposicao:not([open]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+  .sobreposicao--folha:not([open]) {
+    translate: 0 48px;
+    scale: 1;
+  }
+  .sobreposicao::backdrop {
+    transition:
+      opacity var(--mov-medio) ease-out,
+      overlay var(--mov-medio) allow-discrete,
+      display var(--mov-medio) allow-discrete;
+  }
+  .sobreposicao:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .sobreposicao[open] {
+      opacity: 0;
+      scale: 0.97;
+    }
+    .sobreposicao--folha[open] {
+      translate: 0 48px;
+      scale: 1;
+    }
+    .sobreposicao[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Toast que sai (fechar, Desfazer ou o tempo acabou): desce e some antes de sair do estado. */
+  .toast--saindo {
+    animation: mov-desce 200ms var(--mov-saida) forwards;
+    pointer-events: none;
+  }
+
+  /* Menu: o nó cobre desliza pelo fio do item de antes até o novo (--de-y vem do NavLateral). */
+  .item-nav--ativo[data-chegou='a']::before {
+    animation: mov-nav-a 380ms var(--mov-mola);
+  }
+  .item-nav--ativo[data-chegou='b']::before {
+    animation: mov-nav-b 380ms var(--mov-mola);
+  }
+  /* Grupo do menu que abre: os itens descem em fila; a seta gira. */
+  .nav-lateral__grupo > .nav-lateral__lista > li {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+  .nav-lateral__grupo > .nav-lateral__lista > li:nth-child(2) {
+    animation-delay: 25ms;
+  }
+  .nav-lateral__grupo > .nav-lateral__lista > li:nth-child(n + 3) {
+    animation-delay: 50ms;
+  }
+  .grupo-nav .icone {
+    transition: rotate var(--mov-rapido) var(--mov-saida);
+  }
+  .aviso {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+
+  /* ---------------------------------------------------------------- toques: o botão afunda um pouco ao apertar */
+  .botao:not(:disabled):active,
+  .chip:not(:disabled):active .chip__pilula {
+    scale: 0.97;
+  }
+  .botao,
+  .chip__pilula {
+    transition-property: background-color, border-color, color, box-shadow, scale;
+    transition-duration: var(--mov-rapido);
+  }
+
+  /* ---------------------------------------------------------------- cartões que se pode pegar sobem um pouco no hover */
+  @media (hover: hover) {
+    .kanban-cartao:not(.kanban-cartao--arrastando),
+    .item-organizar,
+    .cartao-numero {
+      transition:
+        translate var(--mov-rapido) var(--mov-saida),
+        scale var(--mov-rapido) var(--mov-saida),
+        box-shadow var(--mov-rapido) var(--mov-saida);
+    }
+    .kanban-cartao:not(.kanban-cartao--arrastando):hover,
+    .jogador .cartao-numero:hover {
+      translate: 0 -2px;
+      box-shadow: var(--elevacao-flutuante);
+    }
+  }
+}
+
+@keyframes mov-entra {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes mov-sobe {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes mov-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mov-desce {
+  to {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes mov-nav-a {
+  from {
+    translate: 0 var(--de-y, 0);
+  }
+}
+@keyframes mov-nav-b {
+  from {
+    translate: 0 var(--de-y, 0);
+  }
+}
+@keyframes mov-estalo {
+  from {
+    scale: 0.55;
+  }
+}
+@keyframes mov-respira {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--marca-acento) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--marca-acento) 18%, transparent);
+  }
+}
+@keyframes mov-enche {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ---------------------------------------------------------------- Hoje (segunda etapa) */
+@media (prefers-reduced-motion: no-preference) {
+  /* O fio do dia avança deslizando; ao abrir, sai do zero. */
+  .fio-do-dia__cheio {
+    transition: scale var(--mov-lento) var(--mov-saida);
+  }
+  .fio-do-dia__no {
+    transition: translate var(--mov-lento) var(--mov-saida);
+  }
+  @starting-style {
+    .fio-do-dia__cheio {
+      scale: 0 1;
+    }
+    .fio-do-dia__no {
+      translate: 0 0;
+    }
+  }
+  /* Completo: o nó dá dois pulsos e assenta. */
+  .fio-do-dia--completo .fio-do-dia__no {
+    animation: mov-pulso-completo 1.2s var(--mov-saida) 2 both;
+  }
+  /* A tarefa do Agora que chega (depois de concluir ou adiar a anterior). */
+  .agora {
+    animation: mov-entra 320ms var(--mov-saida) backwards;
+  }
+  /* "Tudo feito por hoje": o nó feito chega com mola e o fio se desenha até ele. */
+  .estado-vazio--concluido .no {
+    animation: mov-estalo 600ms var(--mov-mola) 120ms backwards;
+  }
+  .estado-vazio--concluido .estado-vazio__seg {
+    transform-origin: center top;
+    animation: mov-desenha-v 420ms var(--mov-saida) backwards;
+  }
+}
+@keyframes mov-pulso-completo {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--fundo-app),
+      0 0 0 2px color-mix(in srgb, var(--marca-acento) 45%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--fundo-app),
+      0 0 0 12px color-mix(in srgb, var(--marca-acento) 0%, transparent);
+  }
+}
+@keyframes mov-desenha-v {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Kanban (segunda etapa) */
+@media (prefers-reduced-motion: no-preference) {
+  /* Levantado, o cartão cresce um pouco (a inclinação vem do arraste, em rotate). */
+  .kanban-cartao {
+    transition: scale var(--mov-rapido) var(--mov-saida);
+  }
+  .kanban-cartao--arrastando {
+    scale: 1.03;
+  }
+  /* Apertar um cartão (antes de virar arraste) afunda um pouco: dá para sentir que ele foi pego. */
+  .kanban-cartao:not(.kanban-cartao--arrastando):active {
+    scale: 0.985;
+  }
+  /* A coluna que recebe o cartão respira enquanto ele está por cima. */
+  .kanban-coluna--alvo {
+    animation: mov-alvo 1.4s ease-in-out infinite;
+  }
+  /* A vaga do cartão aparece com o tracejado "desenhando". */
+  .kanban-cartao-vaga {
+    animation: mov-aparece var(--mov-rapido) ease-out backwards;
+  }
+  /* Concluída pelo arraste: a borda acende em verde por um instante. */
+  .kanban-cartao[data-concluiu='a'] {
+    animation: mov-concluiu-a 900ms var(--mov-saida);
+  }
+  .kanban-cartao[data-concluiu='b'] {
+    animation: mov-concluiu-b 900ms var(--mov-saida);
+  }
+  /* Prioridade alta: o nó cobre pulsa devagar (só nos cartões abertos). */
+  .kanban-cartao__prioridade-no {
+    animation: mov-prioridade 2.4s ease-in-out infinite;
+  }
+}
+@keyframes mov-alvo {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 var(--traco-fio) var(--borda-forte);
+  }
+  50% {
+    box-shadow: inset 0 0 0 var(--traco-fio) var(--marca-acento);
+  }
+}
+@keyframes mov-concluiu-a {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--estado-sucesso) 45%, transparent);
+  }
+}
+@keyframes mov-concluiu-b {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--estado-sucesso) 45%, transparent);
+  }
+}
+@keyframes mov-prioridade {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--marca-acento) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca-acento) 22%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------- Materiais (segunda etapa) */
+@media (prefers-reduced-motion: no-preference) {
+  /* A estrela acende com cor (o estalo é do GSAP, no clique). */
+  .linha-material__estrela {
+    transition: color var(--mov-rapido) var(--mov-saida);
+  }
+  .linha-material__estrela svg {
+    transition: fill var(--mov-rapido) var(--mov-saida);
+  }
+  /* A prévia do material abre com um zoom curto. */
+  .detalhe-material__imagem,
+  .detalhe-material__pdf,
+  .detalhe-material__sem-previa {
+    animation: mov-previa 360ms var(--mov-saida) backwards;
+  }
+  /* Os títulos dos grupos entram junto com as linhas. */
+  .materiais__grupo-titulo {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+  /* A sugestão escolhida: o motivo aparece deslizando. */
+  .item-organizar__motivos li {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) backwards;
+  }
+}
+@keyframes mov-previa {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* ---------------------------------------------------------------- momentos: o item Jogador do menu pulsa quando entra XP */
+@media (prefers-reduced-motion: no-preference) {
+  [data-destino][data-ganhou='a'] .icone {
+    animation: mov-ganhou-a 700ms var(--mov-mola);
+  }
+  [data-destino][data-ganhou='b'] .icone {
+    animation: mov-ganhou-b 700ms var(--mov-mola);
+  }
+}
+@keyframes mov-ganhou-a {
+  30% {
+    scale: 1.25;
+    color: var(--marca-acento);
+  }
+}
+@keyframes mov-ganhou-b {
+  30% {
+    scale: 1.25;
+    color: var(--marca-acento);
+  }
+}

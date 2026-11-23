@@ -58,7 +58,7 @@ interface PropsLinha {
 export function LinhaTarefa({ tarefa, numero, fio, aoAlternar }: PropsLinha) {
   const { feita } = tarefa
   return (
-    <li className={`tarefa${feita ? ' tarefa--feita' : ''}`}>
+    <li className={`tarefa${feita ? ' tarefa--feita' : ''}`} data-id={tarefa.id}>
       <Calha fio={fio}>
         <NoAcao
           estado={feita ? 'feito' : 'proximo'}

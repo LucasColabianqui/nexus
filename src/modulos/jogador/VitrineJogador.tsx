@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Botao } from '../../componentes/Botao'
+import { MomentoNaTela } from '../../momentos/Momentos'
+import type { Momento } from '../../momentos/regras'
 import { plataformaDe, type Plataforma } from '../../componentes/plataforma'
 import { instante } from '../../dados/formato'
 import { lerJogador } from '../../dados/jogador'
@@ -39,6 +42,12 @@ export function VitrineJogador({ ponto }: { ponto: Ponto }) {
 
   return (
     <div className="vitrine-jogador">
+      <Caso
+        titulo="Momentos de recompensa"
+        nota="Cada um do tamanho da importância (docs/MOVIMENTO.md): o XP sobe do item Jogador do menu; meta do dia, missões, conquista e recorde vêm num cartão no topo; subir de nível mostra o Nó no meio da tela."
+      >
+        <MomentosDeTeste />
+      </Caso>
       <Caso titulo="Semana cheia" nota="Os dados de exemplo (Figma, página 05): nível 7 com 1.240 de 1.500 XP, 2 de 4 missões e o resumo de Física atrasado.">
         {painel(cheio)}
       </Caso>
@@ -70,6 +79,37 @@ export function VitrineJogador({ ponto }: { ponto: Ponto }) {
           <ONo tamanho={48} />
         </div>
       </Caso>
+    </div>
+  )
+}
+
+const EXEMPLOS: Momento[] = [
+  { id: 'v-xp', tipo: 'xp', importancia: 1, titulo: '+10 XP', xp: 10 },
+  { id: 'v-dia', tipo: 'meta-do-dia', importancia: 2, titulo: 'Tudo feito por hoje', descricao: 'As 7 tarefas do dia estão concluídas.' },
+  { id: 'v-conquista', tipo: 'conquista', importancia: 2, titulo: 'Conquista: Foco em blocos', descricao: 'Ela fica na aba Jogador.' },
+  { id: 'v-recorde', tipo: 'recorde', importancia: 2, titulo: 'Novo recorde: 8 dias seguidos', descricao: 'A maior sequência de dias com XP até agora.' },
+  { id: 'v-nivel', tipo: 'nivel', importancia: 3, titulo: 'Nível 8', descricao: 'O Nó ficou mais forte. O XP do próximo nível começa agora.', nivel: 8 },
+]
+
+/** Botões que mostram cada momento (só na vitrine). */
+function MomentosDeTeste() {
+  const [atual, setAtual] = useState<Momento | null>(null)
+  const [n, setN] = useState(0)
+  return (
+    <div className="vitrine-jogador__nos">
+      {EXEMPLOS.map((m) => (
+        <Botao
+          key={m.id}
+          tipo="secundario"
+          onClick={() => {
+            setN((x) => x + 1)
+            setAtual(m)
+          }}
+        >
+          {m.titulo}
+        </Botao>
+      ))}
+      {atual && <MomentoNaTela key={`${atual.id}-${n}`} momento={atual} aoAcabar={() => setAtual(null)} />}
     </div>
   )
 }

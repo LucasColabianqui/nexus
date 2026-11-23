@@ -24,6 +24,7 @@ import { TelaAgenda } from './modulos/agenda/TelaAgenda'
 import { TelaAlertas } from './modulos/alertas/TelaAlertas'
 import { TelaEstudos } from './modulos/estudos/TelaEstudos'
 import { VigiaPomodoro } from './modulos/estudos/pomodoro'
+import { VigiaMomentos } from './momentos/Momentos'
 import { cofre, limparMarcados } from './modulos/estudos/materiais/cofre'
 import { TelaFinancas } from './modulos/financas/TelaFinancas'
 import { TelaJogador } from './modulos/jogador/TelaJogador'
@@ -187,6 +188,8 @@ function Rotas() {
     <Moldura ponto={ponto} ativo={tela} aoNavegar={(id) => ir(id)}>
       {/* O Pomodoro avisa o fim do bloco em qualquer tela, não só em Estudos. */}
       <VigiaPomodoro />
+      {/* Os momentos de recompensa (XP, meta do dia, missões, conquistas, nível) valem em qualquer tela. */}
+      <VigiaMomentos />
       {conteudo}
     </Moldura>
   )

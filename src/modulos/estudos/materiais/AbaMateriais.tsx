@@ -29,6 +29,7 @@ import { ACEITOS, aceito, lerDetalhes, LIMITE_BYTES } from './ler'
 import { aulaNoInstante, palavras, sugerirMaterias, tipoProvavel, vocabulario, type Sugestao } from './sugerir'
 import { consultarEstadoIa, iaPermitida } from '../../../assistente/ia/cliente'
 import { pedirSugestaoMaterial } from '../../../assistente/ia/materiais'
+import { estalo, sairAntes } from '../../../componentes/movimento'
 import './materiais.css'
 
 type Agrupar = 'materia' | 'data'
@@ -368,16 +369,24 @@ function ItemOrganizar({ material: m, sugestoes, lendoIa, materias, plataforma, 
   const escolhida = sugestoes.find((x) => x.materiaId === materiaId)
   const nomeMateria = (id: string) => materias.find((x) => x.id === id)?.nome ?? ''
 
+  const cartao = useRef<HTMLLIElement>(null)
   const organizar = () => {
     if (!materiaId) return setErro('Escolha a matéria.')
     const antes: Acao = { tipo: 'estudos/editarMaterial', id: m.id, mudancas: { materiaId: undefined, dataAula: m.dataAula, assunto: m.assunto, tipo: m.tipo } }
-    despachar({ tipo: 'estudos/editarMaterial', id: m.id, mudancas: { materiaId, dataAula: dataAula || undefined, tipo, assunto: assunto.trim() || undefined } })
-    toast(despachar, `“${m.nome}” organizado em ${nomeMateria(materiaId)}.`, antes)
+    // O cartão sai da fila (encolhe) e o material aparece na lista organizada (que entra com a fila de movimento.css).
+    sairAntes(
+      cartao.current,
+      () => {
+        despachar({ tipo: 'estudos/editarMaterial', id: m.id, mudancas: { materiaId, dataAula: dataAula || undefined, tipo, assunto: assunto.trim() || undefined } })
+        toast(despachar, `“${m.nome}” organizado em ${nomeMateria(materiaId)}.`, antes)
+      },
+      'encolher',
+    )
   }
 
   const familia = familiaDe(m)
   return (
-    <li className="item-organizar" aria-labelledby={idTitulo}>
+    <li className="item-organizar" aria-labelledby={idTitulo} ref={cartao}>
       <div className="item-organizar__topo">
         <span className="materiais__icone" aria-hidden="true">
           <Icone nome={ICONE_FAMILIA[familia]} />
@@ -574,7 +583,7 @@ function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir 
         </div>
       ) : (
         grupos.map((g) => (
-          <div key={g.chave} className="materiais__grupo">
+          <div key={`${agrupar}-${materiaId}-${tipo}-${favoritos}-${g.chave}`} className="materiais__grupo">
             <h3 className="materiais__grupo-titulo t-rotulo texto-2">
               {g.titulo}
               <span className="t-numero-p texto-3">{g.itens.length}</span>
@@ -609,7 +618,10 @@ function LinhaMaterial({ material: m, contexto, aoAbrir, aoFavoritar }: { materi
         rotulo={m.favorito ? `Tirar ${m.nome} dos favoritos` : `Favoritar ${m.nome}`}
         aria-pressed={!!m.favorito}
         className={`linha-material__estrela${m.favorito ? ' linha-material__estrela--ligada' : ''}`}
-        onClick={aoFavoritar}
+        onClick={(ev) => {
+          if (!m.favorito) estalo(ev.currentTarget.querySelector('.icone'), 1.4)
+          aoFavoritar()
+        }}
       />
     </li>
   )

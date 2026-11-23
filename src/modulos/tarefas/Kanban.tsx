@@ -9,6 +9,8 @@ import { atraso, dataCurta } from '../../dados/formato'
 import type { EtapaTarefa, Tarefa } from '../../dados/tarefas'
 import { diasDeAtraso, eloDe, ETAPAS, NO_DA_ETAPA, NOME_ETAPA, porEtapa } from './dados'
 import { Menu } from './Menu'
+import gsap from 'gsap'
+import { sairAntes, semMovimento } from '../../componentes/movimento'
 
 /** Distância (px) que o ponteiro anda antes de virar arraste: abaixo disso é clique. */
 const LIMIAR_ARRASTE = 6
@@ -44,11 +46,22 @@ interface PropsCartao {
 export function CartaoKanban({ tarefa: t, hoje, arrastando, celular, refAbrir, aoMover, aoRemover, arraste }: PropsCartao) {
   const dias = diasDeAtraso(t, hoje)
   return (
-    <li className={`kanban-cartao${dias ? ' kanban-cartao--atrasado' : ''}${arrastando ? ' kanban-cartao--arrastando' : ''}`} data-tarefa={t.id} {...arraste}>
+    <li
+      className={`kanban-cartao${dias ? ' kanban-cartao--atrasado' : ''}${t.prioridade === 'alta' && t.etapa !== 'concluida' ? ' kanban-cartao--alta' : ''}${arrastando ? ' kanban-cartao--arrastando' : ''}`}
+      data-tarefa={t.id}
+      {...arraste}
+    >
       <a ref={refAbrir} href={`#/tarefas/${encodeURIComponent(t.id)}`} className="kanban-cartao__abrir" draggable={false} onDragStart={(ev) => ev.preventDefault()}>
         <span className="kanban-cartao__titulo t-corpo-forte">{t.titulo}</span>
         <span className="kanban-cartao__meta">
           <Elo>{eloDe(t)}</Elo>
+          {t.prioridade === 'alta' && t.etapa !== 'concluida' && (
+            <span className="kanban-cartao__prioridade t-legenda">
+              <span className="kanban-cartao__prioridade-no" aria-hidden="true" />
+              Alta
+              <span className="visualmente-oculto"> prioridade</span>
+            </span>
+          )}
           {t.prazo && (
             <span className="t-numero-p texto-2">
               <span className="visualmente-oculto">prazo </span>
@@ -248,6 +261,17 @@ interface Arraste {
   y0: number
   ativo: boolean
   timer?: number
+  /** Último x do ponteiro e a inclinação atual (o cartão pende para o lado do movimento). */
+  xAntes?: number
+  giro?: number
+}
+
+/** O cartão que acabou de ser solto: de onde ele "voa" até o lugar dele (GSAP, no próximo render). */
+interface Voo {
+  id: string
+  de: DOMRect
+  giro: number
+  concluiu: boolean
 }
 
 /**
@@ -273,6 +297,37 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
   const suprimirClique = useRef(false)
   const [arrastandoId, setArrastandoId] = useState<string | null>(null)
   const [alturaArraste, setAlturaArraste] = useState(0)
+  const voo = useRef<Voo | null>(null)
+  // Depois de soltar: o cartão sai de onde foi solto e assenta no lugar novo (ou volta ao de antes), sem pular.
+  useLayoutEffect(() => {
+    const v = voo.current
+    if (!v) return
+    voo.current = null
+    const el = quadro.current?.querySelector<HTMLElement>(`[data-tarefa="${CSS.escape(v.id)}"]`)
+    if (!el || semMovimento()) return
+    const r = el.getBoundingClientRect()
+    // A entrada em fila da lista (movimento.css) não roda neste: ele já está na tela, só mudou de lugar.
+    el.style.animation = 'none'
+    gsap.fromTo(
+      el,
+      { x: v.de.left - r.left, y: v.de.top - r.top, rotate: v.giro, scale: 1.03 },
+      {
+        x: 0,
+        y: 0,
+        rotate: 0,
+        scale: 1,
+        duration: 0.42,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        onComplete: () => {
+          el.style.animation = ''
+          if (!v.concluiu) return
+          // Concluída: um brilho verde rápido na borda (movimento.css).
+          el.dataset.concluiu = el.dataset.concluiu === 'a' ? 'b' : 'a'
+        },
+      },
+    )
+  })
   const [alvo, setAlvo] = useState<EtapaTarefa | null>(null)
   const [anuncio, setAnuncio] = useState('')
   const cartoes = useRef(new Map<string, HTMLAnchorElement>())
@@ -307,7 +362,7 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
     const a = arraste.current
     if (a) {
       window.clearTimeout(a.timer)
-      for (const k of ['transform', 'position', 'left', 'top', 'width', 'margin'] as const) a.el.style[k] = ''
+      for (const k of ['transform', 'position', 'left', 'top', 'width', 'margin', 'rotate'] as const) a.el.style[k] = ''
       try {
         if (a.el.hasPointerCapture?.(a.pointerId)) a.el.releasePointerCapture(a.pointerId)
       } catch {
@@ -424,6 +479,13 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
               else if (ev.clientX > r.right - 48) q.scrollLeft += 16
             }
             a.el.style.transform = `translate(${dx}px, ${dy}px)`
+            // O cartão pende um pouco para o lado em que anda (até 5°) e volta a ficar reto quando para.
+            if (!semMovimento()) {
+              const vx = ev.clientX - (a.xAntes ?? ev.clientX)
+              a.xAntes = ev.clientX
+              a.giro = Math.max(-5, Math.min(5, (a.giro ?? 0) * 0.7 + vx * 0.35))
+              a.el.style.rotate = `${a.giro.toFixed(2)}deg`
+            }
             const sob = etapaSob(ev.clientX, ev.clientY, a.el)
             // Perto do topo ou do pé da coluna sob o ponteiro, a lista dela rola.
             const lista = sob ? q?.querySelector<HTMLElement>(`[data-etapa="${sob}"] .kanban-coluna__lista`) : null
@@ -445,6 +507,7 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
             const destino = alvoRef.current
             suprimirClique.current = true
             window.setTimeout(() => (suprimirClique.current = false), 0)
+            voo.current = { id: a.tarefa.id, de: a.el.getBoundingClientRect(), giro: a.giro ?? 0, concluiu: destino === 'concluida' && a.tarefa.etapa !== 'concluida' }
             terminar()
             if (destino && destino !== a.tarefa.etapa) mover(a.tarefa, destino)
             else setAnuncio(`Nada mudou: “${a.tarefa.titulo}” continua em ${NOME_ETAPA[a.tarefa.etapa]}.`)
@@ -478,9 +541,16 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
   }
 
   const remover = (t: Tarefa) => {
-    aoRemover(t)
-    setAnuncio('')
-    setFocar({ etapa: celular ? etapaCelular : t.etapa })
+    const el = document.querySelector(`.kanban [data-tarefa="${CSS.escape(t.id)}"]`)
+    sairAntes(
+      el,
+      () => {
+        aoRemover(t)
+        setAnuncio('')
+        setFocar({ etapa: celular ? etapaCelular : t.etapa })
+      },
+      'encolher',
+    )
   }
 
   const criar = (titulo: string, etapa: EtapaTarefa) => {

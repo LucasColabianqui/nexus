@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { Botao } from '../componentes/Botao'
 import { EstadoVazio, Esqueleto } from '../componentes/Estados'
 import { Icone } from '../componentes/Icone'
 import { Secao } from '../componentes/Lista'
 import { AgendaDoDia, HabitosDoDia, ResumoAssistente } from '../componentes/Paineis'
 import { CartaoAgora, LinhaTarefa, TarefasFeitas } from '../componentes/Tarefa'
+import { estalo, sairAntes, useFlip } from '../componentes/movimento'
 import type { Acao } from '../dados/acoes'
 import { contarNaoLidos } from '../dados/alertas'
 import { adicionarDias, dataLonga, dataMedia, duracao, horaMin, momento, novoId } from '../dados/formato'
@@ -21,6 +22,8 @@ const SAUDACAO = { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }
 /** O Hoje: responde "o que eu faço agora?" em menos de 5 segundos. */
 export function Hoje({ ponto }: { ponto: Ponto }) {
   const { estado, despachar } = useLoja()
+  const lista = useRef<HTMLUListElement>(null)
+  const flip = useFlip(lista, ':scope > li')
   const { ir } = useRota()
   const agora = useAgora(1000)
   const celular = ponto === 'celular'
@@ -67,8 +70,18 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
   const alternar = (id: string) => {
     const t = doDia.find((x) => x.id === id)
     if (!t) return
-    if (t.etapa === 'concluida') despachar({ tipo: 'tarefas/reabrir', id })
-    else concluir(t)
+    if (t.etapa === 'concluida') {
+      flip.marcar()
+      despachar({ tipo: 'tarefas/reabrir', id })
+      return
+    }
+    // Concluir pela lista: o nó estala, a linha sai para o lado e as de baixo sobem deslizando (docs/MOVIMENTO.md).
+    const linha = lista.current?.querySelector(`li[data-id="${CSS.escape(id)}"]`)
+    estalo(linha?.querySelector('.no'))
+    sairAntes(linha, () => {
+      flip.marcar()
+      concluir(t)
+    })
   }
 
   const adiarAgora = (t: Tarefa) => {
@@ -132,7 +145,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
       ) : (
         <>
           {pendentes.length > 0 && <p className="para-hoje__ordem t-corpo-pequeno texto-2">Ordem do assistente: prazos primeiro, depois o que cabe entre os compromissos.</p>}
-          <ul className="para-hoje__lista">
+          <ul className="para-hoje__lista" ref={lista}>
             {pendentes.map((t, i) => (
               <LinhaTarefa key={t.id} tarefa={naLista(t, hoje)} numero={String(i + 1).padStart(2, '0')} fio={i === 0 ? 'inicio' : 'continuo'} aoAlternar={alternar} />
             ))}
@@ -145,7 +158,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
 
   return (
     <div className="hoje">
-      <Cabecalho saudacao={saudacao} hoje={hoje} folio={folio} celular={celular} acao={celular ? undefined : acaoCabecalho} />
+      <Cabecalho saudacao={saudacao} hoje={hoje} folio={folio} celular={celular} acao={celular ? undefined : acaoCabecalho} progresso={vazio ? undefined : { feitas: feitas.length, total }} />
       <div className="hoje__colunas">
         <div className="hoje__principal">
           {tudoFeito && (
@@ -159,6 +172,8 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
           )}
           {tAgora && (
             <CartaoAgora
+              // A chave troca com a tarefa: a próxima entra (movimento.css), em vez de o texto só trocar.
+              key={tAgora.id}
               tarefa={naLista(tAgora, hoje)}
               restanteSeg={restanteSeg}
               pausado={pausado}
@@ -180,7 +195,30 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
   )
 }
 
-function Cabecalho({ saudacao, hoje, folio, celular, acao }: { saudacao: string; hoje: string; folio: string; celular: boolean; acao?: ReactNode }) {
+/**
+ * O fio do dia: as tarefas feitas de hoje como um fio que avança até o nó cobre. Anda deslizando quando uma tarefa é
+ * concluída; completo, o nó dá um pulso (o "tudo feito" está escrito no fólio e no estado de concluído).
+ */
+function FioDoDia({ feitas, total }: { feitas: number; total: number }) {
+  const p = total ? Math.min(1, feitas / total) : 0
+  return (
+    <div
+      className={`fio-do-dia${p >= 1 ? ' fio-do-dia--completo' : ''}`}
+      role="progressbar"
+      aria-label="Tarefas de hoje"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={feitas}
+      aria-valuetext={`${feitas} de ${total} feitas`}
+      style={{ '--fio-p': p } as CSSProperties}
+    >
+      <span className="fio-do-dia__cheio" />
+      <span className="fio-do-dia__no" />
+    </div>
+  )
+}
+
+function Cabecalho({ saudacao, hoje, folio, celular, acao, progresso }: { saudacao: string; hoje: string; folio: string; celular: boolean; acao?: ReactNode; progresso?: { feitas: number; total: number } }) {
   const { estado } = useLoja()
   const { ir } = useRota()
   const naoLidos = contarNaoLidos(estado, useAgora(60_000))
@@ -193,6 +231,7 @@ function Cabecalho({ saudacao, hoje, folio, celular, acao }: { saudacao: string;
         </p>
         <h1 className={celular ? 't-titulo' : 't-display'}>{celular ? dataMedia(hoje) : dataLonga(hoje)}</h1>
         <p className="t-numero-p texto-2">{folio}</p>
+        {progresso && <FioDoDia {...progresso} />}
       </div>
       {celular ? (
         <button type="button" className="hoje__alertas" aria-label={naoLidos ? `Alertas, ${naoLidos} ${naoLidos === 1 ? 'novo' : 'novos'}` : 'Alertas'} onClick={() => ir('alertas')}>

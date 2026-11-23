@@ -80,3 +80,41 @@
 .para-hoje--celular .tarefa {
   min-height: var(--tamanho-linha-celular);
 }
+
+/* ---------------------------------------------------------------- o fio do dia (tarefas feitas de hoje) */
+.fio-do-dia {
+  position: relative;
+  width: min(320px, 100%);
+  height: 8px;
+  margin-top: var(--espaco-8);
+  container-type: inline-size;
+}
+.fio-do-dia::before,
+.fio-do-dia__cheio {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 100%;
+  height: var(--traco-fio);
+  border-radius: var(--raio-total);
+}
+.fio-do-dia::before {
+  background: var(--borda-sutil);
+}
+.fio-do-dia__cheio {
+  background: var(--marca-acento);
+  transform-origin: left center;
+  scale: var(--fio-p) 1;
+}
+.fio-do-dia__no {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marca-acento);
+  box-shadow: 0 0 0 2px var(--fundo-app);
+  translate: calc(var(--fio-p) * (100cqw - 8px)) 0;
+}

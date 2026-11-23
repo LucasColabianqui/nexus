@@ -246,3 +246,8 @@
   box-shadow: inset 0 0 0 var(--traco-fino) var(--borda-forte);
   color: var(--texto-1);
 }
+
+/* A seta do grupo gira (de "aberto" para "fechado"); o movimento fica em movimento.css. */
+.grupo-nav__seta--fechada {
+  rotate: -90deg;
+}
