@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent as EventoMouse, type PointerEvent as EventoPonteiro, type Ref } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent as EventoMouse, type PointerEvent as EventoPonteiro, type Ref } from 'react'
 import { Botao, BotaoIcone } from '../../componentes/Botao'
 import { CampoTexto } from '../../componentes/Campos'
 import { No } from '../../componentes/Fio'
@@ -108,6 +108,8 @@ interface PropsColuna {
   /** O arraste está sobre esta coluna. */
   alvo?: boolean
   arrastandoId?: string | null
+  /** Altura do cartão levantado: a vaga dele fica no lugar enquanto ele flutua. */
+  alturaArraste?: number
   celular?: boolean
   comFiltros?: boolean
   refTitulo?: Ref<HTMLHeadingElement>
@@ -119,7 +121,7 @@ interface PropsColuna {
 }
 
 /** Kanban/Coluna: o nó da etapa (vazado, o do agora, cheio), o nome, a contagem em mono e o + para criar ali. */
-export function ColunaKanban({ etapa, tarefas, hoje, id, alvo, arrastandoId, celular, comFiltros, refTitulo, refCartao, aoMover, aoRemover, aoCriar, arrasteDe }: PropsColuna) {
+export function ColunaKanban({ etapa, tarefas, hoje, id, alvo, arrastandoId, alturaArraste, celular, comFiltros, refTitulo, refCartao, aoMover, aoRemover, aoCriar, arrasteDe }: PropsColuna) {
   const idTitulo = useId()
   const [criando, setCriando] = useState(false)
   return (
@@ -147,7 +149,8 @@ export function ColunaKanban({ etapa, tarefas, hoje, id, alvo, arrastandoId, cel
       )}
       {tarefas.length ? (
         <ul className="kanban-coluna__lista">
-          {tarefas.map((t) => (
+          {tarefas.flatMap((t) => [
+            ...(arrastandoId === t.id && alturaArraste ? [<li key={`vaga-${t.id}`} className="kanban-cartao-vaga" style={{ height: alturaArraste }} aria-hidden="true" />] : []),
             <CartaoKanban
               key={t.id}
               tarefa={t}
@@ -158,8 +161,8 @@ export function ColunaKanban({ etapa, tarefas, hoje, id, alvo, arrastandoId, cel
               aoMover={aoMover}
               aoRemover={aoRemover}
               arraste={arrasteDe?.(t)}
-            />
-          ))}
+            />,
+          ])}
         </ul>
       ) : (
         <p className="kanban-coluna__vazia t-corpo-pequeno texto-2">
@@ -243,7 +246,6 @@ interface Arraste {
   tipo: string
   x0: number
   y0: number
-  rolagem0: number
   ativo: boolean
   timer?: number
 }
@@ -252,7 +254,9 @@ interface Arraste {
  * Quadro Kanban: Pendente, Em andamento e Concluída.
  *  - Arrastar (pointer events): o cartão sobe e segue o ponteiro; a coluna sob ele fica marcada; soltar em outra
  *    etapa move. Com toque, segure parado para começar (mexer antes é rolagem). Esc cancela. Perto da borda do
- *    quadro, ele rola sozinho.
+ *    quadro, ele rola sozinho na horizontal; perto do topo ou do pé de uma coluna, a lista dela rola.
+ *  - Cada coluna rola sozinha (como no Bitrix): o quadro vai até o pé da tela e só a coluna com mais cartões rola.
+ *    Levantado, o cartão flutua (position: fixed) para não ser cortado pela coluna, e deixa a vaga no lugar.
  *  - Teclado: o menu ⋯ do cartão tem "Mover para…"; depois de mover, o foco vai para o cartão na coluna nova. Se os
  *    filtros esconderem o cartão, o foco vai para o título da coluna de onde ele saiu.
  *  - O arraste é anunciado numa região aria-live (início, coluna sob o cartão e cancelamento). O resultado fica com o
@@ -268,11 +272,27 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
   const alvoRef = useRef<EtapaTarefa | null>(null)
   const suprimirClique = useRef(false)
   const [arrastandoId, setArrastandoId] = useState<string | null>(null)
+  const [alturaArraste, setAlturaArraste] = useState(0)
   const [alvo, setAlvo] = useState<EtapaTarefa | null>(null)
   const [anuncio, setAnuncio] = useState('')
   const cartoes = useRef(new Map<string, HTMLAnchorElement>())
   const titulos = useRef(new Map<EtapaTarefa, HTMLHeadingElement>())
   const [focar, setFocar] = useState<{ id?: string; etapa?: EtapaTarefa } | null>(null)
+
+  // As colunas vão até o pé da tela: o topo do quadro (que muda com os filtros e a largura) vira --kanban-topo.
+  useLayoutEffect(() => {
+    const q = quadro.current
+    if (!q) return
+    const medir = () => q.style.setProperty('--kanban-topo', `${Math.round(q.getBoundingClientRect().top + window.scrollY)}px`)
+    medir()
+    const vigia = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null
+    vigia?.observe(document.body)
+    window.addEventListener('resize', medir)
+    return () => {
+      vigia?.disconnect()
+      window.removeEventListener('resize', medir)
+    }
+  }, [celular])
 
   // Depois de mover pelo menu (ou criar), o foco segue a tarefa; no celular, ou se a tarefa não está mais no quadro,
   // vai para o título da etapa.
@@ -287,7 +307,7 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
     const a = arraste.current
     if (a) {
       window.clearTimeout(a.timer)
-      a.el.style.transform = ''
+      for (const k of ['transform', 'position', 'left', 'top', 'width', 'margin'] as const) a.el.style[k] = ''
       try {
         if (a.el.hasPointerCapture?.(a.pointerId)) a.el.releasePointerCapture(a.pointerId)
       } catch {
@@ -297,6 +317,7 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
     arraste.current = null
     alvoRef.current = null
     setArrastandoId(null)
+    setAlturaArraste(0)
     setAlvo(null)
   }
 
@@ -333,6 +354,15 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
       const coluna = el.closest<HTMLElement>('[data-etapa]')
       if (coluna && quadro.current?.contains(coluna)) return coluna.dataset.etapa as EtapaTarefa
     }
+    // Abaixo de uma coluna curta, ainda dentro do quadro: vale a faixa inteira da coluna (como no Bitrix).
+    const q = quadro.current
+    if (!q) return null
+    const rq = q.getBoundingClientRect()
+    if (y < rq.top || y > rq.bottom) return null
+    for (const coluna of q.querySelectorAll<HTMLElement>('[data-etapa]')) {
+      const r = coluna.getBoundingClientRect()
+      if (x >= r.left && x <= r.right) return coluna.dataset.etapa as EtapaTarefa
+    }
     return null
   }
 
@@ -340,6 +370,14 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
     const a = arraste.current
     if (!a) return
     a.ativo = true
+    // O cartão sai do fluxo e flutua no mesmo lugar (a vaga guarda o espaço). Se um ancestral muda a referência do
+    // position: fixed (contenção do contêiner), a segunda medida corrige a diferença.
+    const r = a.el.getBoundingClientRect()
+    Object.assign(a.el.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, margin: '0' })
+    const r2 = a.el.getBoundingClientRect()
+    a.el.style.left = `${2 * r.left - r2.left}px`
+    a.el.style.top = `${2 * r.top - r2.top}px`
+    setAlturaArraste(r.height)
     try {
       a.el.setPointerCapture(a.pointerId)
     } catch {
@@ -364,7 +402,6 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
               tipo: ev.pointerType,
               x0: ev.clientX,
               y0: ev.clientY,
-              rolagem0: quadro.current?.scrollLeft ?? 0,
               ativo: false,
             }
             if (ev.pointerType === 'touch') arraste.current.timer = window.setTimeout(comecar, TOQUE_LONGO_MS)
@@ -379,16 +416,22 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
               if (a.tipo === 'touch') return cancelar(false) // mexeu antes do toque longo: é rolagem
               comecar()
             }
-            // Perto da borda, o quadro rola; o cartão compensa a rolagem para continuar sob o ponteiro.
+            // Perto da borda, o quadro rola (o cartão flutua por cima, sem se mexer com a rolagem).
             const q = quadro.current
             if (q && q.scrollWidth > q.clientWidth) {
               const r = q.getBoundingClientRect()
               if (ev.clientX < r.left + 48) q.scrollLeft -= 16
               else if (ev.clientX > r.right - 48) q.scrollLeft += 16
             }
-            const compensa = (q?.scrollLeft ?? 0) - a.rolagem0
-            a.el.style.transform = `translate(${dx + compensa}px, ${dy}px)`
+            a.el.style.transform = `translate(${dx}px, ${dy}px)`
             const sob = etapaSob(ev.clientX, ev.clientY, a.el)
+            // Perto do topo ou do pé da coluna sob o ponteiro, a lista dela rola.
+            const lista = sob ? q?.querySelector<HTMLElement>(`[data-etapa="${sob}"] .kanban-coluna__lista`) : null
+            if (lista && lista.scrollHeight > lista.clientHeight) {
+              const r = lista.getBoundingClientRect()
+              if (ev.clientY < r.top + 40 && ev.clientY > r.top - 24) lista.scrollTop -= 12
+              else if (ev.clientY > r.bottom - 40 && ev.clientY < r.bottom + 24) lista.scrollTop += 12
+            }
             if (sob !== alvoRef.current) {
               alvoRef.current = sob
               setAlvo(sob)
@@ -457,6 +500,7 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
       comFiltros={comFiltros}
       alvo={!!arrastandoId && alvo === etapa}
       arrastandoId={arrastandoId}
+      alturaArraste={alturaArraste}
       refTitulo={(el) => {
         if (el) titulos.current.set(etapa, el)
         else titulos.current.delete(etapa)

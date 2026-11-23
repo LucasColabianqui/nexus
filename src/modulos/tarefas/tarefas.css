@@ -118,29 +118,59 @@
   }
 }
 
+/*
+ * Coluna (com um quê de Bitrix, no desenho do Fio do Dia): a faixa da etapa em seta no topo e os cartões soltos
+ * embaixo. A coluna vai até o pé da tela (--kanban-topo, medido no Kanban.tsx) e só a lista dela rola: a coluna com
+ * mais cartões rola sozinha, as outras ficam do tamanho do que têm.
+ */
 .kanban-coluna {
+  --etapa-cor: var(--borda-forte);
+  --etapa-fundo: var(--fundo-superficie-2);
   display: flex;
   flex-direction: column;
+  gap: var(--espaco-8);
   min-width: 0;
-  padding: 0 var(--espaco-4) var(--espaco-4);
+  /* 56 px: o respiro do quadro (12) e o da página embaixo (32), com folga: a página em si não rola. */
+  max-height: max(360px, calc(100dvh - var(--kanban-topo, 240px) - 56px));
+  padding: 0 0 var(--espaco-4);
   border-radius: var(--raio-lg);
-  background: var(--fundo-superficie);
   scroll-snap-align: start;
+  transition: background-color 120ms ease-out;
+}
+.kanban-coluna[data-etapa='andamento'] {
+  --etapa-cor: var(--marca-acento);
+  --etapa-fundo: var(--marca-acento-sutil);
+}
+.kanban-coluna[data-etapa='concluida'] {
+  --etapa-cor: var(--estado-sucesso);
+  --etapa-fundo: var(--estado-sucesso-sutil);
+}
+/* No celular (uma etapa por vez) a página rola como sempre. */
+.moldura--celular .kanban-coluna {
+  max-height: none;
 }
 .kanban-coluna--alvo {
   background: var(--fundo-superficie-2);
   box-shadow: inset 0 0 0 var(--traco-fio) var(--borda-forte);
 }
+
+/* A faixa da etapa: fundo suave, o traço da cor da etapa embaixo e a ponta em seta, como as etapas do Bitrix. */
 .kanban-coluna__cabecalho {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--espaco-8);
-  min-height: 52px;
-  padding: var(--espaco-4) 0 var(--espaco-4) var(--espaco-8);
+  gap: 6px;
+  min-height: 44px;
+  padding: var(--espaco-2) var(--espaco-12) var(--espaco-2) var(--espaco-8);
+  border-radius: var(--raio-md) 0 0 var(--raio-md);
+  background: var(--etapa-fundo);
+  box-shadow: inset 0 -3px 0 var(--etapa-cor);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
 }
 .kanban-coluna__cabecalho h2 {
   min-width: 0;
   overflow: hidden;
+  font-size: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
   outline: none;
@@ -149,23 +179,65 @@
 /* A contagem fica colada no nome (4 px), para "Em andamento" caber inteiro na coluna de 240. */
 .kanban-coluna__cabecalho h2 + .t-numero-p {
   margin-left: calc(-1 * var(--espaco-4));
+  color: var(--texto-2);
 }
 .kanban-coluna__cabecalho h2:focus-visible {
   box-shadow: var(--anel-foco);
 }
 .kanban-coluna__mais {
+  flex: none;
   margin-left: auto;
+}
+/* No computador o + da faixa fica com 36 px, para "Em andamento 3" caber inteiro na coluna de 240. */
+@media (pointer: fine) {
+  .kanban-coluna__cabecalho .kanban-coluna__mais {
+    width: 36px;
+    height: 36px;
+  }
 }
 .kanban-coluna__vazia {
   padding: var(--espaco-12) var(--espaco-12) var(--espaco-16);
+  border: var(--traco-fino) dashed var(--borda-sutil);
+  border-radius: var(--raio-md);
 }
 
+/* A lista rola sozinha; o respiro de 4 px não deixa a rolagem cortar o anel de foco dos cartões. */
+.kanban-coluna__lista {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-height: 0;
+  margin: 0 calc(-1 * var(--espaco-4));
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-4);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-forte) transparent;
+}
+.moldura--celular .kanban-coluna__lista {
+  overflow: visible;
+}
+.kanban-cartao-vaga {
+  flex: none;
+  border: var(--traco-fino) dashed var(--borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+}
+
+/* Cartão solto (Bitrix): superfície, borda fina, raio md e a borda esquerda na cor da etapa (atrasado: perigo). */
 .kanban-cartao {
   position: relative;
-  border-bottom: var(--traco-fino) solid var(--borda-sutil);
-  border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+  flex: none;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-left: 3px solid var(--etapa-cor);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie);
   user-select: none;
   -webkit-touch-callout: none;
+}
+.kanban-cartao--atrasado {
+  border-left-color: var(--estado-perigo);
 }
 @media (pointer: fine) {
   .kanban-cartao {
@@ -175,9 +247,9 @@
 .kanban-cartao__abrir {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-12);
-  padding: var(--espaco-12) var(--espaco-12) var(--espaco-16);
-  border-radius: var(--raio-sm);
+  gap: var(--espaco-8);
+  padding: var(--espaco-12) var(--espaco-12) var(--espaco-12) var(--espaco-12);
+  border-radius: 0 calc(var(--raio-md) - 1px) calc(var(--raio-md) - 1px) 0;
   color: var(--texto-1);
   text-decoration: none;
 }
@@ -231,7 +303,9 @@
 /* Arrastando: sobe com superfície 2, borda forte e sombra Flutuante, sem girar. */
 .kanban-cartao--arrastando {
   z-index: 20;
-  border-color: transparent;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
   border-radius: var(--raio-md);
   background: var(--fundo-superficie-2);
   box-shadow:
