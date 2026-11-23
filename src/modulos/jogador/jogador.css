@@ -4,6 +4,8 @@
   flex-direction: column;
   gap: var(--espaco-24);
   max-width: 1128px;
+  /* As colunas olham a largura que a página tem (com ou sem a gaveta do assistente), não a da janela. */
+  container: jogador / inline-size;
 }
 
 /* ---------------------------------------------------------------- ficha */
@@ -87,19 +89,24 @@
   gap: var(--espaco-24);
   align-items: start;
 }
-@media (min-width: 1024px) {
+/*
+ * Duas colunas quando a página tem largura para elas, com ou sem a gaveta do assistente aberta:
+ * - 881 px: janela de 1024 com o trilho (já sem os 15 px da barra de rolagem), ou uma tela larga com a gaveta fixa, a partir de uns 1610 px;
+ * - 950 px: janela de 1280 com a barra lateral (idem).
+ * Abaixo disso (768 a 1023, ou 1440 com a gaveta), uma coluna só.
+ */
+@container jogador (min-width: 881px) {
   .jogador__colunas {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
 }
-@media (min-width: 1280px) {
+@container jogador (min-width: 950px) {
   .jogador__colunas {
     grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
   }
 }
-/* Celular forçado num quadro largo (vitrine) e gaveta do assistente fixa ao lado (≥ 1440): uma coluna, como no Hoje. */
-.jogador--celular .jogador__colunas,
-.moldura:has(> .gaveta--fixa) .jogador__colunas {
+/* Celular forçado num quadro largo (vitrine): uma coluna, como no Hoje. */
+.jogador--celular .jogador__colunas {
   grid-template-columns: minmax(0, 1fr);
 }
 .jogador__principal,
