@@ -1,5 +1,5 @@
 import type { Acao } from './acoes'
-import { adicionarDias, instante } from './formato'
+import { adicionarDias, instante, isoData } from './formato'
 import { atualizarItem, type Demo, type Versionado } from './tipos'
 
 export type EtapaTarefa = 'pendente' | 'andamento' | 'concluida'
@@ -63,6 +63,12 @@ export interface Tarefa extends Versionado {
 
 export interface EstadoTarefas {
   itens: Tarefa[]
+  /**
+   * O dia a que a lista do Hoje se refere ('YYYY-MM-DD'). Quando o dia vira, 'tarefas/virarDia' arruma a lista: as
+   * feitas saem do Hoje (continuam concluídas, com a data) e as abertas vêm para o dia novo, sem a hora que já passou.
+   * Ausente nos dados de antes desta versão.
+   */
+  diaDoHoje?: string
 }
 
 export type AcaoTarefas =
@@ -87,6 +93,8 @@ export type AcaoTarefas =
   | { tipo: 'tarefas/retomar'; id: string; em: string }
   /** Esvazia a lixeira: apaga de vez as tarefas removidas antes de `antesDe` (ISO). Ver DIAS_NA_LIXEIRA. */
   | { tipo: 'tarefas/esvaziarLixeira'; antesDe: string }
+  /** O dia virou (ver `virarDia`). `em` é o instante de agora (para pausar o bloco que estava correndo). */
+  | { tipo: 'tarefas/virarDia'; hoje: string; em: string }
   | { tipo: 'tarefas/adiar'; id: string; para: string; /** Para guardar o atraso de uma tarefa já vencida. */ hoje?: string }
   /**
    * Troca o prazo sem mudar a etapa (Reagendar, no Detalhe). Para hoje: entra no fim da lista do Hoje.
@@ -148,8 +156,56 @@ export const prazoQueConta = (t: Pick<Tarefa, 'prazo' | 'vencidaEm'>): string | 
 /** Quantos dias uma tarefa fica na lixeira antes de sair de vez (como Gmail, Google Drive e iCloud). */
 export const DIAS_NA_LIXEIRA = 30
 
+export interface Virada {
+  estado: EstadoTarefas
+  /** Abertas que estavam no Hoje e vieram para o dia novo. */
+  vieram: Tarefa[]
+  /** Feitas em dias anteriores que saíram do Hoje (ficam concluídas, no histórico). */
+  sairam: Tarefa[]
+}
+
+/**
+ * A virada do dia na lista do Hoje (o plano de um dia não vale para o seguinte):
+ * - feita antes de hoje: sai do Hoje (paraHoje falso) e não conta mais no planejado nem como hora ocupada; continua
+ *   concluída, com o feitaEm (o Jogador e o histórico não mudam);
+ * - aberta (pendente ou em andamento): vem para hoje, sem a hora marcada (aquele horário já passou; "Monte meu dia"
+ *   encaixa de novo) e sem o vínculo com o evento de ontem; o prazo não muda (atrasada continua atrasada, e a
+ *   penalidade do Jogador conta igual); o bloco do agora fica pausado com o que faltava (ou inteiro, se já acabou).
+ * Sem o dia guardado (dados de antes desta versão), só a parte segura: tira as feitas de dias anteriores e passa a
+ * guardar o dia, sem mexer nos horários das abertas (podem ser do plano de hoje).
+ */
+export function virarDia(s: EstadoTarefas, hoje: string, em: string): Virada {
+  if (s.diaDoHoje === hoje) return { estado: s, vieram: [], sairam: [] }
+  const sabeODia = s.diaDoHoje !== undefined && s.diaDoHoje < hoje
+  const vieram: Tarefa[] = []
+  const sairam: Tarefa[] = []
+  const itens = s.itens.map((t) => {
+    if (!t.paraHoje || t.removidaEm) return t
+    if (t.etapa === 'concluida') {
+      if (!t.feitaEm || isoData(new Date(t.feitaEm)) >= hoje) return t
+      sairam.push(t)
+      return { ...t, paraHoje: false, ordemHoje: undefined, versao: t.versao + 1 }
+    }
+    if (!sabeODia) return t
+    vieram.push(t)
+    // O bloco pausa com o que faltava; se ele já tinha acabado ontem, o dia começa com um bloco inteiro.
+    const faltava = t.bloco ? restanteDe(t.bloco, em) : 0
+    const bloco = t.bloco ? { restanteSeg: faltava > 0 ? faltava : (t.duracaoMin ?? 25) * 60 } : t.bloco
+    return { ...t, hora: undefined, eventoId: undefined, bloco, versao: t.versao + 1 }
+  })
+  return { estado: { ...s, itens, diaDoHoje: hoje }, vieram, sairam }
+}
+
 export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
+  const r = reduzirItens(s, a)
+  // Os casos abaixo devolvem só { itens }: o dia do Hoje passa adiante.
+  return r !== s && r.diaDoHoje === undefined && s.diaDoHoje !== undefined ? { ...r, diaDoHoje: s.diaDoHoje } : r
+}
+
+function reduzirItens(s: EstadoTarefas, a: Acao): EstadoTarefas {
   switch (a.tipo) {
+    case 'tarefas/virarDia':
+      return virarDia(s, a.hoje, a.em).estado
     case 'tarefas/criar':
       return s.itens.some((t) => t.id === a.tarefa.id) ? s : { itens: [...s.itens, a.tarefa] }
     case 'tarefas/atualizar':

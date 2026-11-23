@@ -20,6 +20,7 @@ import { baixarArquivo, Configuracoes } from './telas/Configuracoes'
 import { Hoje } from './telas/Hoje'
 import { Mais } from './telas/Mais'
 import { Moldura } from './telas/Moldura'
+import { VigiaDoDia } from './telas/VigiaDoDia'
 import { TelaAgenda } from './modulos/agenda/TelaAgenda'
 import { TelaAlertas } from './modulos/alertas/TelaAlertas'
 import { TelaEstudos } from './modulos/estudos/TelaEstudos'
@@ -188,6 +189,8 @@ function Rotas() {
     <Moldura ponto={ponto} ativo={tela} aoNavegar={(id) => ir(id)}>
       {/* O Pomodoro avisa o fim do bloco em qualquer tela, não só em Estudos. */}
       <VigiaPomodoro />
+      {/* O dia virou: o plano de ontem sai do Hoje (as feitas ficam no histórico, as abertas vêm sem horário). */}
+      <VigiaDoDia />
       {/* Os momentos de recompensa (XP, meta do dia, missões, conquistas, nível) valem em qualquer tela. */}
       <VigiaMomentos />
       {conteudo}

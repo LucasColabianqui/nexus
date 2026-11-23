@@ -306,7 +306,7 @@ const mensagem = objeto<Mensagem>({
 
 /** O formato de cada fatia guardada, campo a campo (o primeiro nível de cada fatia é conferido por `conferirFatia`). */
 const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
-  tarefas: { itens: lista(tarefa) },
+  tarefas: { itens: lista(tarefa), diaDoHoje: opc(texto) },
   agenda: {
     eventos: lista(evento),
     sincronizacao: objeto<EstadoAgenda['sincronizacao']>({ estado: um('ok', 'sem-resposta', 'desconectado'), salvoAs: opc(texto), real: opc(logico) }),
