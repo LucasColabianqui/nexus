@@ -235,3 +235,14 @@
   border-radius: var(--raio-total);
   box-shadow: 0 0 0 4px var(--fundo-app), var(--elevacao-flutuante);
 }
+/*
+ * Assistente aberto (gaveta ao lado da página): não é a página atual, então não leva o nó cobre nem o fundo de
+ * acento. Fundo neutro de superfície, borda forte e rótulo em 600: dá para ver que está ligado sem confundir com
+ * a página em que você está.
+ */
+.item-nav--aberto,
+.item-nav--aberto:hover {
+  background: var(--fundo-superficie-2);
+  box-shadow: inset 0 0 0 var(--traco-fino) var(--borda-forte);
+  color: var(--texto-1);
+}

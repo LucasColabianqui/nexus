@@ -30,8 +30,8 @@ export function Moldura({ ponto, ativo, aoNavegar, children }: Props) {
 
   const navegar = (id: string) => {
     setAbertoNoTrilho(false)
-    // No computador o assistente é uma gaveta ao lado da tela atual; no celular, uma tela.
-    if (id === 'assistente' && !celular) despachar({ tipo: 'ui/abrirAssistente' })
+    // No computador o assistente é uma gaveta ao lado da tela atual (o item abre e fecha); no celular, uma tela.
+    if (id === 'assistente' && !celular) despachar({ tipo: estado.ui.assistenteAberto ? 'ui/fecharAssistente' : 'ui/abrirAssistente' })
     else aoNavegar(id)
   }
 
@@ -48,8 +48,9 @@ export function Moldura({ ponto, ativo, aoNavegar, children }: Props) {
           {trilho && abertoNoTrilho && <div className="moldura__veu" onClick={() => setAbertoNoTrilho(false)} aria-hidden="true" />}
           {trilho && abertoNoTrilho && <div className="moldura__reserva" aria-hidden="true" />}
           <NavLateral
-            // Com a gaveta aberta, o item ativo da navegação é o Assistente (como no Figma).
-            ativo={estado.ui.assistenteAberto ? 'assistente' : ativo}
+            // A página atual continua marcada com a gaveta aberta; o Assistente ganha o estado "aberto" à parte.
+            ativo={ativo}
+            assistenteAberto={estado.ui.assistenteAberto}
             recolhido={recolhido}
             sobreposta={trilho && abertoNoTrilho}
             aoNavegar={navegar}

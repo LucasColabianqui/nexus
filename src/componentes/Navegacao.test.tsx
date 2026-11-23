@@ -40,3 +40,32 @@ describe('barra inferior do celular', () => {
     expect(b.getByRole('button', { name: 'Mais' }).getAttribute('aria-current')).toBe('page')
   })
 })
+
+describe('menu lateral com a gaveta do assistente aberta', () => {
+  it('a página atual continua marcada; o Assistente fica "aberto", sem virar a página atual', async () => {
+    const { NavLateral } = await import('./Navegacao')
+    render(
+      <ProvedorLoja inicial={estadoInicial('cheio')}>
+        <NavLateral ativo="estudos" recolhido={false} assistenteAberto aoNavegar={() => {}} aoAlternarModo={() => {}} />
+      </ProvedorLoja>,
+    )
+    const nav = within(screen.getByRole('navigation', { name: 'Navegação principal' }))
+    expect(nav.getByRole('button', { name: /Estudos/ }).getAttribute('aria-current')).toBe('page')
+    const assistente = nav.getByRole('button', { name: 'Assistente' })
+    expect(assistente.getAttribute('aria-current')).toBeNull()
+    expect(assistente.getAttribute('aria-expanded')).toBe('true')
+    expect(assistente.className).toContain('item-nav--aberto')
+    expect(assistente.className).not.toContain('item-nav--ativo')
+  })
+
+  it('com a gaveta fechada, o Assistente diz que está fechado', async () => {
+    const { NavLateral } = await import('./Navegacao')
+    render(
+      <ProvedorLoja inicial={estadoInicial('cheio')}>
+        <NavLateral ativo="hoje" recolhido={false} aoNavegar={() => {}} aoAlternarModo={() => {}} />
+      </ProvedorLoja>,
+    )
+    const assistente = within(screen.getByRole('navigation', { name: 'Navegação principal' })).getByRole('button', { name: 'Assistente' })
+    expect(assistente.getAttribute('aria-expanded')).toBe('false')
+  })
+})

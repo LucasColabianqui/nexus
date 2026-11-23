@@ -15,24 +15,27 @@ interface PropsItem {
   icone: string
   contagem?: number
   ativo: boolean
+  /** Só o Assistente: a gaveta dele está aberta (não é a página atual; fundo neutro, sem o nó cobre). */
+  aberto?: boolean
   recolhido: boolean
   aoNavegar: (id: string) => void
 }
 
 /** Item da sidebar: ativo = nó cobre no fio + fundo de acento sutil + peso 600 (forma, fundo e peso, nunca só cor). */
-function ItemNav({ id, rotulo, icone, contagem, ativo, recolhido, aoNavegar }: PropsItem) {
+function ItemNav({ id, rotulo, icone, contagem, ativo, aberto, recolhido, aoNavegar }: PropsItem) {
   return (
     <li>
       <button
         type="button"
-        className={`item-nav${ativo ? ' item-nav--ativo' : ''}`}
+        className={`item-nav${ativo ? ' item-nav--ativo' : ''}${aberto ? ' item-nav--aberto' : ''}`}
         aria-current={ativo ? 'page' : undefined}
+        aria-expanded={aberto}
         aria-label={recolhido ? (contagem ? `${rotulo}, ${contagem}` : rotulo) : undefined}
         title={recolhido ? rotulo : undefined}
         onClick={() => aoNavegar(id)}
       >
         <Icone nome={icone} />
-        {!recolhido && <span className={`item-nav__rotulo ${ativo ? 't-rotulo' : 't-rotulo-medio'}`}>{rotulo}</span>}
+        {!recolhido && <span className={`item-nav__rotulo ${ativo || aberto ? 't-rotulo' : 't-rotulo-medio'}`}>{rotulo}</span>}
         {!recolhido && contagem !== undefined && <span className="t-numero-p texto-3">{contagem}</span>}
       </button>
     </li>
@@ -43,12 +46,14 @@ interface PropsLateral {
   ativo: string
   recolhido: boolean
   sobreposta?: boolean
+  /** A gaveta do assistente está aberta (o item Assistente mostra o estado "aberto"). */
+  assistenteAberto?: boolean
   aoNavegar: (id: string) => void
   aoAlternarModo: () => void
 }
 
 /** Sidebar do computador: 248 px, ou trilho de 64 px recolhido. O fio corre pela borda esquerda. */
-export function NavLateral({ ativo, recolhido, sobreposta, aoNavegar, aoAlternarModo }: PropsLateral) {
+export function NavLateral({ ativo, recolhido, sobreposta, assistenteAberto = false, aoNavegar, aoAlternarModo }: PropsLateral) {
   const { estado, despachar } = useLoja()
   const agora = useAgora(60_000)
   const alertas = contarNaoLidos(estado, agora)
@@ -59,7 +64,15 @@ export function NavLateral({ ativo, recolhido, sobreposta, aoNavegar, aoAlternar
   // Tarefas abertas, contadas dos dados e com o mesmo critério da tela de Tarefas (inclusive no ?estado=vazio).
   const abertas = visiveis(estado.tarefas.itens, estado.demo).filter((t) => t.etapa !== 'concluida').length
   const item = (m: { id: string; rotulo: string; icone: string; contagem?: number }) => (
-    <ItemNav key={m.id} {...m} contagem={m.id === 'tarefas' ? abertas || undefined : m.contagem} ativo={ativo === m.id} recolhido={recolhido} aoNavegar={aoNavegar} />
+    <ItemNav
+      key={m.id}
+      {...m}
+      contagem={m.id === 'tarefas' ? abertas || undefined : m.contagem}
+      ativo={ativo === m.id}
+      aberto={m.id === 'assistente' ? assistenteAberto : undefined}
+      recolhido={recolhido}
+      aoNavegar={aoNavegar}
+    />
   )
   return (
     <nav className={`nav-lateral${recolhido ? ' nav-lateral--recolhido' : ''}${sobreposta ? ' nav-lateral--sobreposta' : ''}`} aria-label="Navegação principal">
