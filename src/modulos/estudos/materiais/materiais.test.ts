@@ -8,6 +8,8 @@ import { contagemPorMateria, familiaDe, paraOrganizar, tamanhoLegivel, type Mate
 import { conferirGuardado, paraGuardar } from '../../../dados/persistencia'
 import { CHAVE_APAGAR, cofreNaMemoria, limparMarcados, UM_DIA_MS } from './cofre'
 import { aceito, encurtar } from './ler'
+import { lerPedidoMaterial, lerRespostaMaterial, pedirSugestaoMaterial } from '../../../assistente/ia/materiais'
+import { sugerirMaterialComGroq } from '../../../assistente/ia/servidor'
 import { aulaNoInstante, dataDoExif, normalizar, sugerirMaterias, tipoProvavel, vocabulario } from './sugerir'
 
 const estudos = estudosDeExemplo('cheio')
@@ -225,5 +227,59 @@ describe('apoio', () => {
     expect(tamanhoLegivel(2_412_000)).toBe('2,3 MB')
     expect(familiaDe({ nome: 'a.HEIC', mime: '' })).toBe('imagem')
     expect(familiaDe({ nome: 'a.md', mime: '' })).toBe('texto')
+  })
+})
+
+describe('IA na sugestão de matéria', () => {
+  const materias = [
+    { id: 'm-fisica', nome: 'Física II' },
+    { id: 'm-calculo', nome: 'Cálculo II' },
+  ]
+
+  it('confere o pedido: nome obrigatório, matérias limpas, trecho cortado', () => {
+    expect(lerPedidoMaterial({ nome: '', materias })).toBeNull()
+    expect(lerPedidoMaterial({ nome: 'a.pdf', materias: [] })).toBeNull()
+    const p = lerPedidoMaterial({ nome: 'a\npdf', trecho: 'x'.repeat(5000), materias: [...materias, { id: 1 }] })!
+    expect(p.nome).toBe('a pdf')
+    expect(p.trecho).toHaveLength(1500)
+    expect(p.materias).toHaveLength(2)
+  })
+
+  it('lê a resposta: só matéria da lista; texto em volta do JSON não atrapalha', () => {
+    expect(lerRespostaMaterial('Claro! {"materiaId":"m-fisica","assunto":"Atrito"} ok', materias)).toEqual({ materiaId: 'm-fisica', assunto: 'Atrito' })
+    expect(lerRespostaMaterial('{"materiaId":"m-inventada","assunto":"x"}', materias)).toEqual({ materiaId: null, assunto: null })
+    expect(lerRespostaMaterial('sem json', materias)).toBeNull()
+  })
+
+  it('o servidor manda só nome, trecho e matérias, e devolve a escolha', async () => {
+    let corpo: { model: string; messages: { content: string }[]; reasoning_effort?: string } | undefined
+    const buscar = (async (_url: string, init: RequestInit) => {
+      corpo = JSON.parse(String(init.body))
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"materiaId":"m-calculo","assunto":"Integrais"}' } }] }), { status: 200 })
+    }) as unknown as typeof fetch
+    const r = await sugerirMaterialComGroq({ nome: 'lista.pdf', trecho: 'integral de x', materias }, { chave: 'k', buscar })
+    expect(r).toEqual({ ok: true, resposta: { materiaId: 'm-calculo', assunto: 'Integrais' } })
+    expect(JSON.parse(corpo!.messages[1].content)).toEqual({ arquivo: 'lista.pdf', texto: 'integral de x', materias })
+    expect(corpo!.reasoning_effort).toBe('low')
+    expect(await sugerirMaterialComGroq({ nome: 'a', materias }, { chave: undefined })).toMatchObject({ ok: false, erro: 'sem-chave' })
+  })
+
+  it('o app aceita só uma matéria que ele mandou', async () => {
+    const resposta = (c: unknown) => (async () => new Response(JSON.stringify(c), { status: 200 })) as unknown as typeof fetch
+    expect(await pedirSugestaoMaterial({ nome: 'a', materias }, resposta({ materiaId: 'm-fisica', assunto: 'x' }))).toEqual({ materiaId: 'm-fisica', assunto: 'x' })
+    expect(await pedirSugestaoMaterial({ nome: 'a', materias }, resposta({ materiaId: 'm-outra' }))).toBeNull()
+  })
+})
+
+describe('revisão criada a partir de um material', () => {
+  const s0 = estudosDeExemplo('cheio')
+  const rev = { id: 'rev-novo', materiaId: 'm-calculo', tema: 'P1 antiga', intervalo: 1 as const, data: '2026-11-18', duracaoMin: 15, feitas: [] }
+  it('entra, e o Desfazer só tira se ainda não foi feita', () => {
+    const s = reduzirEstudos(s0, { tipo: 'estudos/adicionarRevisao', revisao: rev })
+    expect(s.revisoes.at(-1)).toEqual(rev)
+    expect(reduzirEstudos(s, { tipo: 'estudos/adicionarRevisao', revisao: { ...rev, id: 'outro', materiaId: 'm-sumiu' } })).toBe(s)
+    expect(reduzirEstudos(s, { tipo: 'estudos/removerRevisao', id: 'rev-novo' }).revisoes).toEqual(s0.revisoes)
+    const feita = reduzirEstudos(s, { tipo: 'estudos/concluirRevisao', id: 'rev-novo', em: '2026-11-18T12:00:00.000Z', noDia: true })
+    expect(reduzirEstudos(feita, { tipo: 'estudos/removerRevisao', id: 'rev-novo' })).toBe(feita)
   })
 })

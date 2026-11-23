@@ -7,6 +7,7 @@ import { ProvedorLoja, useLoja, type Estado } from '../../../dados/loja'
 import type { Demo } from '../../../dados/tipos'
 import { TelaEstudos } from '../TelaEstudos'
 import { cofre, cofreNaMemoria, definirCofre } from './cofre'
+import { definirLeitorDePdf } from './ler'
 
 let atual: Estado
 function Espia() {
@@ -37,6 +38,7 @@ beforeAll(() => {
 beforeEach(() => {
   definirRelogio(instante('2026-11-17', '14:32'))
   definirCofre(cofreNaMemoria())
+  definirLeitorDePdf(async () => '')
 })
 afterEach(() => {
   cleanup()
@@ -116,6 +118,41 @@ describe('aba Materiais', () => {
     expect(atual.estudos.materiais!.some((m) => m.id === 'mat-ex-newton')).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(atual.estudos.materiais![0].id).toBe('mat-ex-newton')
+  })
+
+  it('o texto do PDF entra no trecho e vira sugestão', async () => {
+    definirLeitorDePdf(async () => 'Universidade X. Algoritmos — análise de complexidade e notação Big O.')
+    montar()
+    await enviar(new File(['%PDF'], 'documento.pdf', { type: 'application/pdf' }))
+    const novo = atual.estudos.materiais!.find((m) => m.nome === 'documento.pdf')!
+    expect(novo.trecho).toContain('notação Big O')
+    const item = screen.getByText('documento.pdf').closest('li')!
+    expect(within(item).getByText('O texto cita “Algoritmos”')).toBeTruthy()
+  })
+
+  it('criar revisão a partir do material (com Desfazer); com revisão já marcada, só mostra a data', async () => {
+    montar()
+    fireEvent.click(screen.getByText('Integrais por partes'))
+    // "Integrais por partes" já está nas revisões de Cálculo II.
+    await waitFor(() => expect(screen.getByText(/Revisão de “Integrais por partes” marcada para 17\/11/)).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(screen.getByText('Prova do semestre passado'))
+    const antes = atual.estudos.revisoes.length
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar revisão' }))
+    expect(atual.estudos.revisoes).toHaveLength(antes + 1)
+    expect(atual.estudos.revisoes.at(-1)).toMatchObject({ tema: 'Prova do semestre passado', materiaId: 'm-calculo', intervalo: 1, data: '2026-11-18' })
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(atual.estudos.revisoes).toHaveLength(antes)
+  })
+
+  it('o link do Ctrl K (#/estudos/materiais/<material>) abre o detalhe', async () => {
+    window.location.hash = '#/estudos/materiais/mat-ex-bigo'
+    render(
+      <ProvedorLoja demo="cheio">
+        <TelaEstudos ponto="notebook" />
+      </ProvedorLoja>,
+    )
+    await waitFor(() => expect(document.querySelector('dialog[open]')?.textContent).toContain('Resumo Big O.md'))
   })
 
   it('vazio: convida a enviar', () => {

@@ -11,7 +11,7 @@ import { Segmentado } from '../../../componentes/Segmentado'
 import { Sobreposicao } from '../../../componentes/Sobreposicao'
 import type { Acao } from '../../../dados/acoes'
 import type { Materia } from '../../../dados/estudos'
-import { dataCurta, dataMedia, isoData, momento, novoId } from '../../../dados/formato'
+import { adicionarDias, agora, dataCurta, dataMedia, isoData, momento, novoId } from '../../../dados/formato'
 import { useLoja } from '../../../dados/loja'
 import {
   familiaDe,
@@ -26,14 +26,19 @@ import {
 } from '../../../dados/materiais'
 import { cofre, espacoNoNavegador, marcarParaApagar, pedirArmazenamentoPersistente } from './cofre'
 import { ACEITOS, aceito, lerDetalhes, LIMITE_BYTES } from './ler'
-import { aulaNoInstante, sugerirMaterias, tipoProvavel, vocabulario, type Sugestao } from './sugerir'
+import { aulaNoInstante, palavras, sugerirMaterias, tipoProvavel, vocabulario, type Sugestao } from './sugerir'
+import { consultarEstadoIa, iaPermitida } from '../../../assistente/ia/cliente'
+import { pedirSugestaoMaterial } from '../../../assistente/ia/materiais'
 import './materiais.css'
 
 type Agrupar = 'materia' | 'data'
 
 interface Props {
   plataforma: Plataforma
-  /** Matéria vinda da aba Matérias (#/estudos/materiais/<id>): a lista já abre filtrada. */
+  /**
+   * O que veio na rota (#/estudos/materiais/<id>): uma matéria (da aba Matérias: a lista abre filtrada) ou um material
+   * (da busca do Ctrl K: abre o detalhe dele).
+   */
   materiaInicial?: string
 }
 
@@ -55,6 +60,8 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
   const materiais = useMemo(() => s.materiais ?? [], [s.materiais])
   const celular = plataforma === 'celular'
   const [enviando, setEnviando] = useState<string[]>([])
+  /** Materiais que a IA está lendo agora (ids). */
+  const [lendoIa, setLendoIa] = useState<string[]>([])
   const [erros, setErros] = useState<string[]>([])
   const [arrastando, setArrastando] = useState(false)
   const [aberto, setAberto] = useState<string | null>(null)
@@ -68,6 +75,24 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
       vivo = false
     }
   }, [materiais.length])
+
+  /**
+   * A IA sugere a matéria dos que acabaram de chegar, um por vez: só com a IA ligada no servidor e com "Notas e estudos"
+   * liberado em Configurações > Assistente. Vai só o nome, o trecho do texto e as matérias (nunca o arquivo).
+   */
+  const perguntarIa = async (novos: Material[]) => {
+    if (!iaPermitida() || !estado.config.assistente.lerNotasEstudos || !s.materias.length) return
+    if (!(await consultarEstadoIa()).ativa) return
+    const materias = s.materias.map(({ id, nome }) => ({ id, nome }))
+    for (const m of novos) {
+      // Sem texto e com um nome sem palavras ("IMG_2031.jpg"), a IA não tem o que ler.
+      if (!m.trecho && !palavras(m.nome).length) continue
+      setLendoIa((xs) => [...xs, m.id])
+      const r = await pedirSugestaoMaterial({ nome: m.nome, trecho: m.trecho, materias })
+      setLendoIa((xs) => xs.filter((x) => x !== m.id))
+      if (r?.materiaId) despachar({ tipo: 'estudos/editarMaterial', id: m.id, mudancas: { sugestaoIA: { materiaId: r.materiaId, ...(r.assunto ? { assunto: r.assunto } : {}) } } })
+    }
+  }
 
   const enviar = async (arquivos: File[]) => {
     if (!arquivos.length) return
@@ -108,6 +133,7 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
     if (novos.length) {
       despachar({ tipo: 'estudos/adicionarMateriais', materiais: novos })
       toast(despachar, `${plural(novos.length, 'material enviado', 'materiais enviados')}: confira a matéria em Para organizar.`)
+      void perguntarIa(novos)
     }
   }
 
@@ -137,6 +163,14 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
     ev.preventDefault()
     setArrastando(true)
   }
+
+  // Veio um material na rota (busca do Ctrl K): abre o detalhe, com a lista filtrada pela matéria dele.
+  const doLink = materiais.find((m) => m.id === materiaInicial)
+  useEffect(() => {
+    if (doLink) setAberto(doLink.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doLink?.id])
+  const filtroInicial = doLink ? doLink.materiaId : materiaInicial
 
   const fila = paraOrganizar(materiais)
   const lista = organizados(materiais)
@@ -209,8 +243,8 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
         />
       ) : (
         <>
-          {fila.length > 0 && <FilaOrganizar fila={fila} plataforma={plataforma} aoAbrir={setAberto} aoApagar={apagar} />}
-          <ListaOrganizada lista={lista} materias={s.materias} plataforma={plataforma} materiaInicial={materiaInicial} aoAbrir={setAberto} />
+          {fila.length > 0 && <FilaOrganizar fila={fila} lendoIa={lendoIa} plataforma={plataforma} aoAbrir={setAberto} aoApagar={apagar} />}
+          <ListaOrganizada lista={lista} materias={s.materias} plataforma={plataforma} materiaInicial={filtroInicial} aoAbrir={setAberto} />
         </>
       )}
 
@@ -237,7 +271,15 @@ function useSugestoes(fila: Material[]): Map<string, Sugestao[]> {
   }, [fila, s, eventos])
 }
 
-function FilaOrganizar({ fila, plataforma, aoAbrir, aoApagar }: { fila: Material[]; plataforma: Plataforma; aoAbrir: (id: string) => void; aoApagar: (m: Material) => void }) {
+interface PropsFila {
+  fila: Material[]
+  lendoIa: string[]
+  plataforma: Plataforma
+  aoAbrir: (id: string) => void
+  aoApagar: (m: Material) => void
+}
+
+function FilaOrganizar({ fila, lendoIa, plataforma, aoAbrir, aoApagar }: PropsFila) {
   const { estado, despachar } = useLoja()
   const sugestoes = useSugestoes(fila)
   const comSugestao = fila.filter((m) => sugestoes.get(m.id)?.length)
@@ -270,6 +312,7 @@ function FilaOrganizar({ fila, plataforma, aoAbrir, aoApagar }: { fila: Material
             key={m.id}
             material={m}
             sugestoes={sugestoes.get(m.id) ?? []}
+            lendoIa={lendoIa.includes(m.id)}
             materias={estado.estudos.materias}
             plataforma={plataforma}
             aoAbrir={() => aoAbrir(m.id)}
@@ -284,13 +327,14 @@ function FilaOrganizar({ fila, plataforma, aoAbrir, aoApagar }: { fila: Material
 interface PropsItem {
   material: Material
   sugestoes: Sugestao[]
+  lendoIa: boolean
   materias: Materia[]
   plataforma: Plataforma
   aoAbrir: () => void
   aoApagar: () => void
 }
 
-function ItemOrganizar({ material: m, sugestoes, materias, plataforma, aoAbrir, aoApagar }: PropsItem) {
+function ItemOrganizar({ material: m, sugestoes, lendoIa, materias, plataforma, aoAbrir, aoApagar }: PropsItem) {
   const { despachar } = useLoja()
   const idTitulo = useId()
   const primeira = sugestoes[0]
@@ -306,6 +350,12 @@ function ItemOrganizar({ material: m, sugestoes, materias, plataforma, aoAbrir, 
     if (!materiaId && primeira) escolher(primeira.materiaId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primeira?.materiaId])
+
+  // O assunto que a IA trouxe depois entra se a pessoa ainda não escreveu um.
+  useEffect(() => {
+    if (primeira?.assunto && primeira.materiaId === materiaId && !mexeu.current.assunto && !assunto) setAssunto(primeira.assunto)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [primeira?.assunto])
 
   const escolher = (id: string) => {
     setMateriaId(id)
@@ -366,7 +416,12 @@ function ItemOrganizar({ material: m, sugestoes, materias, plataforma, aoAbrir, 
             )}
           </>
         ) : (
-          <p className="t-corpo-pequeno texto-2">Sem pista de matéria no horário, no nome nem no texto deste arquivo: escolha abaixo.</p>
+          !lendoIa && <p className="t-corpo-pequeno texto-2">Sem pista de matéria no horário, no nome nem no texto deste arquivo: escolha abaixo.</p>
+        )}
+        {lendoIa && (
+          <p className="item-organizar__ia t-corpo-pequeno texto-2" role="status">
+            <Icone nome="assistente" tamanho={16} />A IA está lendo o nome e o texto do arquivo…
+          </p>
         )}
       </div>
 
@@ -687,6 +742,7 @@ function CorpoDetalhe({ material: m, materias, plataforma, aoFechar, aoApagar }:
           )}
         </div>
       )}
+      <RevisaoDoMaterial material={m} />
       <form
         className="detalhe-material__campos"
         noValidate
@@ -725,6 +781,41 @@ function CorpoDetalhe({ material: m, materias, plataforma, aoFechar, aoApagar }:
           </Botao>
         </div>
       </form>
+    </div>
+  )
+}
+
+/**
+ * "Criar revisão": o assunto do material entra nas revisões espaçadas da matéria (amanhã, depois 7 e 30 dias). Usa os
+ * dados já salvos do material; se já houver revisão em andamento do mesmo assunto, só mostra quando ela volta.
+ */
+function RevisaoDoMaterial({ material: m }: { material: Material }) {
+  const { estado, despachar } = useLoja()
+  if (!m.materiaId) return null
+  if (!m.assunto) return <p className="t-corpo-pequeno texto-2">Dê um assunto ao material (e salve) para criar uma revisão espaçada dele.</p>
+  const tema = m.assunto
+  const igual = (t: string) => t.trim().toLocaleLowerCase('pt-BR') === tema.trim().toLocaleLowerCase('pt-BR')
+  const existente = estado.estudos.revisoes.find((r) => r.materiaId === m.materiaId && !r.concluidaEm && igual(r.tema))
+  if (existente) {
+    return (
+      <p className="detalhe-material__revisao t-corpo-pequeno texto-2">
+        <Icone nome="repetir" tamanho={16} />
+        Revisão de “{existente.tema}” marcada para {dataCurta(existente.data)}.
+      </p>
+    )
+  }
+  const criar = () => {
+    const id = novoId('rev')
+    const amanha = adicionarDias(isoData(agora()), 1)
+    despachar({ tipo: 'estudos/adicionarRevisao', revisao: { id, materiaId: m.materiaId!, tema, intervalo: 1, data: amanha, duracaoMin: 15, feitas: [] } })
+    toast(despachar, `Revisão de “${tema}” marcada para amanhã; depois volta em 7 e 30 dias.`, { tipo: 'estudos/removerRevisao', id })
+  }
+  return (
+    <div className="detalhe-material__revisao">
+      <Botao tipo="secundario" icone="repetir" onClick={criar}>
+        Criar revisão
+      </Botao>
+      <span className="t-corpo-pequeno texto-2">Revisa “{tema}” amanhã, em 7 e em 30 dias.</span>
     </div>
   )
 }

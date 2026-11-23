@@ -247,10 +247,13 @@ interface PropsCartaoProva {
   prova?: ProvaMarcada
   /** Indicador curto quando o Google Calendar não responde ("Data salva às 13:10"). O Aviso com a ação fica no topo da página. */
   avisoAgenda?: string
+  /** Materiais de estudo guardados da matéria da prova; com mais de zero, um atalho para a aba Materiais filtrada. */
+  materiais?: number
+  aoVerMateriais?: () => void
 }
 
 /** Próxima prova (da Agenda), com a contagem regressiva em Número/G e o último simulado. Simulado cronometrado: v1.1. */
-export function CartaoProva({ prova, avisoAgenda }: PropsCartaoProva) {
+export function CartaoProva({ prova, avisoAgenda, materiais = 0, aoVerMateriais }: PropsCartaoProva) {
   const idTitulo = useId()
   const idMotivo = useId()
   const sim = prova?.materia.ultimoSimulado
@@ -279,6 +282,12 @@ export function CartaoProva({ prova, avisoAgenda }: PropsCartaoProva) {
               <Icone nome="alerta" tamanho={16} />
               {avisoAgenda}
             </p>
+          )}
+          {materiais > 0 && aoVerMateriais && (
+            <button type="button" className="estudos__ver-materiais t-corpo-pequeno" onClick={aoVerMateriais}>
+              <Icone nome="anexo" tamanho={16} />
+              {materiais === 1 ? '1 material' : `${materiais} materiais`} de {prova.materia.nome} para revisar
+            </button>
           )}
           <div className="cartao-prova__acao">
             <Botao tipo="secundario" icone="relogio" disabled aria-describedby={idMotivo}>

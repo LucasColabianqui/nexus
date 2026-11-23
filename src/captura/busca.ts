@@ -5,6 +5,7 @@
  */
 import type { Evento } from '../dados/agenda'
 import type { Lancamento } from '../dados/financas'
+import { rotuloTipo, type Material } from '../dados/materiais'
 import { atraso, dataCurta, diaAbrev, diasEntre, dinheiro, isoData } from '../dados/formato'
 import type { Estado } from '../dados/loja'
 import type { Nota } from '../dados/pequenas'
@@ -122,6 +123,19 @@ const itemLancamento = (l: Lancamento, prefixo = ''): ItemPaleta => ({
   execucao: { k: 'ir', destino: 'financas' },
 })
 
+/** Material de estudo: abre o detalhe na aba Materiais (#/estudos/materiais/<id do material>). */
+function itemMaterial(m: Material, nomeMateria: string | undefined): ItemPaleta {
+  const quando = m.dataAula ? `aula ${dataCurta(m.dataAula)}` : `enviado ${dataCurta(isoData(new Date(m.enviadoEm)))}`
+  return {
+    id: `material-${m.id}`,
+    tipo: 'resultado',
+    icone: 'anexo',
+    titulo: m.assunto || m.nome,
+    contexto: [nomeMateria ?? 'Para organizar', rotuloTipo(m.tipo), quando].join(' · '),
+    execucao: { k: 'ir', destino: `estudos/materiais/${m.id}` },
+  }
+}
+
 function grupo(id: string, rotulo: string, todos: ItemPaleta[]): GrupoPaleta[] {
   return todos.length ? [{ id, rotulo, contagem: todos.length, itens: todos.slice(0, LIMITE_POR_GRUPO) }] : []
 }
@@ -180,8 +194,20 @@ export function montarPaleta(estado: Estado, consultaBruta: string, ag: Agora): 
     .sort((a, b) => b.data.localeCompare(a.data))
     .map((l) => itemLancamento(l))
 
-  const resultados = [...grupo('tarefas', 'Tarefas', tarefas), ...grupo('agenda', 'Agenda', eventos), ...grupo('notas', 'Notas', notas), ...grupo('financas', 'Finanças', lancamentos)]
-  const total = tarefas.length + eventos.length + notas.length + lancamentos.length
+  const nomeMateria = (id?: string) => estado.estudos.materias.find((m) => m.id === id)?.nome
+  const materiais = (estado.estudos.materiais ?? [])
+    .filter((m) => casa(m.nome, m.assunto, m.notas, m.trecho, nomeMateria(m.materiaId), rotuloTipo(m.tipo)))
+    .sort((a, b) => (b.dataAula ?? b.enviadoEm).localeCompare(a.dataAula ?? a.enviadoEm))
+    .map((m) => itemMaterial(m, nomeMateria(m.materiaId)))
+
+  const resultados = [
+    ...grupo('tarefas', 'Tarefas', tarefas),
+    ...grupo('agenda', 'Agenda', eventos),
+    ...grupo('notas', 'Notas', notas),
+    ...grupo('financas', 'Finanças', lancamentos),
+    ...grupo('materiais', 'Materiais de estudo', materiais),
+  ]
+  const total = tarefas.length + eventos.length + notas.length + lancamentos.length + materiais.length
   const tipo = interpretar(consulta, ag, { areas: areasDe(estado) }).tipo
   const capturar: Execucao = { k: 'capturar', texto: consulta, confirmar: true }
 

@@ -209,7 +209,14 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
     </Botao>
   )
 
-  const prova = <CartaoProva prova={l.proxima} avisoAgenda={indicadorAgenda(estado)} />
+  const prova = (
+    <CartaoProva
+      prova={l.proxima}
+      avisoAgenda={indicadorAgenda(estado)}
+      materiais={l.proxima ? (contagemPorMateria(s.materiais ?? []).get(l.proxima.materia.id) ?? 0) : 0}
+      aoVerMateriais={l.proxima ? () => ir(`estudos/materiais/${l.proxima!.materia.id}`) : undefined}
+    />
+  )
   const vista = vistaDoPomodoro(s, agoraMs, modoRapido())
   const lateral = !celular && (
     <div className="estudos__lateral">

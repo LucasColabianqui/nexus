@@ -129,6 +129,10 @@ export type AcaoEstudos =
   /** Desfazer do toast: volta a revisão ao retrato. O Jogador tira os +5 XP. */
   | { tipo: 'estudos/desfazerRevisao'; id: string; retrato: Revisao; feitaEm: string; noDia: boolean }
   | { tipo: 'estudos/adicionarMateria'; materia: Materia }
+  /** Nova revisão espaçada (o "Criar revisão" de um material): começa pela de 1 dia. */
+  | { tipo: 'estudos/adicionarRevisao'; revisao: Revisao }
+  /** Desfazer da criação: só tira revisão que ainda não foi feita nenhuma vez (não mexe em XP). */
+  | { tipo: 'estudos/removerRevisao'; id: string }
   /** Apaga de vez. Só para desfazer uma criação (não apaga matéria com sessões, revisões ou Pomodoro). */
   | { tipo: 'estudos/removerMateria'; id: string }
   | { tipo: 'estudos/alternarSom'; ligado: boolean }
@@ -320,6 +324,14 @@ export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
       if (s.materias.some((m) => m.id === a.materia.id || m.nome.trim().toLocaleLowerCase('pt-BR') === nome)) return s
       return { ...s, materias: [...s.materias, a.materia], foco: s.foco ?? { materiaId: a.materia.id } }
     }
+
+    case 'estudos/adicionarRevisao':
+      if (s.revisoes.some((r) => r.id === a.revisao.id) || !s.materias.some((m) => m.id === a.revisao.materiaId)) return s
+      return { ...s, revisoes: [...s.revisoes, a.revisao] }
+
+    case 'estudos/removerRevisao':
+      if (!s.revisoes.some((r) => r.id === a.id && !r.feitas.length)) return s
+      return { ...s, revisoes: s.revisoes.filter((r) => r.id !== a.id) }
 
     case 'estudos/removerMateria': {
       const emUso =

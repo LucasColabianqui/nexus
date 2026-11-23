@@ -3,6 +3,7 @@
  * a chave da Groq fica só aqui, lida do .env.
  */
 import { FERRAMENTAS, instrucoes, NOMES_FERRAMENTAS, type ErroIa, type NomeFerramenta, type PedidoIa, type RespostaIa } from './protocolo.ts'
+import { instrucoesMaterial, lerRespostaMaterial, mensagemDoPedido, type PedidoMaterialIa, type RespostaMaterialIa } from './materiais.ts'
 
 export const URL_GROQ = 'https://api.groq.com/openai/v1/chat/completions'
 /**
@@ -64,6 +65,43 @@ export async function responderComGroq(p: PedidoIa, o: OpcoesGroq): Promise<Resu
   }
   const resposta = lerRespostaGroq(corpo)
   return resposta ? { ok: true, resposta } : falhou('falha', 502)
+}
+
+export type ResultadoMaterial = { ok: true; resposta: RespostaMaterialIa } | { ok: false; erro: ErroIa; status: number }
+
+/**
+ * Sugestão de matéria para um material de estudo: um pedido curto, sem ferramentas, com a resposta em JSON. Os modelos
+ * gpt-oss pensam antes de responder: com esforço baixo, sobra espaço para o JSON.
+ */
+export async function sugerirMaterialComGroq(p: PedidoMaterialIa, o: OpcoesGroq): Promise<ResultadoMaterial> {
+  if (!o.chave) return { ok: false, erro: 'sem-chave', status: 503 }
+  const modelo = o.modelo || MODELO_PADRAO
+  let r: Response
+  try {
+    r = await (o.buscar ?? fetch)(URL_GROQ, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${o.chave}` },
+      body: JSON.stringify({
+        model: modelo,
+        messages: [
+          { role: 'system', content: instrucoesMaterial() },
+          { role: 'user', content: mensagemDoPedido(p) },
+        ],
+        temperature: 0,
+        max_tokens: 500,
+        ...(modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+      }),
+      signal: AbortSignal.timeout(o.prazoMs ?? PRAZO_MS),
+    })
+  } catch {
+    return { ok: false, erro: 'falha', status: 504 }
+  }
+  if (r.status === 401 || r.status === 403) return { ok: false, erro: 'chave-invalida', status: 502 }
+  if (r.status === 429) return { ok: false, erro: 'limite', status: 429 }
+  if (!r.ok) return { ok: false, erro: 'falha', status: 502 }
+  const corpo = (await r.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null
+  const resposta = lerRespostaMaterial(corpo?.choices?.[0]?.message?.content, p.materias)
+  return resposta ? { ok: true, resposta } : { ok: false, erro: 'falha', status: 502 }
 }
 
 /** Lê a resposta da Groq (formato OpenAI). A primeira chamada de ferramenta conhecida vence; senão, o texto. */

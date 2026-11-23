@@ -157,6 +157,11 @@
   flex: none;
   margin-top: 2px;
 }
+.item-organizar__ia {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
 .item-organizar__campos {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -302,6 +307,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-8);
+}
+.detalhe-material__revisao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8) var(--espaco-12);
 }
 .detalhe-material__campos {
   display: grid;

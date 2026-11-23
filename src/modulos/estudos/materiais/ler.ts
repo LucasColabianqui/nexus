@@ -1,6 +1,17 @@
 import { TAMANHO_TRECHO, familiaDe } from '../../../dados/materiais'
 import { dataDoExif } from './sugerir'
 
+type LeitorDePdf = (arquivo: Blob) => Promise<string>
+
+/** Quem lê o texto do PDF (o pdf.js, carregado sob demanda). Os testes trocam por um leitor falso. */
+let leitorDePdf: LeitorDePdf = async (arquivo) => (await import('./pdf')).textoDoPdf(arquivo)
+export function definirLeitorDePdf(l: LeitorDePdf) {
+  leitorDePdf = l
+}
+
+/** O PDF tem 8 s para ser lido; passou disso (arquivo enorme, aparelho lento), segue sem o texto. */
+const ESPERA_PDF_MS = 8000
+
 /** Limite por arquivo. */
 export const LIMITE_BYTES = 25 * 1024 * 1024
 
@@ -24,7 +35,8 @@ export function encurtar(t: string): string | undefined {
 
 /**
  * Detalhes que ajudam a sugerir a matéria: quando o arquivo foi criado (a data da foto no EXIF, senão a última
- * modificação) e o começo do texto (txt, md; o PDF é lido à parte, ver pdf.ts). Nunca falha: o que não der para ler fica de fora.
+ * modificação) e o começo do texto (txt, md e as primeiras páginas do PDF, ver pdf.ts). Nunca falha: o que não der
+ * para ler fica de fora.
  */
 export async function lerDetalhes(f: File): Promise<{ criadoEm?: string; trecho?: string }> {
   const r: { criadoEm?: string; trecho?: string } = {}
@@ -35,6 +47,10 @@ export async function lerDetalhes(f: File): Promise<{ criadoEm?: string; trecho?
       if (exif) r.criadoEm = exif
     }
     if (familia === 'texto') r.trecho = encurtar(await f.slice(0, 16 * 1024).text())
+    if (familia === 'pdf') {
+      const texto = await Promise.race([leitorDePdf(f), new Promise<string>((ok) => setTimeout(() => ok(''), ESPERA_PDF_MS))])
+      r.trecho = encurtar(texto)
+    }
   } catch {
     // Arquivo que não abriu: fica sem esses detalhes.
   }

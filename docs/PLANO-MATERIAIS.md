@@ -71,5 +71,10 @@ O dono delegou as decisões ("pesquise e decida o que for melhor").
   lista por matéria ou por data, busca, filtros e favoritos; detalhe com imagem e PDF, baixar, editar e apagar com
   Desfazer; contagem "N materiais" na aba Matérias levando à lista filtrada; limpeza dos arquivos apagados um dia depois
   (só os marcados); texto do backup avisa que os arquivos não vão no JSON. Testes em `src/modulos/estudos/materiais/`.
-- **Parte 2 (falta):** texto do PDF (pdf.js, só as primeiras páginas) entrando no `trecho`; sugestão da IA (Groq,
-  respeitando "Notas e estudos"); materiais na busca do Ctrl K; "N materiais" na Próxima prova; "Criar revisão" no detalhe.
+- **Parte 2 (feita, 22/11):** texto das 3 primeiras páginas do PDF (pdf.js 6.5.438, carregado só quando chega um PDF,
+  com 8 s de prazo) entra no `trecho`; sugestão da IA pela rota local `/api/assistente/material` (vai só nome, trecho e
+  matérias; só com a IA ligada e "Notas e estudos" liberado); materiais na busca do Ctrl K (abre o detalhe,
+  `#/estudos/materiais/<id do material>`); "N materiais de <matéria> para revisar" na Próxima prova; "Criar revisão" no
+  detalhe (amanhã, 7 e 30 dias, com Desfazer).
+- **Depois:** OCR de foto, resumo do PDF, flashcards a partir do material (com o módulo Flashcards), arquivos entre
+  aparelhos (v2, com conta e servidor).
