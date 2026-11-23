@@ -10,7 +10,7 @@ import type { Estado } from '../../dados/loja'
 import { moduloLigado } from '../../dados/pequenas'
 import { categoriaDaPergunta, normalizar } from '../entender'
 import { PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
-import { nomeDoDia } from '../tempo'
+import { nomeDoDia, planoDoDia, textoDoPlano } from '../tempo'
 import { CONTEXTO_MAX, HISTORICO_MAX, PEDIDO_MAX, ROTA_ESTADO_IA, ROTA_IA, type ErroIa, type EstadoIa, type Fala, type PedidoIa, type RespostaIa } from './protocolo'
 
 // ---------------------------------------------------------------- o contexto
@@ -55,6 +55,16 @@ export function contextoParaIa(e: Estado, agora: Date): string {
     partes.push(`Tarefas abertas (${abertas.length}${abertas.length > MAX_TAREFAS ? `, mostrando ${MAX_TAREFAS}` : ''}):`, ...(linhas.length ? linhas : ['- nenhuma']))
     if (feitasHoje.length) partes.push(`Concluídas hoje: ${feitasHoje.map((t) => t.titulo).join('; ')}.`)
     partes.push(`Tempo livre planejável por dia: ${duracao(e.config.livreMin)}.`)
+  }
+
+  // O plano de cada dia já somado pelo app (a mesma conta da tela Hoje): a IA copia daqui em vez de somar sozinha.
+  if (permite.lerAgendaTarefas && (ligado('tarefas') || ligado('agenda'))) {
+    const dias = Array.from({ length: DIAS_DE_AGENDA }, (_, i) => adicionarDias(hoje, i))
+    const planos = dias.map((d) => planoDoDia(e, d, hoje)).filter((p, i) => i === 0 || p.itens.length)
+    partes.push(
+      'Plano de cada dia, já somado pelo app (use estes números ao listar o dia ou contar horas; "planejado" é a soma das tarefas do dia, feitas e a fazer; os compromissos ficam fora do tempo livre):',
+      ...planos.map((p) => textoDoPlano(p, hoje, e.config.livreMin)),
+    )
   }
 
   if (permite.lerAgendaTarefas && ligado('agenda')) {
@@ -240,12 +250,24 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
 }
 
 /**
+ * A conversa mostra texto puro: tira o negrito e o itálico de markdown que a IA às vezes manda ("**5h20**") e os
+ * títulos (#); listas com "-" ou "*" no começo da linha viram "•".
+ */
+export function semMarcacao(t: string): string {
+  return t
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/__(.+?)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+}
+
+/**
  * A resposta do assistente: o texto da IA, ou a proposta do planejador para a ferramenta que ela escolheu. A
  * proposta cita o pedido como a pessoa escreveu (`original`), e o Refazer manda esse mesmo texto.
  */
 export function traduzirResposta(r: RespostaIa, e: Estado, original: string, agora: Date, base: string): Resposta {
   const mensagem = (t: string): Resposta => ({ mensagens: [{ id: `${base}-m1`, autor: 'assistente', tipo: 'texto', texto: t, em: momento(agora) }] })
-  if (r.tipo === 'texto') return mensagem(r.texto)
+  if (r.tipo === 'texto') return mensagem(semMarcacao(r.texto))
   const f = ferramentaDoPlanejador(r, e, isoData(agora))
   if (!f) return responder(e, original, agora, base)
   if ('texto' in f) return mensagem(f.texto)

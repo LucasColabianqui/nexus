@@ -6,11 +6,11 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { Acao } from '../dados/acoes'
 import { alteracoesEfetivas, type Mensagem, type Proposta } from '../dados/assistente'
-import { agora, duracao, horaMin, isoData, momento, novoId } from '../dados/formato'
+import { agora, horaMin, isoData, momento, novoId } from '../dados/formato'
 import { reduzir, useLoja, type Estado } from '../dados/loja'
 import { avisoDeFalha, consultarEstadoIa, iaPermitida, montarPedido, pedirIa, perguntaQuePediuValores, traduzirResposta } from './ia/cliente'
 import { plural, responder, type Resposta } from './simulador'
-import { maiuscula, planejado, seuDia } from './tempo'
+import { frasePlanejado, maiuscula, planoDoDia, seuDia } from './tempo'
 
 /** Quanto o assistente "pensa" antes de responder. */
 export const ESPERA_RESPOSTA_MS = 700
@@ -140,7 +140,7 @@ export function textoAplicada(e: Estado, p: Proposta): string {
   let texto = `Pronto: ${oQue} às ${hora}.`
   if (p.dia) {
     const hoje = isoData(p.aplicadaEm ? new Date(p.aplicadaEm) : agora())
-    texto += ` ${maiuscula(seuDia(p.dia))} ficou com ${duracao(planejado(e, p.dia, hoje))} planejadas.`
+    texto += ` ${maiuscula(seuDia(p.dia))} ficou com ${frasePlanejado(planoDoDia(e, p.dia, hoje))}.`
   }
   return `${texto} Dá para desfazer por 24 horas.`
 }

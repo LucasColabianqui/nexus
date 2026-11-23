@@ -24,7 +24,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
   const { ir } = useRota()
   const agora = useAgora(1000)
   const celular = ponto === 'celular'
-  const { hoje, doDia, agora: tAgora, pendentes, feitas, planejadoMin } = lerHoje(estado, agora)
+  const { hoje, doDia, agora: tAgora, pendentes, feitas, planejadoMin, faltaMin } = lerHoje(estado, agora)
   const hora = Number(horaMin(agora).slice(0, 2))
   const saudacao = `${hora < 12 ? SAUDACAO.manha : hora < 18 ? SAUDACAO.tarde : SAUDACAO.noite}, ${estado.config.nome}`
 
@@ -86,9 +86,13 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
     if (pedido) despachar({ tipo: 'assistente/enviar', mensagem: { id: novoId('msg'), autor: 'voce', tipo: 'texto', texto: pedido, em } })
   }
 
+  // Com algo já feito, o que falta vem primeiro: é a conta que bate com a lista aberta (as feitas ficam no total).
+  const planejadoTexto = `${celular ? '' : 'Planejado '}${duracao(planejadoMin)} de ${duracao(livre)}`
   const folio = vazio
     ? `Nada planejado · ${duracao(livre)} livres`
-    : `${celular ? '' : 'Planejado '}${duracao(planejadoMin)} de ${duracao(livre)} · ${feitas.length} de ${total} feitas`
+    : feitas.length && !tudoFeito
+      ? `Faltam ${duracao(faltaMin)} · ${celular ? '' : `${planejadoTexto} · `}${feitas.length} de ${total} feitas`
+      : `${planejadoTexto} · ${feitas.length} de ${total} feitas`
 
   const acaoCabecalho = vazio ? (
     <Botao tipo="secundario" icone="mais" onClick={() => despachar({ tipo: 'ui/abrirCaptura', modo: 'digitar' })}>

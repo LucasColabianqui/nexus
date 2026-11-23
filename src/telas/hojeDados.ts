@@ -13,7 +13,9 @@ export function naLista(t: Tarefa, hoje: string): TarefaNaLista {
     elo: t.area,
     motivo: t.motivo,
     atraso: dias > 0 ? atraso(dias) : undefined,
-    hora: t.hora ?? (t.duracaoMin ? duracao(t.duracaoMin) : undefined),
+    // A hora e a duração, para a soma do "Planejado" bater com o que se vê na lista ("14:30 · 1h").
+    hora: t.hora && t.duracaoMin && t.etapa !== 'concluida' ? `${t.hora} · ${duracao(t.duracaoMin)}` : (t.hora ?? (t.duracaoMin ? duracao(t.duracaoMin) : undefined)),
+    duracao: t.duracaoMin ? duracao(t.duracaoMin) : undefined,
     feita: t.etapa === 'concluida',
     feitaAs: t.feitaEm ? horaMin(new Date(t.feitaEm)) : undefined,
     subtarefas: t.subtarefas.length ? { feitas: t.subtarefas.filter((s) => s.feita).length, total: t.subtarefas.length } : undefined,
@@ -26,8 +28,10 @@ export function lerHoje(e: Estado, agora: Date) {
   const agoraT = doDia.find((t) => t.etapa === 'andamento')
   const pendentes = doDia.filter((t) => t.etapa === 'pendente' || (t.etapa === 'andamento' && t !== agoraT)).sort((a, b) => (a.ordemHoje ?? 99) - (b.ordemHoje ?? 99))
   const feitas = doDia.filter((t) => t.etapa === 'concluida').sort((a, b) => (a.feitaEm ?? '').localeCompare(b.feitaEm ?? ''))
+  // "Planejado" = todas as tarefas do Hoje (as feitas também: o plano do dia). O que falta é o que ainda está aberto.
   const planejadoMin = doDia.reduce((s, t) => s + (t.duracaoMin ?? 0), 0)
-  return { hoje, doDia, agora: agoraT, pendentes, feitas, planejadoMin }
+  const feitasMin = feitas.reduce((s, t) => s + (t.duracaoMin ?? 0), 0)
+  return { hoje, doDia, agora: agoraT, pendentes, feitas, planejadoMin, feitasMin, faltaMin: planejadoMin - feitasMin }
 }
 
 export interface ItemAgenda {
@@ -88,7 +92,7 @@ export function agendaDoDia(e: Estado, agora: Date): ItemAgenda[] {
 
 /** Resumo do assistente no Hoje (só lê; mudar é sempre por proposta). */
 export function resumoDoDia(e: Estado, agora: Date): string {
-  const { pendentes, feitas, doDia, planejadoMin, hoje } = lerHoje(e, agora)
+  const { pendentes, feitas, doDia, planejadoMin, faltaMin, hoje } = lerHoje(e, agora)
   const livre = e.config.livreMin
   if (doDia.length === 0) {
     const n = e.agenda.eventos.filter((ev) => ev.data === hoje).length
@@ -97,7 +101,11 @@ export function resumoDoDia(e: Estado, agora: Date): string {
   if (feitas.length === doDia.length) return `Você fechou as ${doDia.length} tarefas de ${dataCurta(hoje)}. Quer que eu monte o dia de amanhã?`
   const atrasada = pendentes.find((t) => t.prazo && diasEntre(t.prazo, hoje) > 0)
   const proximoEvento = agendaDoDia(e, agora).find((i) => i.icone === 'calendario')
-  const aperto = planejadoMin > livre * 0.8 ? `Dia apertado: ${duracao(planejadoMin)} planejadas para ${duracao(livre)} livres.` : `${duracao(planejadoMin)} planejadas para ${duracao(livre)} livres.`
+  const falta = feitas.length ? ` (faltam ${duracao(faltaMin)})` : ''
+  const aperto =
+    planejadoMin > livre * 0.8
+      ? `Dia apertado: ${duracao(planejadoMin)} planejadas para ${duracao(livre)} livres${falta}.`
+      : `${duracao(planejadoMin)} planejadas para ${duracao(livre)} livres${falta}.`
   const partes = [aperto]
   if (atrasada) {
     const d = diasEntre(atrasada.prazo!, hoje)

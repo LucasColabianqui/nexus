@@ -14,8 +14,10 @@ export interface TarefaNaLista {
   motivo?: string
   /** "há 2 dias": sempre em ícone + texto, nunca só em cor. */
   atraso?: string
-  /** Hora marcada ("14:30") ou duração ("45 min"). */
+  /** Hora marcada ("14:30"), hora e duração ("14:30 · 1h") ou só a duração ("45 min"). */
   hora?: string
+  /** Duração planejada ("1h30"): no cartão Agora, para a conta do "Faltam" ficar à vista. */
+  duracao?: string
   feita: boolean
   /** "08:40" */
   feitaAs?: string
@@ -151,6 +153,15 @@ export function CartaoAgora({ tarefa, restanteSeg, pausado, concluirSecundario, 
           </h2>
           <p className="tarefa__contexto t-corpo-pequeno">
             <Elo>{tarefa.elo}</Elo>
+            {tarefa.duracao && (
+              <>
+                <span className="texto-3" aria-hidden="true">·</span>
+                <span className="t-numero-p texto-2">
+                  {tarefa.duracao}
+                  <span className="visualmente-oculto"> planejada</span>
+                </span>
+              </>
+            )}
             {(tarefa.atraso || tarefa.motivo) && (
               <>
                 <span className="texto-3" aria-hidden="true">·</span>

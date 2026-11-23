@@ -69,7 +69,7 @@ describe('Cartão de proposta', () => {
     const toast = atual.ui.toasts.at(-1)!
     expect(toast.mensagem).toBe('Seu dia foi atualizado: 4 mudanças.')
     expect(toast.acao?.rotulo).toBe('Desfazer tudo')
-    expect(atual.assistente.conversa.at(-1)?.texto).toMatch(/^Pronto: apliquei as 4 mudanças às 14:32\. Sua terça ficou com 4h50 planejadas\./)
+    expect(atual.assistente.conversa.at(-1)?.texto).toMatch(/^Pronto: apliquei as 4 mudanças às 14:32\. Sua terça ficou com 4h50 planejadas \([^)]+ feitas, faltam [^)]+\)\./)
     // O foco vai para o título, que diz o novo estado.
     expect(document.activeElement?.textContent).toBe('Proposta nº 14 · aplicada às 14:32')
   })

@@ -2,7 +2,7 @@
  * Tempo livre de um dia, lido da loja: o que está ocupado (eventos e tarefas com hora) e as lacunas entre eles.
  * Puro: recebe o estado e o "agora"; o simulador usa isso para que toda proposta caia em horário livre de verdade.
  */
-import { diaAbrev, diaDaSemana, horaMin, isoData, paraHhmm, paraMinutos } from '../dados/formato'
+import { dataCurta, diaAbrev, diaDaSemana, duracao, horaMin, isoData, paraHhmm, paraMinutos } from '../dados/formato'
 import type { Estado } from '../dados/loja'
 import type { Tarefa } from '../dados/tarefas'
 
@@ -155,6 +155,86 @@ export function tarefasDoDia(e: Estado, dia: string, hoje: string): Tarefa[] {
 /** Minutos planejados no dia (como o fólio do Hoje: soma das durações). */
 export function planejado(e: Estado, dia: string, hoje: string): number {
   return tarefasDoDia(e, dia, hoje).reduce((s, t) => s + (t.duracaoMin ?? 0), 0)
+}
+
+export interface ItemDoPlano {
+  /** 'HH:MM', ou ausente (tarefa sem hora; evento de dia inteiro). */
+  hora?: string
+  titulo: string
+  tipo: 'tarefa' | 'evento'
+  minutos: number
+  feita?: boolean
+  andamento?: boolean
+  diaInteiro?: boolean
+}
+
+/**
+ * O dia inteiro numa conta só, para a tela e o assistente dizerem a mesma coisa: as tarefas do dia (as que contam no
+ * "Planejado") e os compromissos da Agenda, com horário e duração; o total das tarefas, quanto já foi feito e quanto
+ * falta. Os compromissos ficam fora do total: o tempo livre (Configurações) já é o que sobra fora deles.
+ */
+export interface PlanoDoDia {
+  dia: string
+  itens: ItemDoPlano[]
+  /** Soma das durações das tarefas do dia (feitas e a fazer): o "Planejado". */
+  tarefasMin: number
+  feitasMin: number
+  faltaMin: number
+  /** Soma dos compromissos com horário (fora do tempo livre). */
+  eventosMin: number
+}
+
+export function planoDoDia(e: Estado, dia: string, hoje: string): PlanoDoDia {
+  const tarefas = tarefasDoDia(e, dia, hoje)
+  const ligados = new Set(tarefas.map((t) => t.eventoId).filter(Boolean))
+  const itens: ItemDoPlano[] = [
+    ...tarefas.map((t) => ({
+      hora: t.hora,
+      titulo: t.titulo,
+      tipo: 'tarefa' as const,
+      minutos: t.duracaoMin ?? 0,
+      ...(t.etapa === 'concluida' ? { feita: true } : {}),
+      ...(t.etapa === 'andamento' ? { andamento: true } : {}),
+    })),
+    // O evento que já tem tarefa ligada (a reunião) não conta duas vezes.
+    ...e.agenda.eventos
+      .filter((ev) => ev.data === dia && !ligados.has(ev.id))
+      .map((ev) => ({
+        hora: ev.diaInteiro ? undefined : ev.inicio,
+        titulo: ev.titulo,
+        tipo: 'evento' as const,
+        minutos: ev.diaInteiro ? 0 : Math.max(0, paraMinutos(ev.fim) - paraMinutos(ev.inicio)),
+        ...(ev.diaInteiro ? { diaInteiro: true } : {}),
+      })),
+  ].sort((a, b) => (a.hora ?? '99').localeCompare(b.hora ?? '99'))
+  const soma = (xs: ItemDoPlano[]) => xs.reduce((s, x) => s + x.minutos, 0)
+  const doDia = itens.filter((i) => i.tipo === 'tarefa')
+  const tarefasMin = soma(doDia)
+  const feitasMin = soma(doDia.filter((i) => i.feita))
+  return { dia, itens, tarefasMin, feitasMin, faltaMin: tarefasMin - feitasMin, eventosMin: soma(itens.filter((i) => i.tipo === 'evento')) }
+}
+
+/** "5h20 planejadas" ou, com algo já feito, "5h20 planejadas (1h45 feitas, faltam 3h35)". */
+export function frasePlanejado(p: PlanoDoDia): string {
+  const total = `${duracao(p.tarefasMin)} planejadas`
+  return p.feitasMin ? `${total} (${duracao(p.feitasMin)} feitas, ${p.faltaMin ? `faltam ${duracao(p.faltaMin)}` : 'nada falta'})` : total
+}
+
+/** O dia em texto, para o assistente: cada atividade com horário e duração, e as contas no fim. */
+export function textoDoPlano(p: PlanoDoDia, hoje: string, livreMin: number): string {
+  const titulo = `${p.dia === hoje ? 'Hoje' : maiuscula(nomeDoDia(p.dia))}, ${dataCurta(p.dia)}`
+  if (!p.itens.length) return `${titulo}: nada marcado ainda, nem tarefa nem compromisso. Você tem ${duracao(livreMin)} livres; posso montar o dia com as tarefas da semana.`
+  const linha = (i: ItemDoPlano) => {
+    const quando = i.diaInteiro ? 'dia todo' : (i.hora ?? 'sem hora')
+    const dur = i.minutos ? ` · ${duracao(i.minutos)}` : i.tipo === 'tarefa' ? ' · sem duração' : ''
+    const estado = i.feita ? ' (feita)' : i.andamento ? ' (em andamento)' : ''
+    return `• ${quando} — ${i.titulo}${i.tipo === 'evento' ? ' (compromisso)' : ''}${dur}${estado}`
+  }
+  const contas = [`Tarefas: ${duracao(p.tarefasMin)} no total`]
+  if (p.feitasMin) contas.push(`${duracao(p.feitasMin)} já feitas`, `faltam ${duracao(p.faltaMin)}`)
+  let fim = `${contas.join(', ')}, de ${duracao(livreMin)} livres.`
+  if (p.eventosMin) fim += ` Compromissos da agenda: ${duracao(p.eventosMin)}, fora do tempo livre.`
+  return [`${titulo}:`, ...p.itens.map(linha), fim].join(String.fromCharCode(10))
 }
 
 /** Dois intervalos se sobrepõem? */

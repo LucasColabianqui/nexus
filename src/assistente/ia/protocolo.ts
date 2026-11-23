@@ -143,6 +143,8 @@ export function instrucoes(p: Pick<PedidoIa, 'nome' | 'agora' | 'contexto'>): st
     '4. O Google Calendar é só leitura. Pedidos de criar, mudar ou apagar eventos: chame pedido_de_evento.',
     '5. Para mover uma tarefa, use o título exatamente como está no contexto e a data em AAAA-MM-DD.',
     '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, registrar gastos e responder sobre a agenda, as tarefas e os estudos.',
+    '7. Para listar o que a pessoa tem num dia ou contar as horas, copie o "Plano de cada dia" do contexto: uma atividade por linha, com horário e duração, e as contas do fim. Não some de novo nem invente. Aqui a lista pode passar de 3 frases.',
+    '8. O contexto mostra os dados como estão agora, já com as propostas que a pessoa aceitou ("Pronto: apliquei…" na conversa quer dizer que a mudança foi feita). Não diga que algo ainda não foi feito se o contexto mostra que foi.',
     '',
     'Contexto (o que a pessoa deixou você ler):',
     p.contexto || '(nada liberado)',

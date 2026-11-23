@@ -47,7 +47,10 @@ export async function responderComGroq(p: PedidoIa, o: OpcoesGroq): Promise<Resu
         tools: FERRAMENTAS,
         tool_choice: 'auto',
         temperature: 0.2,
-        max_tokens: 600,
+        // Os modelos gpt-oss pensam antes de responder e o pensamento conta aqui: com 600, uma resposta mais longa
+        // (listar o dia com as horas) saía cortada ou vazia, e o app caía no modo simples.
+        max_tokens: 2_000,
+        ...((o.modelo || MODELO_PADRAO).startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
       }),
       signal: AbortSignal.timeout(o.prazoMs ?? PRAZO_MS),
     })

@@ -56,6 +56,10 @@
 .mensagem-assistente--erro .mensagem-assistente__icone {
   color: var(--estado-perigo);
 }
+/* As listas do assistente ("• 08:00 — …") vêm em linhas: a quebra de linha do texto vale. */
+.mensagem-assistente__corpo > .t-corpo {
+  white-space: pre-line;
+}
 .mensagem-assistente__corpo {
   display: flex;
   flex: 1;

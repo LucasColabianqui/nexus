@@ -35,6 +35,8 @@ import {
   nomeDoDia,
   ocupados,
   planejado,
+  planoDoDia,
+  textoDoPlano,
   primeiroEncaixe,
   quando,
   sobrepoe,
@@ -138,6 +140,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   if (/\bmont\w*\b.*\bdia\b|\bplanej\w*\b.*\b(dia|amanha|hoje|semana)\b|\borganiz\w*\b.*\bdia\b/.test(n)) {
     return montarDia(c, { amanha: /\bamanha\b/.test(n), completo: true })
   }
+  if (pedeOPlano(n)) return so(c, textoDoPlano(planoDoDia(e, lerDia(texto, c.hoje) ?? c.hoje, c.hoje), c.hoje, e.config.livreMin))
   if (movimentosDoPedido(c, c.e).length) return montarDia(c, { amanha: false, completo: false })
   if (/\b(obrigad[oa]|valeu)\b/.test(n)) return so(c, 'De nada! Se precisar, é só pedir.')
   if (/^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b/.test(n)) {
@@ -145,7 +148,20 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   }
   return so(
     c,
-    'Ainda não sei fazer isso por aqui. Posso montar o seu dia (“Monte meu dia”), planejar amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. Não mudei nada.',
+    'Ainda não sei fazer isso por aqui. Posso montar o seu dia (“Monte meu dia”), listar o que você tem num dia com as horas (“o que tenho na segunda?”), planejar amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. Não mudei nada.',
+  )
+}
+
+/**
+ * Pedido só de leitura sobre o que há num dia: "o que vou fazer na segunda", "aponte tudo que farei", "liste minhas
+ * atividades de hoje", "quantas horas tenho amanhã", "o que está fazendo eu gastar 5h20". Responde com a lista e as
+ * contas, sem mudar nada.
+ */
+function pedeOPlano(n: string): boolean {
+  if (/\b(mova|move|mover|passe|passa|coloque|coloca|encaixe|encaixa|marque|marca|adie|adia)\b/.test(n)) return false
+  return (
+    /\b(o que|quais?|aponte|aponta|liste|lista|listar|mostre|mostra|resum\w*)\b.*\b(fa(rei|zer|co)|tenho|tem|agenda|atividades|tarefas|compromissos|dia|planejad\w*)\b/.test(n) ||
+    /\b(quantas horas|contagem das horas|soma das horas|total de horas|horas planejadas|gastar \d)/.test(n)
   )
 }
 
@@ -693,7 +709,8 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   const lidos = juntar([...diasLidos].sort().map(nomeDoDia))
   const sinc = notaDaSincronizacao(e, 'Montei')
   if (!alteracoes.length && !decisoes.length) {
-    const quanto = `${duracao(planejado(e, dia, hoje))} de ${duracao(livre)}`
+    const plano = planoDoDia(e, dia, hoje)
+    const quanto = `${duracao(plano.tarefasMin)} de ${duracao(livre)}${plano.feitasMin ? `, faltam ${duracao(plano.faltaMin)}` : ''}`
     const extra = fora.length ? ` Ficou de fora: ${juntar(fora)}.` : ''
     const montado = dia === hoje ? 'o seu dia já está montado' : diaMontado(dia)
     return so(c, `Li sua agenda e as tarefas de ${lidos}: ${montado}, sem conflitos e dentro do tempo livre (${quanto}). Não há nada para mudar.${extra}${sinc ? ` ${sinc}` : ''}`)
