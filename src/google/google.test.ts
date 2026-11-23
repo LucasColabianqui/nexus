@@ -184,7 +184,7 @@ describe('a Agenda recebe os eventos de verdade', () => {
     const { de, ate } = intervaloDaSincronizacao('2026-11-22')
     const depois = reduzir(e1, acaoDeSincronizacao(e1, [real('1', '2026-11-24')], de, ate, '15:00'))
     expect(depois.agenda.eventos.map((x) => x.id).sort()).toEqual(['g-1', 'n-1'])
-    expect(depois.agenda.sincronizacao).toEqual({ estado: 'ok', salvoAs: '15:00' })
+    expect(depois.agenda.sincronizacao).toEqual({ estado: 'ok', salvoAs: '15:00', real: true })
     expect(depois.tarefas.itens.some((t) => t.eventoId === 'e-ana-ter')).toBe(false)
     expect(jaSincronizou(depois)).toBe(true)
   })
@@ -211,5 +211,131 @@ describe('o relógio segue a conexão', () => {
     expect(emRelogioReal()).toBe(true)
     expect(acoes).toHaveLength(1)
     definirRelogio(Date.UTC(2026, 10, 17, 17, 32))
+  })
+})
+
+describe('agendas e dia inteiro', () => {
+  it('dia inteiro: um evento por dia coberto (o fim do Google é exclusivo), só dentro do intervalo', async () => {
+    const { eventosDeDiaInteiro } = await import('./servidor')
+    const viagem = { id: 'v', summary: 'Viagem', start: { date: '2026-11-20' }, end: { date: '2026-11-23' } }
+    expect(eventosDeDiaInteiro(viagem, '2026-11-01', '2026-11-30').map((e) => `${e.id} ${e.data} ${e.diaInteiro}`)).toEqual([
+      'g-v@2026-11-20 2026-11-20 true',
+      'g-v@2026-11-21 2026-11-21 true',
+      'g-v@2026-11-22 2026-11-22 true',
+    ])
+    expect(eventosDeDiaInteiro(viagem, '2026-11-22', '2026-11-30').map((e) => e.data)).toEqual(['2026-11-22'])
+    expect(eventosDeDiaInteiro({ ...viagem, status: 'cancelled' }, '2026-11-01', '2026-11-30')).toEqual([])
+    const feriado = eventosDeDiaInteiro({ id: 'f', summary: 'Feriado', start: { date: '2026-11-20' }, end: { date: '2026-11-21' } }, '2026-11-01', '2026-11-30')
+    expect(feriado).toHaveLength(1)
+    expect(feriado[0]).toMatchObject({ inicio: '00:00', fim: '23:59', origem: 'google' })
+  })
+
+  it('ids de agenda do app: só texto limpo, até 10; vazio é a principal', async () => {
+    const { agendasDoPedido } = await import('./servidor')
+    expect(agendasDoPedido(null)).toEqual(['primary'])
+    expect(agendasDoPedido('a@group.calendar.google.com, pt-br.brazilian#holiday@group.v.calendar.google.com')).toEqual([
+      'a@group.calendar.google.com',
+      'pt-br.brazilian#holiday@group.v.calendar.google.com',
+    ])
+    expect(agendasDoPedido('../../x?y, a b')).toEqual(['primary'])
+    expect(agendasDoPedido(Array.from({ length: 15 }, (_, i) => `c${i}`).join(','))).toHaveLength(10)
+  })
+
+  it('lê várias agendas, inclui os de dia inteiro e não repete o mesmo evento', async () => {
+    const valido: TokenGuardado = { accessToken: 'at', venceEm: AGORA + 3_600_000, refreshToken: 'rt' }
+    const buscar = vi.fn(async (url: string) =>
+      url.includes(encodeURIComponent('feriados@x'))
+        ? resposta({ items: [{ id: 'f', summary: 'Feriado', start: { date: '2026-11-20' }, end: { date: '2026-11-21' } }] })
+        : resposta({ items: [{ id: '1', summary: 'Aula', start: { dateTime: '2026-11-24T10:00:00-03:00' }, end: { dateTime: '2026-11-24T11:00:00-03:00' } }] }),
+    ) as unknown as typeof fetch
+    const r = await lerEventos('2026-11-15', '2026-11-30', { credenciais: CRED, cofre: cofreNaMemoria(valido), buscar, agora: () => AGORA }, ['primary', 'feriados@x', 'primary'])
+    expect(r.ok && r.valor.map((e) => e.id)).toEqual(['g-1', 'g-f@2026-11-20'])
+  })
+
+  it('a lista das agendas da conta: a principal primeiro, sem as só de livre/ocupado', async () => {
+    const { lerAgendas } = await import('./servidor')
+    const valido: TokenGuardado = { accessToken: 'at', venceEm: AGORA + 3_600_000, refreshToken: 'rt' }
+    const buscar = vi.fn(async () =>
+      resposta({
+        items: [
+          { id: 'feriados@x', summary: 'Feriados', accessRole: 'reader' },
+          { id: 'eu@x', summary: 'eu@x', primary: true, accessRole: 'owner' },
+          { id: 'chefe@x', summary: 'Chefe', accessRole: 'freeBusyReader' },
+        ],
+      }),
+    ) as unknown as typeof fetch
+    const r = await lerAgendas({ credenciais: CRED, cofre: cofreNaMemoria(valido), buscar, agora: () => AGORA })
+    expect(r.ok && r.valor.map((a) => [a.id, a.principal])).toEqual([
+      ['eu@x', true],
+      ['feriados@x', false],
+    ])
+  })
+
+  it('o planejador e a grade não contam o dia inteiro como horário ocupado', async () => {
+    const { ocupados } = await import('../assistente/tempo')
+    const { itensDoDia, diaInteiroDoDia } = await import('../modulos/agenda/agendaDados')
+    const e = reduzir(estadoInicial('cheio'), {
+      tipo: 'agenda/receberGoogle',
+      eventos: [{ id: 'g-f@2026-11-18', versao: 1, titulo: 'Feriado', data: '2026-11-18', inicio: '00:00', fim: '23:59', origem: 'google', diaInteiro: true }],
+      de: '2026-11-18',
+      ate: '2026-11-18',
+      salvoAs: '14:32',
+      removidos: [],
+    })
+    expect(ocupados(e, '2026-11-18', new Date(Date.UTC(2026, 10, 17, 17, 32))).some((o) => o.id === 'g-f@2026-11-18')).toBe(false)
+    expect(itensDoDia(e, '2026-11-18', '2026-11-17').some((i) => i.chave === 'g-f@2026-11-18')).toBe(false)
+    expect(diaInteiroDoDia(e, '2026-11-18').map((i) => [i.titulo, i.diaInteiro])).toEqual([['Feriado', true]])
+  })
+})
+
+describe('achados da revisão', () => {
+  const valido: TokenGuardado = { accessToken: 'at', venceEm: AGORA + 3_600_000, refreshToken: 'rt' }
+
+  it('refresh com invalid_client (segredo errado no .env) não apaga o token', async () => {
+    const cofre = cofreNaMemoria({ ...valido, venceEm: AGORA - 1 })
+    const buscar = vi.fn(async () => resposta({ error: 'invalid_client' }, 401)) as unknown as typeof fetch
+    expect(await lerEventos('2026-11-15', '2026-11-30', { credenciais: CRED, cofre, buscar, agora: () => AGORA })).toMatchObject({ ok: false, erro: 'falha' })
+    expect(cofre.valor).not.toBeNull()
+  })
+
+  it('passou do limite de páginas: falha, em vez de uma lista pela metade que apagaria eventos', async () => {
+    const buscar = vi.fn(async () => resposta({ items: [], nextPageToken: 'mais' })) as unknown as typeof fetch
+    expect(await lerEventos('2026-11-15', '2026-11-30', { credenciais: CRED, cofre: cofreNaMemoria(valido), buscar, agora: () => AGORA })).toMatchObject({ ok: false, erro: 'falha' })
+  })
+
+  it('convite recusado fica de fora', () => {
+    const i = { id: 'r', summary: 'Recusado', attendees: [{ self: true, responseStatus: 'declined' }], start: { dateTime: '2026-11-24T10:00:00-03:00' }, end: { dateTime: '2026-11-24T11:00:00-03:00' } }
+    expect(eventoDoGoogle(i)).toBeNull()
+    expect(eventoDoGoogle({ ...i, attendees: [{ self: true, responseStatus: 'accepted' }] })).not.toBeNull()
+  })
+
+  it('tarefa que perde o vínculo sobe de versão (proposta e Desfazer antigos entram em conflito)', () => {
+    const e = estadoInicial('cheio')
+    const antes = e.tarefas.itens.find((t) => t.eventoId === 'e-ana-ter')!
+    const depois = reduzir(e, acaoDeSincronizacao(e, [], '2026-11-15', '2026-12-31', '15:00'))
+    const t = depois.tarefas.itens.find((x) => x.id === antes.id)!
+    expect(t.eventoId).toBeUndefined()
+    expect(t.versao).toBe(antes.versao + 1)
+  })
+
+  it('a Agenda lembra que já foi de verdade, mesmo sem nenhum evento real', () => {
+    const e = estadoInicial('cheio')
+    const depois = reduzir(e, acaoDeSincronizacao(e, [], '2026-11-15', '2026-12-31', '15:00'))
+    expect(depois.agenda.eventos.some((x) => x.origem === 'google')).toBe(false)
+    expect(jaSincronizou(depois)).toBe(true)
+  })
+
+  it('servidor fora do ar: não vira "não configurado"; a Agenda real fica sem resposta', async () => {
+    const { atualizarGoogle, sincronizarAgora } = await import('./cliente')
+    await atualizarGoogle(vi.fn(async () => resposta({ configurado: true, conectado: true })) as unknown as typeof fetch)
+    const caiu = vi.fn(async () => {
+      throw new Error('rede')
+    }) as unknown as typeof fetch
+    const g = await atualizarGoogle(caiu)
+    expect(g).toMatchObject({ configurado: true, conectado: true, indisponivel: true })
+    const e = reduzir(estadoInicial('cheio'), acaoDeSincronizacao(estadoInicial('cheio'), [], '2026-11-15', '2026-12-31', '15:00'))
+    const acoes: unknown[] = []
+    await sincronizarAgora(() => e, (a) => acoes.push(a), caiu)
+    expect(acoes).toEqual([{ tipo: 'agenda/sincronizar', estado: 'sem-resposta' }])
   })
 })

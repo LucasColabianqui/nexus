@@ -7,12 +7,14 @@ import type { Acao } from '../dados/acoes'
 import { ehDoGoogleReal, saemNaSincronizacao, type Evento } from '../dados/agenda'
 import { adicionarDias, agora, emRelogioReal, horaMin, isoData, novoId } from '../dados/formato'
 import { useLoja, type Estado } from '../dados/loja'
-import { CHAVE_RELOGIO, ehDemonstracao, passarParaRelogioReal, persistenciaAtiva, RELOGIO_REAL } from '../dados/persistencia'
+import { passarParaRelogioReal, persistenciaAtiva } from '../dados/persistencia'
 
 export interface EstadoGoogle {
   configurado: boolean
   conectado: boolean
   email?: string
+  /** A última pergunta ao servidor falhou: o resto é o que se sabia antes. */
+  indisponivel?: boolean
 }
 
 /** Quantos dias para trás e para frente a sincronização traz. */
@@ -34,14 +36,16 @@ const ouvintes = new Set<() => void>()
 const avisar = () => ouvintes.forEach((o) => o())
 
 export async function atualizarGoogle(buscar: typeof fetch = fetch): Promise<EstadoGoogle> {
-  let novo: EstadoGoogle = { configurado: false, conectado: false }
+  let novo: EstadoGoogle | null = null
   try {
     const r = await buscar('/api/google/estado', { cache: 'no-store' })
     const j = r.ok ? ((await r.json()) as Partial<EstadoGoogle>) : null
     if (j && typeof j.configurado === 'boolean') novo = { configurado: j.configurado, conectado: !!j.conectado, email: typeof j.email === 'string' ? j.email : undefined }
   } catch {
-    // Sem servidor (build estático): fica como não configurado.
+    novo = null
   }
+  // Não deu para perguntar (servidor reiniciando, rede): fica o que se sabia, marcado como indisponível.
+  if (!novo) novo = { ...(atual ?? { configurado: false, conectado: false }), indisponivel: true }
   atual = novo
   avisar()
   return novo
@@ -82,9 +86,11 @@ export async function desconectarGoogle(buscar: typeof fetch = fetch): Promise<b
 
 export type ResultadoEventos = { ok: true; eventos: Evento[] } | { ok: false; erro: 'desconectado' | 'falha' }
 
-export async function buscarEventos(de: string, ate: string, buscar: typeof fetch = fetch): Promise<ResultadoEventos> {
+export async function buscarEventos(de: string, ate: string, buscar: typeof fetch = fetch, agendas?: string[]): Promise<ResultadoEventos> {
   try {
-    const r = await buscar(`/api/google/eventos?de=${de}&ate=${ate}`, { cache: 'no-store' })
+    const q = new URLSearchParams({ de, ate })
+    if (agendas?.length) q.set('agendas', agendas.join(','))
+    const r = await buscar(`/api/google/eventos?${q}`, { cache: 'no-store' })
     const j = (await r.json().catch(() => null)) as { eventos?: unknown; erro?: string } | null
     if (r.ok && j && Array.isArray(j.eventos)) return { ok: true, eventos: j.eventos.filter(ehEvento) }
     return { ok: false, erro: j?.erro === 'desconectado' ? 'desconectado' : 'falha' }
@@ -106,8 +112,33 @@ function ehEvento(v: unknown): v is Evento {
     HORA.test(e.inicio) &&
     HORA.test(e.fim) &&
     e.versao === 1 &&
-    (e.local === undefined || typeof e.local === 'string')
+    (e.local === undefined || typeof e.local === 'string') &&
+    (e.diaInteiro === undefined || typeof e.diaInteiro === 'boolean')
   )
+}
+
+export interface AgendaDaConta {
+  id: string
+  nome: string
+  principal: boolean
+}
+
+/** As agendas da conta Google conectada (para escolher quais entram). null = não deu para ler. */
+export async function buscarAgendas(buscar: typeof fetch = fetch): Promise<AgendaDaConta[] | null> {
+  try {
+    const r = await buscar('/api/google/agendas', { cache: 'no-store' })
+    const j = (await r.json().catch(() => null)) as { agendas?: AgendaDaConta[] } | null
+    if (!r.ok || !j || !Array.isArray(j.agendas)) return null
+    return j.agendas.filter((a) => typeof a?.id === 'string' && typeof a.nome === 'string').map((a) => ({ id: a.id, nome: a.nome, principal: !!a.principal }))
+  } catch {
+    return null
+  }
+}
+
+/** Quais agendas estão escolhidas: as da configuração, ou só a principal. */
+export function agendasEscolhidas(config: { googleAgendas?: string[] }, contas: AgendaDaConta[]): Set<string> {
+  if (config.googleAgendas?.length) return new Set(config.googleAgendas)
+  return new Set(contas.filter((a) => a.principal).map((a) => a.id))
 }
 
 /** O intervalo que a sincronização traz, a partir de hoje (no relógio do app). */
@@ -122,12 +153,17 @@ export function acaoDeSincronizacao(e: Estado, eventos: Evento[], de: string, at
 }
 
 /** Já houve uma sincronização de verdade (há eventos reais do Google na Agenda)? */
-export const jaSincronizou = (e: Estado) => e.agenda.eventos.some(ehDoGoogleReal)
+export const jaSincronizou = (e: Estado) => e.agenda.sincronizacao.real === true || e.agenda.eventos.some(ehDoGoogleReal)
 
 /** Uma rodada: com o Google conectado, traz os eventos; se a conexão caiu, marca a Agenda como desconectada. */
-export async function sincronizarAgora(lerEstado: () => Estado, despachar: (a: Acao) => void, buscar: typeof fetch = fetch): Promise<void> {
+export async function sincronizarAgora(lerEstado: () => Estado, despachar: (a: Acao) => void, buscar: typeof fetch = fetch, agendas?: string[]): Promise<void> {
   const g = await atualizarGoogle(buscar)
   const e0 = lerEstado()
+  if (g.indisponivel) {
+    // O servidor não respondeu: se a Agenda já é de verdade, ela está sem resposta (não volta a ser "de exemplo").
+    if (jaSincronizou(e0)) despachar({ tipo: 'agenda/sincronizar', estado: 'sem-resposta' })
+    return
+  }
   if (!g.configurado) return
   if (!g.conectado) {
     // Já esteve conectado e não está mais (revogado, ou o login de 7 dias do modo Teste venceu).
@@ -137,7 +173,7 @@ export async function sincronizarAgora(lerEstado: () => Estado, despachar: (a: A
   // Conectado (nesta aba, noutra ou noutro navegador): com os eventos de verdade, o "hoje" tem de ser o real.
   if (!emRelogioReal()) passarParaRelogioReal()
   const { de, ate } = intervaloDaSincronizacao(isoData(agora()))
-  const r = await buscarEventos(de, ate, buscar)
+  const r = await buscarEventos(de, ate, buscar, agendas ?? e0.config.googleAgendas)
   const e = lerEstado()
   if (r.ok) despachar(acaoDeSincronizacao(e, r.eventos, de, ate, horaMin(agora())))
   else if (r.erro === 'desconectado') {
@@ -169,12 +205,17 @@ export function SincronizadorGoogle() {
       }
     }
     const retorno = lerRetorno()
-    if (retorno) {
-      const t = TEXTOS_RETORNO[retorno]
-      despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: retorno === 'conectado' ? 'sucesso' : 'perigo', mensagem: t } })
-      if (retorno === 'conectado') despachar({ tipo: 'acesso/agenda', escolha: 'conectada' })
+    const avisarRetorno = async () => {
+      if (!retorno) return
+      // "Conectado" só vale se o servidor confirmar (um link com ?google=conectado não basta).
+      if (retorno === 'conectado') {
+        const g = await atualizarGoogle()
+        if (!vivo || !g.conectado) return
+        despachar({ tipo: 'acesso/agenda', escolha: 'conectada' })
+      }
+      despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: retorno === 'conectado' ? 'sucesso' : 'perigo', mensagem: TEXTOS_RETORNO[retorno] } })
     }
-    void rodar()
+    void avisarRetorno().then(rodar)
     const t = window.setInterval(rodar, INTERVALO_MS)
     const aoVoltar = () => document.visibilityState === 'visible' && void rodar()
     document.addEventListener('visibilitychange', aoVoltar)
@@ -215,16 +256,3 @@ export function lerRetorno(): Retorno | null {
   return retornoLido
 }
 
-/**
- * Chamado pelo main.tsx ANTES de preparar a persistência: a volta de um login bem-sucedido (?google=conectado) passa o
- * app para o relógio real (marca `real` em nexus.relogio), porque com os eventos de verdade o "hoje" tem de ser o real.
- * Na demonstração nada muda.
- */
-export function marcarRelogioRealSeConectou() {
-  if (ehDemonstracao() || new URLSearchParams(window.location.search).get('google') !== 'conectado') return
-  try {
-    window.localStorage.setItem(CHAVE_RELOGIO, RELOGIO_REAL)
-  } catch {
-    // Sem armazenamento: o app segue no relógio de demonstração.
-  }
-}

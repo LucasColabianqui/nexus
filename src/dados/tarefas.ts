@@ -85,6 +85,8 @@ export type AcaoTarefas =
   | { tipo: 'tarefas/excluir'; id: string }
   | { tipo: 'tarefas/pausar'; id: string; em: string }
   | { tipo: 'tarefas/retomar'; id: string; em: string }
+  /** Esvazia a lixeira: apaga de vez as tarefas removidas antes de `antesDe` (ISO). Ver DIAS_NA_LIXEIRA. */
+  | { tipo: 'tarefas/esvaziarLixeira'; antesDe: string }
   | { tipo: 'tarefas/adiar'; id: string; para: string; /** Para guardar o atraso de uma tarefa já vencida. */ hoje?: string }
   /**
    * Troca o prazo sem mudar a etapa (Reagendar, no Detalhe). Para hoje: entra no fim da lista do Hoje.
@@ -142,6 +144,9 @@ export function marcaDeAtraso(t: Tarefa, novoPrazo: string | undefined, hoje: st
 /** O prazo que conta para o Jogador: o primeiro que venceu, se a tarefa foi remarcada atrasada. */
 export const prazoQueConta = (t: Pick<Tarefa, 'prazo' | 'vencidaEm'>): string | undefined =>
   t.vencidaEm && (!t.prazo || t.vencidaEm < t.prazo) ? t.vencidaEm : t.prazo
+
+/** Quantos dias uma tarefa fica na lixeira antes de sair de vez (como Gmail, Google Drive e iCloud). */
+export const DIAS_NA_LIXEIRA = 30
 
 export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
   switch (a.tipo) {
@@ -222,11 +227,15 @@ export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
       }
       return { itens }
     }
+    case 'tarefas/esvaziarLixeira': {
+      const fica = s.itens.filter((t) => !t.removidaEm || t.removidaEm >= a.antesDe)
+      return fica.length === s.itens.length ? s : { itens: fica }
+    }
     case 'agenda/receberGoogle': {
       // Os eventos de exemplo (ou que sumiram do Google) saem: a tarefa fica, sem o vínculo, e volta a aparecer sozinha.
       const sai = new Set(a.removidos.filter((id) => !a.eventos.some((e) => e.id === id)))
       if (!s.itens.some((t) => t.eventoId && sai.has(t.eventoId))) return s
-      return { itens: s.itens.map((t) => (t.eventoId && sai.has(t.eventoId) ? { ...t, eventoId: undefined } : t)) }
+      return { itens: s.itens.map((t) => (t.eventoId && sai.has(t.eventoId) ? { ...t, eventoId: undefined, versao: t.versao + 1 } : t)) }
     }
     case 'tarefas/ordenarHoje': {
       let itens = s.itens

@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { Densidade, Tema } from '../aparencia'
 import { Abas } from '../componentes/Abas'
+import { CampoTexto } from '../componentes/Campos'
+import { comecarDoZero } from '../dados/comeco'
 import { consultarEstadoIa, iaPermitida } from '../assistente/ia/cliente'
-import { conectarGoogle, desconectarGoogle, useGoogle } from '../google/cliente'
+import { agendasEscolhidas, buscarAgendas, conectarGoogle, desconectarGoogle, jaSincronizou, sincronizarAgora, useGoogle, type AgendaDaConta } from '../google/cliente'
 import type { EstadoIa } from '../assistente/ia/protocolo'
 import { Aviso } from '../componentes/Aviso'
 import { Botao } from '../componentes/Botao'
@@ -259,14 +261,53 @@ function AbaTema({ tema, densidade, aoMudarTema, aoMudarDensidade }: Props) {
   )
 }
 
+// ---------------------------------------------------------------- Nome
+
+/** O nome que o app usa ("Boa tarde, Bia"): salva ao sair do campo ou com Enter. */
+function CampoNome({ nome, aoSalvar, celular }: { nome: string; aoSalvar: (nome: string) => void; celular: boolean }) {
+  const [valor, setValor] = useState(nome)
+  useEffect(() => setValor(nome), [nome])
+  const salvar = () => {
+    if (valor.trim() && valor.trim() !== nome) aoSalvar(valor)
+    else setValor(nome)
+  }
+  return (
+    <div onBlur={salvar} onKeyDown={(e) => e.key === 'Enter' && salvar()}>
+      <CampoTexto rotulo="Seu nome" valor={valor} aoMudar={setValor} ajuda="Aparece na saudação do Hoje e é como o assistente te chama." plataforma={celular ? 'celular' : 'computador'} />
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------- Google Calendar
 
 /** A conexão com o Google Calendar: só aparece quando o servidor tem as credenciais (GOOGLE_CLIENT_ID no .env). */
 function GrupoGoogle({ celular }: { celular: boolean }) {
-  const { despachar } = useLoja()
+  const { estado, despachar } = useLoja()
   const google = useGoogle()
   const [ocupado, setOcupado] = useState(false)
+  const [contas, setContas] = useState<AgendaDaConta[] | null>(null)
+  const estadoAtual = useRef(estado)
+  estadoAtual.current = estado
+  useEffect(() => {
+    if (!google?.conectado) return
+    let vivo = true
+    void buscarAgendas().then((a) => vivo && setContas(a))
+    return () => {
+      vivo = false
+    }
+  }, [google?.conectado])
   if (!google?.configurado) return null
+  const escolhidas = contas ? agendasEscolhidas(estado.config, contas) : new Set<string>()
+  const alternar = (id: string, ligado: boolean) => {
+    const novas = new Set(escolhidas)
+    if (ligado) novas.add(id)
+    else novas.delete(id)
+    // Pelo menos uma agenda fica: sem nenhuma, a Agenda ficaria vazia sem motivo aparente.
+    if (novas.size === 0) return
+    despachar({ tipo: 'config/googleAgendas', ids: [...novas] })
+    // Já busca de novo, com a escolha nova (passada direto: a loja só muda no próximo render).
+    void sincronizarAgora(() => estadoAtual.current, despachar, fetch, [...novas])
+  }
   const desconectar = async () => {
     setOcupado(true)
     const ok = await desconectarGoogle()
@@ -281,8 +322,22 @@ function GrupoGoogle({ celular }: { celular: boolean }) {
     <Grupo titulo="Google Calendar">
       <p className="configuracoes__estado t-corpo texto-2">
         <Icone nome={google.conectado ? 'sucesso' : 'info'} tamanho={16} />
-        {google.conectado ? (google.email ? `Conectado como ${google.email}. O Nexus só lê a agenda.` : 'Conectado. O Nexus só lê a agenda.') : 'Não conectado: a Agenda mostra eventos de exemplo.'}
+        {google.conectado ? (google.email ? `Conectado como ${google.email}. O Nexus só lê a agenda.` : 'Conectado. O Nexus só lê a agenda.') : jaSincronizou(estado) ? 'Não conectado. Os eventos que já vieram do Google continuam na Agenda; conecte de novo para atualizar.' : 'Não conectado: a Agenda mostra eventos de exemplo.'}
       </p>
+      {google.conectado && contas && contas.length > 0 && (
+        <div className="configuracoes__agendas">
+          <p className="t-rotulo">Agendas que entram na Agenda</p>
+          {contas.map((a) => (
+            <Toggle
+              key={a.id}
+              rotulo={a.principal ? `${a.nome} (principal)` : a.nome}
+              ligado={escolhidas.has(a.id)}
+              aoAlternar={(v) => alternar(a.id, v)}
+            />
+          ))}
+          <p className="t-corpo-pequeno texto-2">Eventos de dia inteiro, como feriados e aniversários, aparecem numa faixa no topo do dia.</p>
+        </div>
+      )}
       <div>
         {google.conectado ? (
           <Botao onClick={desconectar} carregando={ocupado} largo={celular}>
@@ -332,6 +387,16 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
   const [importando, setImportando] = useState<{ estado: Estado; nome: string; data?: string; instante?: number; descartados: number } | null>(null)
   const [arquivoRuim, setArquivoRuim] = useState<string | null>(null)
   const [confirmarRecomeco, setConfirmarRecomeco] = useState(false)
+  const googleConta = useGoogle()
+  // "Começar do zero": o app vazio, com o nome que a pessoa escrever.
+  const [zerando, setZerando] = useState(false)
+  const [nomeNovo, setNomeNovo] = useState(estado.config.nome === 'Bia' ? '' : estado.config.nome)
+  const comecarVazio = () => {
+    const nome = nomeNovo.trim() || estado.config.nome
+    setZerando(false)
+    comecarDoZero(estado, nome, despachar)
+    despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: 'sucesso', mensagem: `Pronto, ${nome}: o Nexus começou do zero, com o relógio de hoje.` } })
+  }
   const seletor = useRef<HTMLInputElement>(null)
   const guardando = persistenciaAtiva()
   const ia = useEstadoIa()
@@ -395,9 +460,11 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
     setImportando(null)
   }
 
-  const recomecar = () => {
+  const recomecar = async () => {
     setConfirmarRecomeco(false)
     if (persistenciaAtiva()) {
+      // Com o Google conectado, a Agenda e o relógio voltariam a ser os de verdade na próxima carga: desconecta antes.
+      if (googleConta?.conectado) await desconectarGoogle()
       // Nada de gravar o estado atual na saída da página: o próximo carregamento começa do exemplo.
       suspenderGravacao()
       apagarGuardado()
@@ -511,6 +578,9 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
           <Botao onClick={() => seletor.current?.click()} disabled={carregando} largo={celular}>
             Importar backup
           </Botao>
+          <Botao tipo="texto" onClick={() => setZerando(true)} largo={celular}>
+            Começar do zero
+          </Botao>
           <Botao tipo="texto" onClick={() => setConfirmarRecomeco(true)} largo={celular}>
             Voltar aos dados de exemplo
           </Botao>
@@ -520,6 +590,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       <GrupoGoogle celular={celular} />
       <Grupo titulo="Conta">
         <p className="t-corpo texto-2">Você entrou como {estado.config.nome}, com a chave de acesso do e-mail de boas-vindas.</p>
+        <CampoNome celular={celular} nome={estado.config.nome} aoSalvar={(nome) => despachar({ tipo: 'config/nome', nome })} />
         <div>
           <Botao icone="sair" onClick={() => setConfirmarSair(true)} largo={celular}>
             Sair
@@ -550,6 +621,29 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
         </div>
       </Sobreposicao>
 
+      <Sobreposicao aberto={zerando} aoFechar={() => setZerando(false)} titulo="Começar do zero?" variante={celular ? 'folha' : 'modal'} largura={celular ? undefined : 480}>
+        <p className="t-corpo texto-2">
+          O Nexus fica vazio para você usar com os seus dados: sem as tarefas, eventos, lançamentos, matérias e hábitos de exemplo, e com o relógio de hoje. Ficam as
+          suas configurações (módulos, assistente, tema) e a conexão com o Google Calendar. Isso não tem Desfazer: exporte um backup antes se quiser guardar.
+        </p>
+        <CampoTexto rotulo="Como devo te chamar?" valor={nomeNovo} aoMudar={setNomeNovo} exemplo="ex.: Lucas" plataforma={celular ? 'celular' : 'computador'} />
+        <div className={`configuracoes__acoes${celular ? ' configuracoes__acoes--celular' : ''}`}>
+          {(() => {
+            const nao = (
+              <Botao key="cancelar" onClick={() => setZerando(false)}>
+                Cancelar
+              </Botao>
+            )
+            const sim = (
+              <Botao key="zerar" tipo="perigo" onClick={comecarVazio}>
+                Começar do zero
+              </Botao>
+            )
+            return celular ? [sim, nao] : [nao, sim]
+          })()}
+        </div>
+      </Sobreposicao>
+
       <Sobreposicao
         aberto={confirmarRecomeco}
         aoFechar={() => setConfirmarRecomeco(false)}
@@ -559,7 +653,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       >
         <p className="t-corpo texto-2">
           {guardando
-            ? 'Tudo o que você fez neste navegador será apagado e o app recomeça na terça, 17/11, com os dados de exemplo. Isso não tem Desfazer: exporte um backup antes se quiser guardar.'
+            ? `Tudo o que você fez neste navegador será apagado e o app recomeça na terça, 17/11, com os dados de exemplo.${googleConta?.conectado ? ' O Google Calendar é desconectado (dá para conectar de novo depois).' : ''} Isso não tem Desfazer: exporte um backup antes se quiser guardar.`
             : 'O que você fez nesta visita será descartado e o app recomeça na terça, 17/11, com os dados de exemplo. Nada guardado neste navegador é apagado. Isso não tem Desfazer.'}
         </p>
         <div className={`configuracoes__acoes${celular ? ' configuracoes__acoes--celular' : ''}`}>

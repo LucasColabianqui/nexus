@@ -15,7 +15,7 @@ Requer o Node.js LTS (instalado com `winget install OpenJS.NodeJS.LTS`).
 **Assistente com IA (opcional).** Copie `.env.example` para `.env` e preencha `GROQ_API_KEY` com uma chave da Groq (console.groq.com > API Keys). Reinicie o `npm run dev`. O modelo padrão é `openai/gpt-oss-120b` (troque com `GROQ_MODELO`). Sem chave, o assistente funciona no modo simples. O `.env` não vai para o git.
 
 ```bash
-npm test           # 749 testes (Vitest)
+npm test           # 789 testes (Vitest)
 ```
 
 ## Conferência
@@ -137,6 +137,8 @@ As regras completas estão em `figma/codigo/COMPONENTES.md` e em `figma/ESPECIFI
 - **Configurações:** abas Módulos, Assistente, Tema e Dados e backup. Desligar um módulo só tira ele do menu.
 - **Mais (celular):** os módulos ligados, Alertas e Configurações.
 
+- **Começar do zero:** no Onboarding ("Começar vazio") ou em Configurações > Dados e backup. O app fica vazio, com o seu nome, e passa para o relógio real; os dados de exemplo ficam para a demonstração e para "Voltar aos dados de exemplo".
+- **Google Calendar de verdade** (só leitura, credenciais no `.env`): escolha as agendas em Configurações > Dados e backup; eventos de dia inteiro aparecem numa faixa no topo do dia. O token fica fora do projeto, em `~/.nexus/google.json`. Com o Google conectado, o app usa o relógio real.
 - **Dados salvos neste navegador** (`localStorage`, chave `nexus.dados`): conferidos item a item ao abrir, com cópia à parte do que não der para ler; o relógio de demonstração continua de onde parou; duas abas ficam em sincronia. A sessão de acesso é de cada aba. `?estado=` e os parâmetros de demonstração não leem nem gravam nada.
 
 **Ainda não construído:** Flashcards e o simulado cronometrado (v1.1); vistas salvas de Tarefas; Integrações e Avisos no celular (v1.1); backend, conta de verdade e Google Calendar real.

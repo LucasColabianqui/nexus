@@ -47,8 +47,19 @@ export interface ItemAgenda {
 export function agendaDoDia(e: Estado, agora: Date): ItemAgenda[] {
   const hoje = isoData(agora)
   const ms = agora.getTime()
+  // Dia inteiro: no topo, sem horário ("dia todo").
+  const diaTodo = e.agenda.eventos
+    .filter((ev: Evento) => ev.data === hoje && ev.diaInteiro)
+    .map((ev) => ({
+      id: ev.id,
+      hora: 'dia todo',
+      titulo: ev.titulo,
+      descricao: `${ev.local ?? (ev.origem === 'google' ? 'Google Calendar' : 'Nexus')} · dia inteiro`,
+      icone: 'calendario' as const,
+      comecou: true,
+    }))
   const eventos = e.agenda.eventos
-    .filter((ev: Evento) => ev.data === hoje && instante(ev.data, ev.fim) > ms)
+    .filter((ev: Evento) => ev.data === hoje && !ev.diaInteiro && instante(ev.data, ev.fim) > ms)
     .map((ev) => {
       const min = paraMinutos(ev.fim) - paraMinutos(ev.inicio)
       return {
@@ -72,7 +83,7 @@ export function agendaDoDia(e: Estado, agora: Date): ItemAgenda[] {
       icone: 'lista' as const,
       comecou: instante(hoje, t.hora!) <= ms,
     }))
-  return [...eventos, ...tarefas].sort((a, b) => a.hora.localeCompare(b.hora))
+  return [...diaTodo, ...[...eventos, ...tarefas].sort((a, b) => a.hora.localeCompare(b.hora))]
 }
 
 /** Resumo do assistente no Hoje (só lê; mudar é sempre por proposta). */

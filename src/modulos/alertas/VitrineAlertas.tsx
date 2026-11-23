@@ -12,7 +12,6 @@ import './alertas.css'
 /** Terça, 17/11/2026, 14:32 em Recife: o "agora" do Figma. */
 const AGORA = new Date(Date.UTC(2026, 10, 17, 17, 32))
 const HOJE = '2026-11-17'
-const BASE = estadoInicial('cheio')
 
 /** Depois do "Monte meu dia" confirmado às 14:32: a Proposta nº 14 aplicada entra em Hoje. */
 const PROPOSTA: Proposta = {
@@ -27,10 +26,23 @@ const PROPOSTA: Proposta = {
   criadaEm: '2026-11-17T17:31:00.000Z',
   aplicadaEm: '2026-11-17T17:32:00.000Z',
 }
-const COM_PROPOSTA: Estado = { ...BASE, assistente: { ...BASE.assistente, propostas: [PROPOSTA] } }
-const TUDO_LIDO: Estado = { ...BASE, alertas: { lidos: lerAlertas(BASE, AGORA).todos.map((a) => a.id) } }
-const SO_EVENTOS: Estado = { ...BASE, tarefas: { itens: [] }, estudos: { ...BASE.estudos, materias: [] }, financas: { ...BASE.financas, lancamentos: BASE.financas.lancamentos.filter((l) => l.id !== 'l-fatura') } }
-const VAZIO = estadoInicial('vazio')
+/**
+ * Os estados da vitrine, montados só quando ela abre (não na importação do módulo): montar os dados de exemplo lê
+ * parâmetros da URL (?acesso=) que o main.tsx ainda precisa ver para saber se a carga é de demonstração.
+ */
+let estados: { BASE: Estado; COM_PROPOSTA: Estado; TUDO_LIDO: Estado; SO_EVENTOS: Estado; VAZIO: Estado } | null = null
+function estadosDaVitrine() {
+  if (estados) return estados
+  const BASE = estadoInicial('cheio')
+  estados = {
+    BASE,
+    COM_PROPOSTA: { ...BASE, assistente: { ...BASE.assistente, propostas: [PROPOSTA] } },
+    TUDO_LIDO: { ...BASE, alertas: { lidos: lerAlertas(BASE, AGORA).todos.map((a) => a.id) } },
+    SO_EVENTOS: { ...BASE, tarefas: { itens: [] }, estudos: { ...BASE.estudos, materias: [] }, financas: { ...BASE.financas, lancamentos: BASE.financas.lancamentos.filter((l) => l.id !== 'l-fatura') } },
+    VAZIO: estadoInicial('vazio'),
+  }
+  return estados
+}
 
 const nada = () => {}
 
@@ -73,6 +85,7 @@ function Tela({ estado, filtro = 'todos', celular, ponto }: { estado: Estado; fi
 
 /** Alertas em todos os estados, com os dados de exemplo fixos na terça, 17/11, 14:32 (#/vitrine/alertas). */
 export function VitrineAlertas({ ponto }: { ponto: Ponto }) {
+  const { BASE, COM_PROPOSTA, TUDO_LIDO, SO_EVENTOS, VAZIO } = estadosDaVitrine()
   return (
     <div className="vitrine-alertas">
       <header className="vitrine-alertas__nota">

@@ -164,9 +164,15 @@ Dá para desligar em Configurações > Módulos.
 
 ---
 
-## 6. Pendências que precisam do dono
+## 6. Decisões (antes pendências do dono)
 
-1. Aprovar o corte da v1 do tópico 1, principalmente: o autônomo esperar a v1.1 e Hábitos ficar de fora do Hoje na v1.
-2. Aprovar os números do Jogador do tópico 5.
-3. Confirmar o prazo do Desfazer (24 h) e da lixeira (30 dias).
-4. Definir a duração do bloqueio por tentativas no Entrar (a tela diz "Tente de novo às 15:02").
+O dono delegou estas decisões em 22/11/2026 ("o que fizer mais sentido para o usuário e for amplamente usado"). Ficou assim:
+
+1. **Corte da v1: aprovado como foi construído.** O autônomo (Clientes e Projetos) espera a v1.1.
+   - **Hábitos no Hoje:** o cartão aparece **só quando há hábitos**. No app vazio ("Começar do zero") ele não aparece, porque ainda não existe a tela para criar hábitos; nos dados de exemplo, aparece. Quando o módulo Hábitos chegar (v1.1), o cartão passa a seguir o liga/desliga do módulo.
+2. **Números do Jogador: mantidos** como no tópico 5. São pequenos e previsíveis, no estilo de apps de hábito com XP (ação no prazo vale o dobro da atrasada; penalidade que some na entrega, sem culpa), e o custo crescente do nível segura o ritmo.
+3. **Prazos:**
+   - **Avisos com Desfazer** (toasts) ficam 10 s na tela (6 s sem ação), pausando com o ponteiro em cima, como Gmail e Todoist.
+   - **Propostas do assistente:** Desfazer por **24 h**, por linha ou tudo. É mais longo que um toast de propósito: são mudanças feitas a pedido, em lote, e a rede de segurança precisa durar até a pessoa notar.
+   - **Lixeira: 30 dias**, como Gmail, Google Drive e iCloud. Ao abrir o app, as tarefas na lixeira há mais de 30 dias saem de vez.
+4. **Bloqueio no Entrar: 5 tentativas erradas bloqueiam por 15 min** (o que a tela já mostrava), com "Pedir nova chave" liberando na hora. É o limite de tentativas recomendado contra adivinhação de chave (OWASP), sem trancar a pessoa por muito tempo.

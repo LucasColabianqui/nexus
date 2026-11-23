@@ -58,6 +58,29 @@ export function estadoInicial(demo: Demo = 'cheio'): Estado {
   }
 }
 
+/**
+ * O app vazio, para a pessoa usar com os próprios dados ("Começar do zero"): nada de tarefas, eventos, lançamentos,
+ * matérias nem hábitos; o Nó acabou de chegar (nível 1) no dia de `hoje`. Ficam as escolhas da pessoa (configurações,
+ * com o nome) e a sessão de acesso desta aba. Os envelopes começam com os três mais comuns, para editar depois.
+ */
+export function estadoNovo(atual: Estado, nome: string, hoje: string): Estado {
+  const vazio = estadoInicial('vazio')
+  return {
+    ...vazio,
+    // Uso normal, não demonstração.
+    demo: 'cheio',
+    tarefas: { itens: [] },
+    agenda: { eventos: [], sincronizacao: { estado: 'ok' } },
+    financas: { ...vazio.financas, lancamentos: [], saldoInicial: { valorCentavos: 0, data: hoje } },
+    habitos: { itens: [] },
+    notas: { itens: [] },
+    jogador: { ...vazio.jogador, chegouEm: hoje },
+    config: reduzirConfig(atual.config, { tipo: 'config/nome', nome }),
+    acesso: atual.acesso,
+    ui: atual.ui,
+  }
+}
+
 /** Passa a ação por todas as fatias. Devolve o mesmo objeto se nada mudou. */
 function porFatias(e: Estado, a: Acao): Estado {
   const n: Estado = {

@@ -9,6 +9,11 @@ export interface Evento extends Versionado {
   fim: string
   origem: 'google' | 'nexus'
   local?: string
+  /**
+   * Evento de dia inteiro (feriado, aniversário, viagem): fica numa faixa no topo do dia, fora da grade de horários,
+   * e não ocupa horário para o planejador. `inicio` e `fim` ficam 00:00 e 23:59.
+   */
+  diaInteiro?: boolean
 }
 
 export interface EstadoAgenda {
@@ -17,6 +22,8 @@ export interface EstadoAgenda {
     estado: 'ok' | 'sem-resposta' | 'desconectado'
     /** Hora do último dado salvo do Google ('13:10'). */
     salvoAs?: string
+    /** Já houve uma sincronização com o Google de verdade (os eventos de exemplo saíram). */
+    real?: boolean
   }
 }
 
@@ -60,14 +67,14 @@ export function reduzirAgenda(s: EstadoAgenda, a: Acao): EstadoAgenda {
       return { ...s, eventos: s.eventos.filter((e) => e.id !== a.id) }
     }
     case 'agenda/sincronizar':
-      return { ...s, sincronizacao: { estado: a.estado, salvoAs: a.salvoAs ?? s.sincronizacao.salvoAs } }
+      return { ...s, sincronizacao: { ...s.sincronizacao, estado: a.estado, salvoAs: a.salvoAs ?? s.sincronizacao.salvoAs } }
     case 'agenda/receberGoogle': {
       const sai = new Set(saemNaSincronizacao(s, a.de, a.ate).map((e) => e.id))
       const novos = a.eventos.filter((e) => ehDoGoogleReal(e))
       const ids = new Set(novos.map((e) => e.id))
       // O mesmo evento que já estava (fora do intervalo) não entra duas vezes.
       const ficam = s.eventos.filter((e) => !sai.has(e.id) && !ids.has(e.id))
-      return { eventos: [...ficam, ...novos], sincronizacao: { estado: 'ok', salvoAs: a.salvoAs } }
+      return { eventos: [...ficam, ...novos], sincronizacao: { estado: 'ok', salvoAs: a.salvoAs, real: true } }
     }
     default:
       return s

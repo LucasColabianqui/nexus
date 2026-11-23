@@ -12,7 +12,8 @@ export const ESCOPO_CALENDARIO = 'https://www.googleapis.com/auth/calendar.reado
 const URL_AUTORIZAR = 'https://accounts.google.com/o/oauth2/v2/auth'
 const URL_TOKEN = 'https://oauth2.googleapis.com/token'
 const URL_REVOGAR = 'https://oauth2.googleapis.com/revoke'
-const URL_EVENTOS = 'https://www.googleapis.com/calendar/v3/calendars/primary/events'
+const URL_AGENDAS = 'https://www.googleapis.com/calendar/v3/users/me/calendarList'
+const urlDosEventos = (agenda: string) => `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(agenda)}/events`
 /** Fuso do app (formato.ts): os horários chegam já nele. */
 export const FUSO = 'America/Recife'
 const PRAZO_MS = 15_000
@@ -161,11 +162,11 @@ async function tokenValido(a: Ambiente): Promise<Resultado<TokenGuardado>> {
   }
   const j = (await r.json().catch(() => null)) as Record<string, unknown> | null
   // Acesso revogado ou vencido (no modo Teste do Google, a cada 7 dias): precisa conectar de novo.
-  if (r.status === 400 || r.status === 401) {
-    if (j?.error === 'invalid_grant' || r.status === 401) {
-      await a.cofre.apagar()
-      return falha('desconectado', 401)
-    }
+  // Acesso revogado ou vencido (no modo Teste do Google, a cada 7 dias): só aí o token sai. Um invalid_client (o
+  // segredo do .env errado) não apaga nada: o refresh token ainda vale quando o .env for corrigido.
+  if (j?.error === 'invalid_grant') {
+    await a.cofre.apagar()
+    return falha('desconectado', 401)
   }
   if (!r.ok || !j || typeof j.access_token !== 'string') return falha('falha', 502)
   const novo: TokenGuardado = { ...t, accessToken: j.access_token, venceEm: agora + Number(j.expires_in ?? 3600) * 1000 }
@@ -197,6 +198,8 @@ const DATA = /^\d{4}-\d{2}-\d{2}$/
 
 interface ItemGoogle {
   id?: string
+  attendees?: { self?: boolean; responseStatus?: string }[]
+  recurringEventId?: string
   status?: string
   summary?: string
   location?: string
@@ -204,13 +207,52 @@ interface ItemGoogle {
   end?: { dateTime?: string; date?: string }
 }
 
+/** No máximo quantos dias um evento de dia inteiro (uma viagem, férias) ocupa na faixa. */
+const DIAS_INTEIROS_MAX = 31
+
+/**
+ * Evento de dia inteiro: um Evento por dia que ele cobre dentro de [de, ate] (o fim do Google é exclusivo). O id leva a
+ * data, para cada dia ser um item próprio.
+ */
+export function eventosDeDiaInteiro(i: ItemGoogle, de: string, ate: string): Evento[] {
+  const ini = i.start?.date
+  const fimExclusivo = i.end?.date ?? ini
+  if (!i.id || i.status === 'cancelled' || recusado(i) || !ini || !DATA.test(ini) || !fimExclusivo || !DATA.test(fimExclusivo)) return []
+  const res: Evento[] = []
+  let d = ini
+  for (let n = 0; n < DIAS_INTEIROS_MAX && (d < fimExclusivo || n === 0); n++) {
+    if (d >= de && d <= ate) {
+      res.push({
+        id: `g-${i.id}@${d}`,
+        versao: 1,
+        titulo: (i.summary ?? '').trim().slice(0, 200) || '(sem título)',
+        data: d,
+        inicio: '00:00',
+        fim: '23:59',
+        origem: 'google',
+        diaInteiro: true,
+        ...(i.location?.trim() ? { local: i.location.trim().slice(0, 200) } : {}),
+      })
+    }
+    d = proximoDia(d)
+  }
+  return res
+}
+
+function proximoDia(iso: string): string {
+  const t = Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)) + 1)
+  return new Date(t).toISOString().slice(0, 10)
+}
+
 /**
  * Converte um evento do Google no Evento do Nexus. Os horários já vêm no fuso do app (pedimos timeZone=America/Recife),
  * então a data e a hora saem do próprio texto ("2026-11-17T15:00:00-03:00"). Ficam de fora: cancelados, eventos de
  * dia inteiro (aniversários, feriados; na v1 a grade é por horário) e os sem id.
  */
+const recusado = (i: ItemGoogle) => !!i.attendees?.some((p) => p.self && p.responseStatus === 'declined')
+
 export function eventoDoGoogle(i: ItemGoogle): Evento | null {
-  if (!i.id || i.status === 'cancelled') return null
+  if (!i.id || i.status === 'cancelled' || recusado(i)) return null
   const ini = i.start?.dateTime
   const fim = i.end?.dateTime
   if (!ini || !fim) return null
@@ -232,11 +274,71 @@ export function eventoDoGoogle(i: ItemGoogle): Evento | null {
   }
 }
 
-/** Os eventos da agenda principal entre `de` e `ate` (datas AAAA-MM-DD, inclusive). */
-export async function lerEventos(de: string, ate: string, a: Ambiente): Promise<Resultado<Evento[]>> {
+// ---------------------------------------------------------------- as agendas da conta
+
+export interface AgendaGoogle {
+  id: string
+  nome: string
+  principal: boolean
+  /** owner, writer, reader ou freeBusyReader (este último não mostra títulos: fica de fora). */
+  acesso: string
+}
+
+/** As agendas da conta que dá para ler (a principal primeiro). */
+export async function lerAgendas(a: Ambiente): Promise<Resultado<AgendaGoogle[]>> {
+  const t = await tokenValido(a)
+  if (!t.ok) return t
+  let r: Response
+  try {
+    r = await (a.buscar ?? fetch)(URL_AGENDAS, { headers: { Authorization: `Bearer ${t.valor.accessToken}` }, signal: AbortSignal.timeout(PRAZO_MS) })
+  } catch {
+    return falha('falha', 504)
+  }
+  if (r.status === 401) {
+    await a.cofre.apagar()
+    return falha('desconectado', 401)
+  }
+  const j = (await r.json().catch(() => null)) as { items?: { id?: string; summary?: string; summaryOverride?: string; primary?: boolean; accessRole?: string; deleted?: boolean }[] } | null
+  if (!r.ok || !j) return falha('falha', 502)
+  const agendas = (j.items ?? [])
+    .filter((c) => typeof c.id === 'string' && !c.deleted && c.accessRole !== 'freeBusyReader')
+    .map((c) => ({ id: c.id!, nome: (c.summaryOverride ?? c.summary ?? c.id!).slice(0, 120), principal: !!c.primary, acesso: c.accessRole ?? 'reader' }))
+    .sort((x, y) => Number(y.principal) - Number(x.principal) || x.nome.localeCompare(y.nome))
+  return { ok: true, valor: agendas }
+}
+
+/** Ids de agenda vindos do app: só texto curto e sem nada estranho; no máximo 10. Vazio = a principal. */
+export function agendasDoPedido(texto: string | null): string[] {
+  const ids = (texto ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter((x) => x.length > 0 && x.length <= 200 && /^[\w.@#:+-]+$/.test(x))
+  return ids.length ? [...new Set(ids)].slice(0, 10) : ['primary']
+}
+
+/**
+ * Os eventos das agendas escolhidas entre `de` e `ate` (datas AAAA-MM-DD, inclusive). O mesmo evento em duas agendas
+ * (um convite que está nas duas) entra uma vez só.
+ */
+export async function lerEventos(de: string, ate: string, a: Ambiente, agendas: string[] = ['primary']): Promise<Resultado<Evento[]>> {
   if (!DATA.test(de) || !DATA.test(ate) || de > ate) return falha('pedido-invalido', 400)
   const t = await tokenValido(a)
   if (!t.ok) return t
+  const vistos = new Set<string>()
+  const eventos: Evento[] = []
+  for (const agenda of agendas) {
+    const r = await lerEventosDaAgenda(agenda, de, ate, a, t.valor.accessToken)
+    if (!r.ok) return r
+    for (const ev of r.valor) {
+      if (vistos.has(ev.id)) continue
+      vistos.add(ev.id)
+      eventos.push(ev)
+    }
+  }
+  return { ok: true, valor: eventos }
+}
+
+async function lerEventosDaAgenda(agenda: string, de: string, ate: string, a: Ambiente, accessToken: string): Promise<Resultado<Evento[]>> {
   const buscar = a.buscar ?? fetch
   const eventos: Evento[] = []
   let pagina: string | undefined
@@ -253,7 +355,7 @@ export async function lerEventos(de: string, ate: string, a: Ambiente): Promise<
     if (pagina) q.set('pageToken', pagina)
     let r: Response
     try {
-      r = await buscar(`${URL_EVENTOS}?${q}`, { headers: { Authorization: `Bearer ${t.valor.accessToken}` }, signal: AbortSignal.timeout(PRAZO_MS) })
+      r = await buscar(`${urlDosEventos(agenda)}?${q}`, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(PRAZO_MS) })
     } catch {
       return falha('falha', 504)
     }
@@ -264,11 +366,15 @@ export async function lerEventos(de: string, ate: string, a: Ambiente): Promise<
     const j = (await r.json().catch(() => null)) as { items?: ItemGoogle[]; nextPageToken?: string } | null
     if (!r.ok || !j) return falha('falha', 502)
     for (const i of j.items ?? []) {
-      const ev = eventoDoGoogle(i)
-      if (ev) eventos.push(ev)
+      if (i.start?.date) eventos.push(...eventosDeDiaInteiro(i, de, ate))
+      else {
+        const ev = eventoDoGoogle(i)
+        if (ev) eventos.push(ev)
+      }
     }
     pagina = j.nextPageToken
-    if (!pagina) break
+    if (!pagina) return { ok: true, valor: eventos }
   }
-  return { ok: true, valor: eventos }
+  // Passou do limite de páginas: uma lista pela metade faria a Agenda apagar o que não veio. Melhor não trocar nada.
+  return falha('falha', 502)
 }

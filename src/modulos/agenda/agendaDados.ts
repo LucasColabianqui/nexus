@@ -137,6 +137,8 @@ export interface ItemDaAgenda {
   area?: string
   propostaId?: string
   numeroProposta?: number
+  /** Evento de dia inteiro (fica na faixa do topo, não na grade de horários). */
+  diaInteiro?: boolean
 }
 
 const ativa = (t: Tarefa) => !t.removidaEm && t.etapa !== 'concluida'
@@ -175,7 +177,7 @@ const porHorario = (a: ItemDaAgenda, b: ItemDaAgenda) => a.inicio - b.inicio || 
 
 /** Eventos e tarefas com hora do dia, em ordem de horário (sem as propostas). */
 export function itensDoDia(e: Estado, dia: string, hoje: string): ItemDaAgenda[] {
-  const eventos = e.agenda.eventos.filter((ev) => ev.data === dia).map(deEvento)
+  const eventos = e.agenda.eventos.filter((ev) => ev.data === dia && !ev.diaInteiro).map(deEvento)
   const tarefas = e.tarefas.itens.filter((t) => diaDaTarefa(t, hoje) === dia).map((t) => deTarefa(t, dia))
   return [...eventos, ...tarefas].sort(porHorario)
 }
@@ -212,12 +214,21 @@ export function itensPropostos(e: Estado, hoje: string): ItemDaAgenda[] {
       res.push(proposto(novo))
     }
     for (const ev of v.agenda.eventos) {
+      if (ev.diaInteiro) continue
       const antes = e.agenda.eventos.find((x) => x.id === ev.id)
       if (antes && antes.data === ev.data && antes.inicio === ev.inicio && antes.fim === ev.fim) continue
       res.push(proposto(deEvento(ev)))
     }
   }
   return res.sort(porHorario)
+}
+
+/** Os eventos de dia inteiro do dia (feriados, aniversários), para a faixa no topo da grade. */
+export function diaInteiroDoDia(e: Estado, dia: string): ItemDaAgenda[] {
+  return e.agenda.eventos
+    .filter((ev) => ev.data === dia && ev.diaInteiro)
+    .map((ev) => ({ ...deEvento(ev), diaInteiro: true }))
+    .sort((a, b) => a.titulo.localeCompare(b.titulo))
 }
 
 /** Tudo o que a grade mostra num dia: eventos, tarefas e propostas. */
@@ -265,6 +276,7 @@ export function partesDoHorario(i: ItemDaAgenda): [string, string] {
 
 /** '09:00–11:00' (evento) · '08:00 · 1h30' (tarefa e proposta) */
 export function horarioDoItem(i: ItemDaAgenda): string {
+  if (i.diaInteiro) return 'Dia inteiro'
   return partesDoHorario(i).join('')
 }
 

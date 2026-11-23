@@ -11,6 +11,7 @@ import { SincronizadorGoogle } from './google/cliente'
 import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
+import { DIAS_NA_LIXEIRA } from './dados/tarefas'
 import { guardadoComoEsta, pagina, porDeLado, type Persistencia } from './dados/persistencia'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
@@ -120,6 +121,11 @@ function Rotas() {
   const { caminho, ir } = useRota()
   const { estado, despachar } = useLoja()
   const tela = caminho[0]
+
+  // A lixeira guarda as tarefas por 30 dias: ao abrir o app, as mais antigas saem de vez.
+  useEffect(() => {
+    despachar({ tipo: 'tarefas/esvaziarLixeira', antesDe: new Date(agora().getTime() - DIAS_NA_LIXEIRA * 86_400_000).toISOString() })
+  }, [despachar])
 
   // No computador o assistente é a gaveta: a rota #/assistente abre a gaveta sobre o Hoje.
   useEffect(() => {

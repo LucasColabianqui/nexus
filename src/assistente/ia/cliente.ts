@@ -64,7 +64,7 @@ export function contextoParaIa(e: Estado, agora: Date): string {
       .sort((a, b) => `${a.data}${a.inicio}`.localeCompare(`${b.data}${b.inicio}`))
     const linhas = eventos
       .slice(0, MAX_EVENTOS)
-      .map((ev) => `- ${linhaDoDia(ev.data, hoje)} ${ev.inicio}–${ev.fim} · ${ev.titulo}${ev.local ? ` · ${ev.local}` : ''} · ${ev.origem === 'google' ? 'Google Calendar (só leitura)' : 'Nexus'}`)
+      .map((ev) => `- ${linhaDoDia(ev.data, hoje)} ${ev.diaInteiro ? 'dia inteiro' : `${ev.inicio}–${ev.fim}`} · ${ev.titulo}${ev.local ? ` · ${ev.local}` : ''} · ${ev.origem === 'google' ? 'Google Calendar (só leitura)' : 'Nexus'}`)
     partes.push(`Agenda de hoje até ${dataCurta(ate)}:`, ...(linhas.length ? linhas : ['- nada marcado']))
   }
 

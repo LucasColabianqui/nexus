@@ -3,12 +3,16 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { lerPedidoIa, ROTA_ESTADO_IA, ROTA_IA } from './src/assistente/ia/protocolo.ts'
 import { criarLimitador, MODELO_PADRAO, recusaDoPedido, responderComGroq } from './src/assistente/ia/servidor.ts'
-import { readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
 import {
   credenciaisDoEnv,
   criarLogins,
   desconectar,
   estadoDoGoogle,
+  agendasDoPedido,
+  lerAgendas,
   lerEventos,
   trocarCodigo,
   urlDeAutorizacao,
@@ -38,8 +42,9 @@ function apiAssistente(env: Record<string, string>): Plugin {
       res.setHeader('Cache-Control', 'no-store')
       res.end(JSON.stringify(corpo))
     }
+    if (url !== ROTA_ESTADO_IA && url !== ROTA_IA) return next()
+    if (!daMaquina(req)) return json(403, { erro: 'pedido-invalido' })
     if (url === ROTA_ESTADO_IA && req.method === 'GET') return json(200, chave ? { ativa: true, modelo } : { ativa: false })
-    if (url !== ROTA_IA) return next()
     if (req.method !== 'POST') return json(405, { erro: 'pedido-invalido' })
     // Só o próprio app usa a rota (ela gasta a chave): nada de outro site nem de POST simples sem JSON.
     const recusa = recusaDoPedido(req.headers ?? {})
@@ -74,11 +79,22 @@ function apiAssistente(env: Record<string, string>): Plugin {
   }
 }
 
-/** O token do Google mora aqui, na raiz do projeto, fora do git (.gitignore). Só o servidor lê. */
-const ARQUIVO_TOKEN = '.nexus-google.json'
+/**
+ * O token do Google mora FORA do projeto (~/.nexus/google.json): o servidor do Vite entrega como arquivo estático o que
+ * está na raiz do projeto, então um token ali poderia ser lido por qualquer página em localhost. Só o servidor lê.
+ */
+const ARQUIVO_TOKEN = join(homedir(), '.nexus', 'google.json')
+/** Onde o token ficava antes (na raiz do projeto): é movido para o lugar novo na primeira leitura. */
+const ARQUIVO_TOKEN_ANTIGO = '.nexus-google.json'
 
 const cofreEmArquivo: Cofre = {
   async ler() {
+    try {
+      await mkdir(dirname(ARQUIVO_TOKEN), { recursive: true })
+      await rename(ARQUIVO_TOKEN_ANTIGO, ARQUIVO_TOKEN)
+    } catch {
+      // Não havia token no lugar antigo (o normal).
+    }
     try {
       const t = JSON.parse(await readFile(ARQUIVO_TOKEN, 'utf-8')) as TokenGuardado
       return typeof t?.accessToken === 'string' && typeof t.refreshToken === 'string' ? t : null
@@ -87,12 +103,30 @@ const cofreEmArquivo: Cofre = {
     }
   },
   async gravar(t) {
+    await mkdir(dirname(ARQUIVO_TOKEN), { recursive: true })
     await writeFile(ARQUIVO_TOKEN, JSON.stringify(t), { encoding: 'utf-8', mode: 0o600 })
   },
   async apagar() {
     await rm(ARQUIVO_TOKEN, { force: true })
   },
 }
+
+/** O pedido veio desta máquina? Com `vite --host`, outra máquina da rede não usa as chaves nem lê a agenda. */
+function daMaquina(req: any): boolean {
+  const remoto = String(req.socket?.remoteAddress ?? '')
+  return remoto === '127.0.0.1' || remoto === '::1' || remoto === '::ffff:127.0.0.1'
+}
+
+/** O valor de um cookie do pedido. */
+function cookie(req: any, nome: string): string | undefined {
+  const bruto = String(req.headers?.cookie ?? '')
+  for (const parte of bruto.split(';')) {
+    const [k, ...v] = parte.trim().split('=')
+    if (k === nome) return decodeURIComponent(v.join('='))
+  }
+  return undefined
+}
+const COOKIE_STATE = 'nexus_google_state'
 
 /** Pedido de outro site (Sec-Fetch-Site cross-site/same-site, ou Origin de outro host)? */
 function deOutroSite(h: Record<string, string | string[] | undefined>): boolean {
@@ -109,7 +143,8 @@ function deOutroSite(h: Record<string, string | string[] | undefined>): boolean 
  * - GET  /api/google/estado      → { configurado, conectado, email? }
  * - GET  /api/google/conectar    → leva ao login do Google (?volta=#/agenda diz para onde voltar)
  * - GET  /api/google/retorno     → o Google volta aqui; guarda o token e devolve a pessoa ao app
- * - GET  /api/google/eventos     → ?de=AAAA-MM-DD&ate=AAAA-MM-DD, os eventos já no formato do Nexus
+ * - GET  /api/google/agendas     → as agendas da conta que dá para ler
+ * - GET  /api/google/eventos     → ?de=AAAA-MM-DD&ate=AAAA-MM-DD&agendas=id1,id2, os eventos já no formato do Nexus
  * - POST /api/google/desconectar → apaga o token local e revoga no Google
  */
 function apiGoogle(env: Record<string, string>): Plugin {
@@ -132,16 +167,23 @@ function apiGoogle(env: Record<string, string>): Plugin {
       res.end()
     }
     const rota = caminho.slice('/api/google/'.length)
-    // O retorno vem do Google (outro site, protegido pelo state); o resto só do próprio app.
+    // Só desta máquina; o retorno vem do Google (outro site, protegido pelo state e pelo cookie); o resto, só do app.
+    if (!daMaquina(req)) return json(403, { erro: 'pedido-invalido' })
     if (rota !== 'retorno' && deOutroSite(req.headers ?? {})) return json(403, { erro: 'pedido-invalido' })
     try {
       if (rota === 'estado' && req.method === 'GET') return json(200, await estadoDoGoogle(ambiente))
       if (rota === 'conectar' && req.method === 'GET') {
         if (!ambiente.credenciais) return irPara(`/?google=sem-credenciais${voltaSegura(q.get('volta'))}`)
-        return irPara(urlDeAutorizacao(ambiente.credenciais, logins.abrir(voltaSegura(q.get('volta')))))
+        const state = logins.abrir(voltaSegura(q.get('volta')))
+        // O state também fica num cookie deste navegador: um retorno com o state de outro navegador não vale.
+        res.setHeader('Set-Cookie', `${COOKIE_STATE}=${encodeURIComponent(state)}; HttpOnly; SameSite=Lax; Path=/api/google; Max-Age=600`)
+        return irPara(urlDeAutorizacao(ambiente.credenciais, state))
       }
       if (rota === 'retorno' && req.method === 'GET') {
-        const volta = logins.fechar(q.get('state'))
+        const state = q.get('state')
+        const doNavegador = cookie(req, COOKIE_STATE)
+        res.setHeader('Set-Cookie', `${COOKIE_STATE}=; HttpOnly; SameSite=Lax; Path=/api/google; Max-Age=0`)
+        const volta = state && doNavegador === state ? logins.fechar(state) : null
         if (!volta) return irPara('/?google=erro#/agenda')
         if (q.get('error')) return irPara(`/?google=negado${volta}`)
         const code = q.get('code')
@@ -151,8 +193,12 @@ function apiGoogle(env: Record<string, string>): Plugin {
         return irPara(`/?google=${r.erro === 'pedido-invalido' ? 'sem-agenda' : 'erro'}${volta}`)
       }
       if (rota === 'eventos' && req.method === 'GET') {
-        const r = await lerEventos(q.get('de') ?? '', q.get('ate') ?? '', ambiente)
+        const r = await lerEventos(q.get('de') ?? '', q.get('ate') ?? '', ambiente, agendasDoPedido(q.get('agendas')))
         return r.ok ? json(200, { eventos: r.valor }) : json(r.status, { erro: r.erro })
+      }
+      if (rota === 'agendas' && req.method === 'GET') {
+        const r = await lerAgendas(ambiente)
+        return r.ok ? json(200, { agendas: r.valor }) : json(r.status, { erro: r.erro })
       }
       if (rota === 'desconectar' && req.method === 'POST') {
         if (recusaDoPedido(req.headers ?? {})) return json(403, { erro: 'pedido-invalido' })
@@ -186,7 +232,14 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {
     plugins: [react(), apiAssistente(env), apiGoogle(env)],
-    server: { port: 5173, strictPort: true },
+    server: {
+      port: 5173,
+      strictPort: true,
+      // A lista padrão do Vite (repetida aqui, porque esta opção a substitui) mais o token antigo do Google.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '.nexus-google.json'] },
+    },
+    // O login do Google volta para localhost:5173: o preview usa a mesma porta.
+    preview: { port: 5173, strictPort: true },
     test: {
       include: ['src/**/*.test.{ts,tsx}'],
       environment: 'node',

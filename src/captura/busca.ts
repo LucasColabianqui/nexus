@@ -139,7 +139,7 @@ function sugestoes(estado: Estado, ag: Agora): GrupoPaleta[] {
   const agoraTarefa = estado.tarefas.itens.find((t) => t.etapa === 'andamento' && !t.removidaEm)
   if (agoraTarefa) recentes.push(itemTarefa(agoraTarefa, hoje, 'Tarefas · '))
   const proximo = [...estado.agenda.eventos]
-    .filter((e) => e.data > hoje || (e.data === hoje && e.inicio >= ag.hora))
+    .filter((e) => !e.diaInteiro && (e.data > hoje || (e.data === hoje && e.inicio >= ag.hora)))
     .sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio))[0]
   if (proximo) recentes.push(itemEvento(proximo, hoje, 'Agenda · '))
   const nota = [...estado.notas.itens].sort((a, b) => b.criadaEm.localeCompare(a.criadaEm))[0]

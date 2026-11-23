@@ -407,7 +407,7 @@ interface Movimento {
 function eventoParecido(e: Estado, t: Tarefa, dia: string, hora?: string): Evento | undefined {
   const ligado = e.agenda.eventos.find((x) => x.id === t.eventoId)
   const chave = new Set([...palavras(t.titulo), ...(ligado ? palavras(ligado.titulo) : [])])
-  const candidatos = e.agenda.eventos.filter((x) => x.data === dia && x.id !== t.eventoId && palavras(x.titulo).filter((p) => chave.has(p)).length >= 2)
+  const candidatos = e.agenda.eventos.filter((x) => x.data === dia && !x.diaInteiro && x.id !== t.eventoId && palavras(x.titulo).filter((p) => chave.has(p)).length >= 2)
   return candidatos.find((x) => !hora || x.inicio === hora) ?? (hora ? undefined : candidatos[0])
 }
 
@@ -449,7 +449,7 @@ function movimentosDoGoogle(e: Estado, dia: string, jaMovidas: Set<string>): Mov
     if (!ligado) continue
     const titulo = normalizar(ligado.titulo)
     const depois = e.agenda.eventos
-      .filter((x) => x.id !== ligado.id && normalizar(x.titulo) === titulo && x.data > dia && diasEntre(dia, x.data) <= 6)
+      .filter((x) => x.id !== ligado.id && !x.diaInteiro && normalizar(x.titulo) === titulo && x.data > dia && diasEntre(dia, x.data) <= 6)
       .sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio))[0]
     if (depois) res.push({ tarefa: t, dia: depois.data, hora: depois.inicio, evento: depois, motivo: 'google' })
   }

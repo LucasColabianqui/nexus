@@ -169,7 +169,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
         <div className="hoje__lateral">
           {!celular && <ResumoAssistente texto={resumoDoDia(estado, agora)} aoAbrir={() => abrirAssistente()} />}
           {!tudoFeito && <AgendaDoDia itens={itensAgenda} agora={vazio ? undefined : horaMin(agora)} contagem={`${itensAgenda.length} ${vazio ? 'hoje' : 'a seguir'}`} />}
-          {!celular && <HabitosDoDia habitos={estado.habitos.itens} aoAlternar={(id) => despachar({ tipo: 'habitos/alternar', id })} />}
+          {!celular && estado.habitos.itens.length > 0 && <HabitosDoDia habitos={estado.habitos.itens} aoAlternar={(id) => despachar({ tipo: 'habitos/alternar', id })} />}
         </div>
       </div>
     </div>

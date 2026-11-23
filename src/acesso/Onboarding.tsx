@@ -12,6 +12,8 @@ import { horaMin } from '../dados/formato'
 import { useLoja } from '../dados/loja'
 import { moduloLigado, type EstadoConfig } from '../dados/pequenas'
 import { conectarGoogle, useGoogle } from '../google/cliente'
+import { CampoTexto } from '../componentes/Campos'
+import { persistenciaAtiva } from '../dados/persistencia'
 import type { Ponto } from '../ponto'
 import {
   acoesDoPerfil,
@@ -34,12 +36,19 @@ interface Props {
   passo: NumeroPasso
   aoIrPara: (passo: NumeroPasso) => void
   /** Começar (passo 4) ou Pular (passo 1): a sessão fica "dentro" e o app abre no Hoje. */
-  aoConcluir: () => void
+  /** Fim do Onboarding. Do último passo vem a escolha do passo 1 (nome e como começar); do "Pular", nada muda. */
+  aoConcluir: (escolha?: EscolhaDoComeco) => void
   /** O foco vai para o título de cada passo. A vitrine desliga. */
   focarTitulo?: boolean
 }
 
 /** Onboarding em 4 passos (Figma 02): Perfil, Módulos, Agenda e Assistente, com o fio de nós no topo. */
+/** Como a pessoa quer começar: o app vazio, com os dados dela, ou os dados de exemplo para conhecer. */
+export interface EscolhaDoComeco {
+  comeco: 'vazio' | 'exemplo'
+  nome: string
+}
+
 export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = true }: Props) {
   const { estado, despachar } = useLoja()
   const celular = ponto === 'celular'
@@ -48,6 +57,9 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
 
   // Perfil: a escolha fica na tela até o Continuar (que aplica os módulos sugeridos).
   const [perfil, setPerfil] = useState<Perfil>(estado.acesso.perfil ?? 'estudante')
+  // Uso normal: o padrão é começar vazio (os dados são da pessoa). Na demonstração (?acesso=onboarding), os de exemplo.
+  const [comeco, setComeco] = useState<EscolhaDoComeco['comeco']>(persistenciaAtiva() ? 'vazio' : 'exemplo')
+  const [nome, setNome] = useState(estado.config.nome === 'Bia' ? '' : estado.config.nome)
   const [conectando, setConectando] = useState(false)
   const conexao = useRef<number | undefined>(undefined)
 
@@ -100,9 +112,15 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
 
   if (passo === 1) {
     textos = { titulo: 'Como você vai usar o Nexus?', descricao: 'Isso só define os módulos sugeridos; dá para mudar depois.' }
-    corpo = <PassoPerfil rotulo={idTitulo} perfil={perfil} aoEscolher={setPerfil} celular={celular} />
+    corpo = (
+      <>
+        <CampoTexto rotulo="Como devo te chamar?" valor={nome} aoMudar={setNome} exemplo="ex.: Lucas" plataforma={celular ? 'celular' : 'computador'} />
+        <PassoPerfil rotulo={idTitulo} perfil={perfil} aoEscolher={setPerfil} celular={celular} />
+        <PassoComeco comeco={comeco} aoEscolher={setComeco} celular={celular} />
+      </>
+    )
     voltar = (
-      <Botao tipo="texto" onClick={aoConcluir}>
+      <Botao tipo="texto" onClick={() => aoConcluir()}>
         Pular
       </Botao>
     )
@@ -169,7 +187,7 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
     corpo = <PassoAssistente config={estado.config} aoMudar={(patch) => despachar({ tipo: 'config/assistente', patch })} />
     voltar = <BotaoVoltar aoVoltar={() => aoIrPara(3)} />
     avancar = (
-      <Botao id={idAvancar} tipo="primario" onClick={aoConcluir}>
+      <Botao id={idAvancar} tipo="primario" onClick={() => aoConcluir({ comeco, nome })}>
         Começar
       </Botao>
     )
@@ -251,6 +269,39 @@ function PassoPerfil({ rotulo, perfil, aoEscolher, celular }: { rotulo: string; 
         </p>
       )}
     </>
+  )
+}
+
+/** Passo 1, embaixo: começar vazio ou com os dados de exemplo (escolha única, no mesmo desenho dos perfis). */
+function PassoComeco({ comeco, aoEscolher, celular }: { comeco: EscolhaDoComeco['comeco']; aoEscolher: (c: EscolhaDoComeco['comeco']) => void; celular: boolean }) {
+  const nome = useId()
+  const rotulo = useId()
+  const OPCOES = [
+    { id: 'vazio' as const, icone: 'mais', titulo: 'Começar vazio', descricao: 'Para usar com as suas tarefas, compromissos e gastos. O relógio é o de hoje.' },
+    { id: 'exemplo' as const, icone: 'grade', titulo: 'Ver com dados de exemplo', descricao: 'Uma semana de estudante já preenchida, para conhecer o app. Dá para começar do zero depois.' },
+  ]
+  return (
+    <div className="onboarding__comeco">
+      <p id={rotulo} className="t-rotulo">
+        Como você quer começar?
+      </p>
+      <div className={`onboarding__perfis${celular ? ' onboarding__perfis--celular' : ''}`} role="radiogroup" aria-labelledby={rotulo}>
+        {OPCOES.map((o) => {
+          const marcado = o.id === comeco
+          return (
+            <label key={o.id} className={`onboarding__perfil${marcado ? ' onboarding__perfil--marcado' : ''}`}>
+              <input type="radio" className="visualmente-oculto" name={nome} value={o.id} checked={marcado} onChange={() => aoEscolher(o.id)} />
+              <Icone nome={o.icone} className="texto-2" />
+              <span className="onboarding__perfil-texto">
+                <span className="t-corpo-forte">{o.titulo}</span>
+                <span className="t-corpo-pequeno texto-2">{o.descricao}</span>
+              </span>
+              {marcado && <Icone nome="visto" className="onboarding__perfil-visto" />}
+            </label>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 

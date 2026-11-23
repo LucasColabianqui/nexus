@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { guardarAcesso, reduzirAcesso } from '../dados/acesso'
+import { comecarDoZero } from '../dados/comeco'
 import { useLoja } from '../dados/loja'
 import type { Ponto } from '../ponto'
 import { useRota } from '../rotas'
@@ -57,10 +58,13 @@ export function TelaAcesso({ ponto }: { ponto: Ponto }) {
           ponto={ponto}
           passo={passoDaRota(segmento)}
           aoIrPara={(n) => trocarRota(`onboarding/${n}`)}
-          aoConcluir={() => {
+          aoConcluir={(escolha) => {
             const acao = { tipo: 'acesso/concluirOnboarding' } as const
             guardarAcesso(reduzirAcesso(estado.acesso, acao))
             despachar(acao)
+            // A escolha do passo 1: o app vazio com o nome da pessoa, ou os dados de exemplo (só o nome muda).
+            if (escolha?.comeco === 'vazio') comecarDoZero(estado, escolha.nome.trim() || estado.config.nome, despachar)
+            else if (escolha?.nome.trim()) despachar({ tipo: 'config/nome', nome: escolha.nome })
             trocarRota('hoje')
           }}
         />

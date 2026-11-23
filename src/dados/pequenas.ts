@@ -83,13 +83,27 @@ export interface EstadoConfig {
    * Ausente = ligado.
    */
   modulos: Record<string, boolean>
+  /** Agendas do Google Calendar que entram na Agenda (ids do Google). Ausente = só a principal. */
+  googleAgendas?: string[]
 }
 export type AcaoConfig =
   | { tipo: 'config/assistente'; patch: Partial<EstadoConfig['assistente']> }
   | { tipo: 'config/modulo'; id: string; ligado: boolean }
+  /** O nome que o app usa ("Boa tarde, Bia"). Vazio não vale; até 40 letras. */
+  | { tipo: 'config/nome'; nome: string }
+  | { tipo: 'config/googleAgendas'; ids: string[] }
+
+export const NOME_MAX = 40
+/** Quantas agendas do Google podem entrar ao mesmo tempo. */
+export const MAX_AGENDAS = 10
 
 export function reduzirConfig(s: EstadoConfig, a: Acao): EstadoConfig {
   if (a.tipo === 'config/assistente') return { ...s, assistente: { ...s.assistente, ...a.patch } }
+  if (a.tipo === 'config/nome') {
+    const nome = a.nome.trim().replace(/\s+/g, ' ').slice(0, NOME_MAX)
+    return !nome || nome === s.nome ? s : { ...s, nome }
+  }
+  if (a.tipo === 'config/googleAgendas') return { ...s, googleAgendas: [...new Set(a.ids)].slice(0, MAX_AGENDAS) }
   if (a.tipo === 'config/modulo') return (s.modulos[a.id] ?? true) === a.ligado ? s : { ...s, modulos: { ...s.modulos, [a.id]: a.ligado } }
   return s
 }

@@ -174,7 +174,7 @@ const tarefa = objeto<Tarefa>({
   criadaEm: texto,
 })
 
-const evento = objeto<Evento>({ ...versionado, titulo: texto, data: texto, inicio: texto, fim: texto, origem: um('google', 'nexus'), local: opc(texto) })
+const evento = objeto<Evento>({ ...versionado, titulo: texto, data: texto, inicio: texto, fim: texto, origem: um('google', 'nexus'), local: opc(texto), diaInteiro: opc(logico) })
 
 const lancamento = objeto<Lancamento>({
   ...versionado,
@@ -291,7 +291,7 @@ const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
   tarefas: { itens: lista(tarefa) },
   agenda: {
     eventos: lista(evento),
-    sincronizacao: objeto<EstadoAgenda['sincronizacao']>({ estado: um('ok', 'sem-resposta', 'desconectado'), salvoAs: opc(texto) }),
+    sincronizacao: objeto<EstadoAgenda['sincronizacao']>({ estado: um('ok', 'sem-resposta', 'desconectado'), salvoAs: opc(texto), real: opc(logico) }),
   },
   financas: {
     lancamentos: lista(lancamento),
@@ -313,6 +313,7 @@ const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
       guardarConversas: logico,
     }),
     modulos: mapa(logico),
+    googleAgendas: opc(lista(texto)),
   },
   estudos: {
     materias: lista(materia),

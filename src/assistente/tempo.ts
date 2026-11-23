@@ -91,7 +91,8 @@ export function ocupados(e: Estado, dia: string, agora: Date, ignorar: ReadonlyS
   const hoje = isoData(agora)
   const lista: Intervalo[] = [...extras]
   for (const ev of e.agenda.eventos) {
-    if (ev.data !== dia || ignorar.has(ev.id)) continue
+    // Dia inteiro (feriado, aniversário) não ocupa horário.
+    if (ev.data !== dia || ev.diaInteiro || ignorar.has(ev.id)) continue
     lista.push({ ini: paraMinutos(ev.inicio), fim: paraMinutos(ev.fim), origem: 'evento', id: ev.id, titulo: ev.titulo })
   }
   for (const t of e.tarefas.itens) {

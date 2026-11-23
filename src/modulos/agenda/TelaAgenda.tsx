@@ -14,11 +14,12 @@ import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
 import type { Ponto } from '../../ponto'
 import { useRota } from '../../rotas'
-import { conectarGoogle, jaSincronizou, sincronizarAgora, useGoogle } from '../../google/cliente'
+import { conectarGoogle, googlePermitido, jaSincronizou, sincronizarAgora, useGoogle } from '../../google/cliente'
 import {
   alvoDa,
   diaPorExtenso,
   diasDaSemana,
+  diaInteiroDoDia,
   rotuloDoPeriodo,
   folioDaSemana,
   folioDoDia,
@@ -104,7 +105,8 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
 
   const propostas = useMemo(() => itensPropostos(estado, hoje), [estado, hoje])
   const itensDe = (d: string) => itensDaGrade(estado, d, hoje, propostas)
-  const aberto = chaveAberta ? dias.flatMap(itensDe).find((i) => i.chave === chaveAberta) : undefined
+  const diaInteiroDe = (d: string) => diaInteiroDoDia(estado, d)
+  const aberto = chaveAberta ? dias.flatMap((d) => [...diaInteiroDe(d), ...itensDe(d)]).find((i) => i.chave === chaveAberta) : undefined
 
   const avisar = (mensagem: string, desfazer?: Acao, tom: 'sucesso' | 'neutro' = 'sucesso') =>
     despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), mensagem, tom, acao: desfazer ? { rotulo: 'Desfazer', despachar: desfazer } : undefined } })
@@ -159,7 +161,9 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
   const sinc = estado.agenda.sincronizacao
   const reconectar = (modo: 'tentar' | 'reconectar') => {
     if (reconectando) return
-    if (google?.configurado) {
+    // Uso normal: só o Google de verdade (sem credenciais, não há o que reconectar). O simulado é da demonstração.
+    if (googlePermitido()) {
+      if (!google?.configurado) return
       if (modo === 'reconectar' || !google.conectado) {
         setReconectando('reconectar')
         conectarGoogle('#/agenda')
@@ -355,6 +359,7 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
       <Grade
         dias={dias}
         itensDe={itensDe}
+        diaInteiroDe={diaInteiroDe}
         hoje={hoje}
         agoraMin={agoraMin}
         alvo={alvoDa(plataforma)}

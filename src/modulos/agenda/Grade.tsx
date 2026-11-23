@@ -20,6 +20,8 @@ interface Props {
   dias: string[]
   /** Itens de cada dia (eventos, tarefas com hora e propostas). */
   itensDe: (dia: string) => ItemDaAgenda[]
+  /** Eventos de dia inteiro de cada dia: uma faixa embaixo dos nomes dos dias (só aparece se algum dia tiver). */
+  diaInteiroDe?: (dia: string) => ItemDaAgenda[]
   hoje: string
   /** Minutos do agora (14:32 = 872). Sem ele, não há marcador. */
   agoraMin?: number
@@ -52,7 +54,7 @@ const ESQUELETO: [number, number, number][] = [
  * blocos lado a lado quando se sobrepõem e o marcador de agora (hora em mono na coluna de horas, nó cobre e linha
  * na coluna de hoje). Abaixo da largura mínima de cada dia, a grade rola na horizontal com as horas paradas.
  */
-export function Grade({ dias, itensDe, hoje, agoraMin, rotulo, aoAbrir, aoVerDia, carregando, esqueleto = true, alvo = ALVO_MINIMO }: Props) {
+export function Grade({ dias, itensDe, diaInteiroDe, hoje, agoraMin, rotulo, aoAbrir, aoVerDia, carregando, esqueleto = true, alvo = ALVO_MINIMO }: Props) {
   const porDia = new Map(dias.map((d) => [d, carregando ? [] : itensDe(d)]))
   const faixa: Faixa = faixaDaGrade([...porDia.values()].flat())
   const arrumadosDe = new Map(dias.map((d) => [d, arrumarColunas(porDia.get(d)!, faixa, alvo)]))
@@ -103,6 +105,27 @@ export function Grade({ dias, itensDe, hoje, agoraMin, rotulo, aoAbrir, aoVerDia
               )
             })}
           </div>
+
+          {(() => {
+            const faixas = dias.map((d) => (carregando || !diaInteiroDe ? [] : diaInteiroDe(d)))
+            if (!faixas.some((f) => f.length)) return null
+            return (
+              <div className="grade__dia-inteiro">
+                <span className="grade__canto grade__canto--dia-inteiro t-legenda texto-3">dia todo</span>
+                {dias.map((d, k) => (
+                  <ul key={d} className="grade__dia-inteiro-lista" aria-label={`Dia inteiro, ${rotuloDoDia(d)}`}>
+                    {faixas[k].map((i) => (
+                      <li key={i.chave}>
+                        <button type="button" className="grade__dia-inteiro-item t-legenda" title={i.titulo} onClick={aoAbrir ? () => aoAbrir(i) : undefined}>
+                          {i.titulo}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            )
+          })()}
 
           <div className="grade__corpo">
             <div className="grade__horas" aria-hidden="true">
