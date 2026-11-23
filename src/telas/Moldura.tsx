@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { AreaAssistente } from '../assistente/AreaAssistente'
 import { CapturaGlobal } from '../captura/CapturaGlobal'
+import { Icone } from '../componentes/Icone'
 import { BarraInferior, NavLateral } from '../componentes/Navegacao'
 import { Toasts } from '../componentes/Toasts'
 import { useLoja } from '../dados/loja'
@@ -61,6 +62,20 @@ export function Moldura({ ponto, ativo, aoNavegar, children }: Props) {
       <main id="conteudo" className="moldura__conteudo" tabIndex={-1}>
         {children}
       </main>
+      {/*
+        Repouso do assistente: na faixa que sobra à direita em telas largas (onde a gaveta abre), o fio do Nexus com
+        um nó e o atalho para o assistente. Some quando a gaveta abre e onde não há faixa sobrando (só CSS decide).
+      */}
+      {!celular && !estado.ui.assistenteAberto && (
+        <div className="moldura__repouso">
+          <span className="moldura__repouso-fio" aria-hidden="true" />
+          <button type="button" className="moldura__repouso-botao" onClick={() => despachar({ tipo: 'ui/abrirAssistente' })} aria-label="Abrir o assistente">
+            <span className="moldura__repouso-no" aria-hidden="true" />
+            <Icone nome="assistente" tamanho={20} />
+            <span className="t-legenda">Assistente</span>
+          </button>
+        </div>
+      )}
       <AreaAssistente ponto={ponto} />
       {celular && <BarraInferior ativo={ativo} aoNavegar={navegar} />}
       <CapturaGlobal ponto={ponto} />

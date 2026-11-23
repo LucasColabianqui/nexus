@@ -38,3 +38,149 @@
 .pular:focus {
   transform: none;
 }
+
+/*
+ * Repouso do assistente (telas largas, gaveta fechada): a faixa que sobra à direita da página (1128 px no máximo)
+ * ganha o fio do Nexus, com um nó na altura do título e o atalho para abrir o assistente. Só aparece quando a faixa
+ * tem pelo menos uns 240 px (janela a partir de 1680 px); abaixo disso, nada muda.
+ */
+.moldura__repouso {
+  display: none;
+}
+@media (min-width: 1680px) {
+  .moldura__repouso {
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    /* O botão fica do tamanho dele (sem esticar até embaixo, o que cobriria o fio e tornaria a faixa toda clicável). */
+    align-items: flex-start;
+    justify-content: center;
+    width: calc(100vw - var(--largura-nav, 248px) - 1128px - 2 * var(--espaco-32));
+    pointer-events: none;
+  }
+}
+.moldura__repouso-fio {
+  position: absolute;
+  top: 120px;
+  bottom: var(--espaco-48);
+  left: 50%;
+  width: var(--traco-fino);
+  /* O mesmo traço do fio do menu, que vai sumindo para baixo. */
+  background: linear-gradient(to bottom, var(--borda-forte) 0%, var(--borda-forte) 35%, transparent 100%);
+}
+.moldura__repouso-botao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: var(--tamanho-alvo);
+  min-height: var(--tamanho-alvo);
+  margin-top: var(--espaco-32);
+  padding: var(--espaco-8) var(--espaco-12) var(--espaco-12);
+  border: none;
+  border-radius: var(--raio-md);
+  background: var(--fundo-app);
+  color: var(--texto-3);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.moldura__repouso-botao:hover {
+  color: var(--texto-1);
+  background: var(--borda-sutil);
+}
+.moldura__repouso-botao:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+/* O nó do fio, neutro (o cobre é só do agora, do item ativo, do + e do Primário). */
+.moldura__repouso-no {
+  width: 9px;
+  height: 9px;
+  margin-bottom: var(--espaco-4);
+  border: var(--traco-medio, 1.5px) solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--fundo-app);
+}
+
+/*
+ * Animação do repouso, calma, no ritmo do Fio do Dia: o conjunto entra esmaecendo quando a gaveta fecha, o nó respira
+ * devagar e uma gota desce pelo fio de tempos em tempos, como o tempo passando. Com "reduzir movimento", nada se mexe.
+ */
+@media (min-width: 1680px) {
+  .moldura__repouso {
+    animation: repouso-entra 420ms ease-out both;
+  }
+}
+.moldura__repouso-no {
+  animation: repouso-respira 3.5s ease-in-out infinite;
+}
+.moldura__repouso-fio::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--texto-3);
+  opacity: 0;
+  animation: repouso-gota 7s ease-in-out 1.2s infinite;
+}
+.moldura__repouso-botao:hover .icone,
+.moldura__repouso-botao:hover svg {
+  transform: translateY(-1px);
+}
+.moldura__repouso-botao svg {
+  transition: transform 160ms ease-out;
+}
+
+@keyframes repouso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes repouso-respira {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--borda-sutil);
+  }
+}
+@keyframes repouso-gota {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  85%,
+  100% {
+    top: 70%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moldura__repouso,
+  .moldura__repouso-no,
+  .moldura__repouso-fio::after,
+  .moldura__repouso-botao svg {
+    animation: none;
+    transition: none;
+  }
+}
