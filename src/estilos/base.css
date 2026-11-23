@@ -1,12 +1,4 @@
 /* Base do app. Cores, medidas e tipografia vêm de src/design (gerado do Figma); aqui só reset e utilitários. */
-
-:root {
-  /*
-   * Largura máxima das páginas. Até aqui, a página usa toda a largura que tem (com o assistente fechado, o espaço
-   * dele também); passa disso só em monitores muito largos, para as linhas não esticarem demais.
-   */
-  --largura-pagina: 1600px;
-}
 *,
 *::before,
 *::after {
