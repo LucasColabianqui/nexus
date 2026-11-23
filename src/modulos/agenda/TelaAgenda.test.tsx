@@ -206,10 +206,10 @@ describe('Novo evento', () => {
     const criado = atual.agenda.eventos.at(-1)!
     expect(criado).toMatchObject({ titulo: 'Dentista', data: '2026-11-17', inicio: '10:00', fim: '10:15', origem: 'nexus', local: 'Clínica Boa Vista', versao: 1 })
     expect(screen.queryByRole('dialog')).toBeNull()
-    // 15 min: o desenho tem 9 px, o alvo tem 44.
+    // 15 min: o desenho tem 22 px (o título cabe dentro), o alvo tem 44.
     const bloco = screen.getByRole('button', { name: 'Dentista, 10:00 a 10:15, Clínica Boa Vista, evento do Nexus' })
     expect(bloco.closest('li')!.style.height).toBe('44px')
-    expect((bloco.querySelector('.bloco__desenho') as HTMLElement).style.height).toBe('9px')
+    expect((bloco.querySelector('.bloco__desenho') as HTMLElement).style.height).toBe('22px')
 
     expect(screen.getByText('“Dentista” entrou na agenda: Terça, 17/11, 10:00.')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Desfazer' }))

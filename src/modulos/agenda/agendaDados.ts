@@ -332,16 +332,23 @@ export interface Medidas {
   alvoAltura: number
   /** Blocos de até 1 h escondem a linha de horário. */
   mostraHorario: boolean
-  /** cheio: horário, título e origem · compacto: uma linha · minimo: o desenho é fino demais, o título vai logo abaixo. */
-  modo: 'cheio' | 'compacto' | 'minimo'
+  /** cheio: horário, título e origem · compacto: uma linha (ícone e título), dentro do desenho. */
+  modo: 'cheio' | 'compacto'
 }
 
+/**
+ * Altura mínima do desenho: uma linha de título cabe dentro. Um bloco de 15 ou 20 min (9 a 17 px na escala) desenha
+ * 22 px e passa um pouco do fim; não cobre o vizinho, porque blocos cujos alvos de 44 px se tocam já ficam lado a lado.
+ */
+export const DESENHO_MINIMO = 22
+
 export function medirBloco(i: Pick<ItemDaAgenda, 'inicio' | 'fim'>, f: Faixa, alvo: number = ALVO_MINIMO): Medidas {
-  const topo = yDoMinuto(i.inicio, f) + RESPIRO
-  const altura = Math.max(1, yDoMinuto(i.fim, f) - yDoMinuto(i.inicio, f) - 2 * RESPIRO)
+  const altura = Math.max(DESENHO_MINIMO, yDoMinuto(i.fim, f) - yDoMinuto(i.inicio, f) - 2 * RESPIRO)
+  // No fim da grade, o desenho mínimo sobe o que passaria das 21:00.
+  const topo = Math.max(0, Math.min(yDoMinuto(i.inicio, f) + RESPIRO, alturaDaGrade(f) - altura - RESPIRO))
   const alvoAltura = Math.max(altura, alvo)
   const alvoTopo = Math.max(0, Math.min(topo, alturaDaGrade(f) - alvoAltura))
-  const modo = altura >= ALVO_MINIMO ? 'cheio' : altura >= 20 ? 'compacto' : 'minimo'
+  const modo = altura >= ALVO_MINIMO ? 'cheio' : 'compacto'
   return { topo, altura, alvoTopo, alvoAltura, mostraHorario: i.fim - i.inicio > 60, modo }
 }
 

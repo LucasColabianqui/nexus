@@ -7,6 +7,7 @@ import { responder } from '../../assistente/simulador'
 import {
   ALVO_CELULAR,
   ALVO_MINIMO,
+  DESENHO_MINIMO,
   alvoDa,
   arrumarColunas,
   colunasDoDia,
@@ -105,19 +106,23 @@ describe('posição dos blocos (08 às 21h, 52 px por hora)', () => {
     expect(medirBloco({ inicio: h('08:00'), fim: h('09:30') }, FAIXA).mostraHorario).toBe(true)
   })
 
-  it('uma tarefa de 15 min desenha 9 px, na escala, mas o alvo tem 44', () => {
+  it('uma tarefa de 15 min desenha 22 px (o título cabe dentro) e o alvo tem 44', () => {
     const m = medirBloco({ inicio: h('10:00'), fim: h('10:15') }, FAIXA)
     expect(m.topo).toBe(106)
-    expect(m.altura).toBe(9)
+    expect(m.altura).toBe(DESENHO_MINIMO)
     expect(m.alvoAltura).toBe(ALVO_MINIMO)
     expect(m.alvoTopo).toBe(106)
-    expect(m.modo).toBe('minimo')
+    expect(m.modo).toBe('compacto')
+    // No fim da grade, o desenho sobe para não passar das 21:00.
+    const fim = medirBloco({ inicio: h('20:45'), fim: h('21:00') }, FAIXA)
+    expect(fim.topo + fim.altura).toBeLessThanOrEqual(13 * 52)
     expect(medirBloco({ inicio: h('10:00'), fim: h('10:45') }, FAIXA).modo).toBe('compacto')
   })
 
   it('no fim da grade, o alvo sobe para não passar das 21:00', () => {
     const m = medirBloco({ inicio: h('20:45'), fim: h('21:00') }, FAIXA)
-    expect(m.topo).toBe(12 * 52 + 39 + 2)
+    // O desenho mínimo (22 px) sobe para acabar 2 px antes das 21:00; o alvo de 44, para acabar nas 21:00.
+    expect(m.topo).toBe(13 * 52 - DESENHO_MINIMO - 2)
     expect(m.alvoTopo + m.alvoAltura).toBe(13 * 52)
     expect(m.alvoTopo).toBeLessThan(m.topo)
   })

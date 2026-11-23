@@ -74,7 +74,7 @@ export function VitrineAgenda({ ponto }: { ponto: Ponto }) {
       <header className="vitrine-agenda__cabecalho">
         <h1 className="t-display">Agenda · vitrine</h1>
         <p className="t-corpo texto-2">
-          Terça, 17/11, 14:32. Grade das 08 às 21h a 52 px por hora; blocos de até 1 h sem o horário; o alvo nunca fica abaixo de 44 px (o de 15 min desenha 9 px). Clique num bloco para ver o detalhe.
+          Terça, 17/11, 14:32. Grade das 08 às 21h a 52 px por hora; blocos de até 1 h sem o horário; o alvo nunca fica abaixo de 44 px (o de 15 min desenha 22 px, com o título dentro). Clique num bloco para ver o detalhe.
         </p>
       </header>
 

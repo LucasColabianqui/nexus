@@ -64,7 +64,6 @@ export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
           )}
           {m.modo === 'compacto' && linha}
         </span>
-        {m.modo === 'minimo' && linha}
       </button>
     </li>
   )

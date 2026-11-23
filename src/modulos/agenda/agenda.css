@@ -295,17 +295,23 @@
   white-space: nowrap;
 }
 
-/* Compacto (menos de 44 px desenhados): uma linha, ícone da origem + título. */
+/* Compacto (menos de 44 px desenhados, no mínimo 22): uma linha, ícone da origem + título, sempre dentro do desenho. */
 .bloco--compacto .bloco__desenho {
   justify-content: center;
   padding: 0 var(--espaco-8);
 }
-/* Mínimo (menos de 20 px): o desenho fica fino, na escala do tempo; o título vai logo abaixo, dentro do alvo de 44. */
-.bloco--minimo .bloco__desenho {
-  padding: 0;
+/* Bem curto (22 px): ícone de 14 e o respiro menor, para a linha caber inteira. */
+.bloco--compacto .bloco__linha {
+  line-height: 1.2;
 }
-.bloco--minimo > .bloco__linha {
-  padding: var(--espaco-2) var(--espaco-4) 0;
+.bloco--compacto .bloco__linha > .icone {
+  width: 14px;
+  height: 14px;
+}
+@container (max-width: 96px) {
+  .bloco--compacto .bloco__desenho {
+    padding: 0 var(--espaco-4);
+  }
 }
 
 /* Blocos estreitos (semana em 768 ou lado a lado): o nó sai para o título caber. */
