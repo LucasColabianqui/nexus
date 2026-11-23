@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--espaco-24);
-  max-width: 1128px;
+  max-width: var(--largura-pagina);
 }
 .tarefas__painel {
   display: flex;
@@ -97,12 +97,12 @@
   container-type: inline-size;
 }
 /*
- * Colunas de 304 (como no Figma) que encolhem até 240. Abaixo disso o quadro rola na horizontal e mostra metade da
+ * Colunas que dividem a largura (304 no Figma, em 1440) e encolhem até 240. Abaixo disso o quadro rola na horizontal e mostra metade da
  * próxima coluna como pista. O respiro de 4 px em volta não deixa a rolagem cortar o anel de foco.
  */
 .kanban__quadro {
   display: grid;
-  grid-auto-columns: minmax(240px, 304px);
+  grid-auto-columns: minmax(240px, 1fr);
   grid-auto-flow: column;
   gap: var(--espaco-16);
   align-items: start;
@@ -479,7 +479,7 @@ input:focus-visible + .tarefas-passo__caixa {
 /* ---------------------------------------------------------------- carregando */
 .tarefas-esqueleto {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 304px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espaco-16);
 }
 .moldura--celular .tarefas-esqueleto {

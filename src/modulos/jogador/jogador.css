@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--espaco-24);
-  max-width: 1128px;
+  max-width: var(--largura-pagina);
   /* As colunas olham a largura que a página tem (com ou sem a gaveta do assistente), não a da janela. */
   container: jogador / inline-size;
 }
@@ -103,6 +103,12 @@
 @container jogador (min-width: 950px) {
   .jogador__colunas {
     grid-template-columns: minmax(0, 648px) minmax(0, 1fr);
+  }
+}
+/* Tela larga (o espaço do assistente fechado também conta): a coluna principal cresce, a lateral fica entre 360 e 440. */
+@container jogador (min-width: 1200px) {
+  .jogador__colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
   }
 }
 /* Celular forçado num quadro largo (vitrine): uma coluna, como no Hoje. */
