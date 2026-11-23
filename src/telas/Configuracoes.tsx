@@ -32,6 +32,7 @@ import {
   type IdAba,
 } from './configuracoesDados'
 import { LinhaDestino } from './Mais'
+import { marcarParaApagar } from '../modulos/estudos/materiais/cofre'
 import './configuracoes.css'
 
 interface Props {
@@ -467,6 +468,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       if (googleConta?.conectado) await desconectarGoogle()
       // Nada de gravar o estado atual na saída da página: o próximo carregamento começa do exemplo.
       suspenderGravacao()
+      marcarParaApagar((estado.estudos.materiais ?? []).map((m) => m.id))
       apagarGuardado()
       pagina.recarregar()
       return
@@ -540,7 +542,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
         <div className={`configuracoes__backup${celular ? ' configuracoes__backup--celular' : ''}`}>
           <div className="configuracoes__backup-textos">
             <p className="t-corpo-forte">Exportar tudo</p>
-            <p className="t-corpo-pequeno texto-2">Um arquivo JSON com todos os dados: tarefas, agenda, estudos, finanças, hábitos, notas, Jogador, assistente e configurações.</p>
+            <p className="t-corpo-pequeno texto-2">Um arquivo JSON com todos os dados: tarefas, agenda, estudos, finanças, hábitos, notas, Jogador, assistente e configurações. Dos materiais de estudo vão só os dados: os arquivos ficam neste navegador.</p>
             <p className="t-numero-p texto-2">{nomeHoje}</p>
           </div>
           <Botao tipo="primario" onClick={exportar} disabled={carregando} aria-describedby={carregando ? idMotivo : undefined} largo={celular}>

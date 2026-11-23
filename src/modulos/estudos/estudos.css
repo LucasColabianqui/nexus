@@ -56,6 +56,37 @@
   gap: var(--espaco-16);
   padding: var(--espaco-8) 0;
 }
+.estudos__materia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+/* "3 materiais": leva à aba Materiais filtrada pela matéria. Alvo de 32 de altura dentro da linha da matéria. */
+.estudos__ver-materiais {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: 32px;
+  margin-left: calc(-1 * var(--espaco-8));
+  padding: 0 var(--espaco-8);
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: none;
+  color: var(--texto-2);
+  cursor: pointer;
+}
+.estudos__ver-materiais:hover {
+  background: var(--fundo-superficie-2);
+  color: var(--texto-1);
+}
+.estudos__ver-materiais:focus-visible {
+  outline: var(--traco-fio) solid var(--anel-foco);
+  outline-offset: 0;
+}
+.moldura--celular .estudos__ver-materiais {
+  min-height: var(--tamanho-alvo);
+}
 .estudos__adicionar {
   align-self: flex-start;
   margin: var(--espaco-8) 0 0 calc(-1 * var(--espaco-12));

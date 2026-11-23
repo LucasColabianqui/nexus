@@ -16,28 +16,31 @@ import { useRota } from '../../rotas'
 import { contagemProva, contextoRevisao, filaDepois, lerEstudos, quandoProva, vistaDoPomodoro, type LeituraEstudos } from './leitura'
 import { CartaoPomodoro, CartaoProva, FilaDepois, FormMateria, LinhaRevisao, ListaMaterias, SeletorMateria } from './Partes'
 import { modoRapido, useAcoesEstudos, useDemonstracaoPomodoro } from './pomodoro'
+import { AbaMateriais } from './materiais/AbaMateriais'
+import { contagemPorMateria } from '../../dados/materiais'
 import './estudos.css'
 
-type IdAba = 'materias' | 'revisao' | 'flashcards' | 'provas'
+type IdAba = 'materias' | 'revisao' | 'flashcards' | 'provas' | 'materiais'
 
 const ABAS: readonly Aba<IdAba>[] = [
   { id: 'materias', rotulo: 'Matérias' },
   { id: 'revisao', rotulo: 'Revisão' },
   { id: 'flashcards', rotulo: 'Flashcards' },
   { id: 'provas', rotulo: 'Provas' },
+  { id: 'materiais', rotulo: 'Materiais' },
 ]
 
 const DESCRICAO_VAZIO = 'Cadastre uma disciplina, curso ou livro com a meta de horas da semana. O Pomodoro, as revisões e as provas se organizam a partir dela.'
 
 /**
  * Estudos (Figma, página 05, e o fluxo C da 07): #/estudos (Matérias), #/estudos/revisao, #/estudos/flashcards,
- * #/estudos/provas e #/estudos/pomodoro. Sem matérias com ?estado=vazio.
+ * #/estudos/provas, #/estudos/materiais (/<matéria> abre filtrado) e #/estudos/pomodoro. Sem matérias com ?estado=vazio.
  */
 export function TelaEstudos({ ponto }: { ponto: Ponto }) {
   const { caminho } = useRota()
   useDemonstracaoPomodoro()
   const sub = caminho[1]
-  const aba: IdAba = sub === 'revisao' || sub === 'flashcards' || sub === 'provas' ? sub : 'materias'
+  const aba: IdAba = sub === 'revisao' || sub === 'flashcards' || sub === 'provas' || sub === 'materiais' ? sub : 'materias'
   // A VigiaPomodoro (fim do foco e da pausa) fica no App: vale em qualquer tela, e é uma só.
   return sub === 'pomodoro' ? <PaginaPomodoro ponto={ponto} /> : <VisaoGeral ponto={ponto} aba={aba} />
 }
@@ -144,7 +147,7 @@ function CarregandoTentativa({ titulo, esqueleto, plataforma, aoVoltar, aoTentar
 
 function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
   const { estado } = useLoja()
-  const { ir } = useRota()
+  const { ir, caminho } = useRota()
   const agora = useAgoraEstudos(estado)
   const acoes = useAcoesEstudos()
   const [formAberto, setFormAberto] = useState(false)
@@ -234,6 +237,8 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
         {celular && prova}
         <ListaMaterias
           materias={l.materias}
+          materiais={contagemPorMateria(s.materiais ?? [])}
+          aoVerMateriais={(id) => ir(`estudos/materiais/${id}`)}
           rodape={
             celular && (
               <Botao tipo="texto" icone="mais" className="estudos__adicionar" onClick={() => setFormAberto(true)}>
@@ -265,6 +270,8 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
         </section>
       </>
     )
+  } else if (aba === 'materiais') {
+    principal = <AbaMateriais plataforma={plataforma} materiaInicial={caminho[2]} />
   } else if (aba === 'provas') {
     principal = (
       <section className="estudos__secao" aria-labelledby="secao-provas">

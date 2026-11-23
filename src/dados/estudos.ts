@@ -1,6 +1,7 @@
 import type { Acao } from './acoes'
 import type { Evento } from './agenda'
 import { adicionarDias, diaDaSemana, diasEntre, instante, isoData } from './formato'
+import { materiaisDeExemplo, reduzirMateriais, type AcaoMateriais, type Material } from './materiais'
 import type { Demo } from './tipos'
 
 /**
@@ -102,6 +103,11 @@ export interface EstadoEstudos {
   pomodoro: Pomodoro | null
   /** Aviso sonoro no fim do foco e da pausa. */
   som: boolean
+  /**
+   * Materiais de estudo (só os dados; os arquivos ficam no IndexedDB, ver materiais.ts). Opcional porque os dados
+   * guardados antes desta versão não têm: ausente = nenhum material (nunca os de exemplo).
+   */
+  materiais?: Material[]
 }
 
 export type AcaoEstudos =
@@ -128,6 +134,7 @@ export type AcaoEstudos =
   | { tipo: 'estudos/alternarSom'; ligado: boolean }
   /** Só para a demonstração (?pomodoro=rodando|pausa, em desenvolvimento): põe a sessão num estado pronto. */
   | { tipo: 'estudos/definirPomodoro'; pomodoro: Pomodoro | null }
+  | AcaoMateriais
 
 // ---------------------------------------------------------------- regras do Pomodoro
 
@@ -315,7 +322,11 @@ export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
     }
 
     case 'estudos/removerMateria': {
-      const emUso = s.sessoes.some((x) => x.materiaId === a.id) || s.revisoes.some((x) => x.materiaId === a.id) || s.pomodoro?.materiaId === a.id
+      const emUso =
+        s.sessoes.some((x) => x.materiaId === a.id) ||
+        s.revisoes.some((x) => x.materiaId === a.id) ||
+        s.pomodoro?.materiaId === a.id ||
+        !!s.materiais?.some((x) => x.materiaId === a.id || x.sugestaoIA?.materiaId === a.id)
       if (emUso || !s.materias.some((m) => m.id === a.id)) return s
       const materias = s.materias.filter((m) => m.id !== a.id)
       const foco = s.foco?.materiaId === a.id ? (materias[0] ? { materiaId: materias[0].id } : null) : s.foco
@@ -328,8 +339,12 @@ export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
     case 'estudos/definirPomodoro':
       return { ...s, pomodoro: a.pomodoro, foco: a.pomodoro ? { materiaId: a.pomodoro.materiaId, assunto: a.pomodoro.assunto } : s.foco }
 
-    default:
-      return s
+    default: {
+      if (!a.tipo.startsWith('estudos/')) return s
+      const antes = s.materiais ?? []
+      const materiais = reduzirMateriais(antes, a, new Set(s.materias.map((m) => m.id)))
+      return materiais === antes ? s : { ...s, materiais }
+    }
   }
 }
 
@@ -370,11 +385,11 @@ export interface ProvaMarcada {
   dias: number
 }
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR')
-const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR')
+export const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** O título cita a matéria como palavra inteira ("Física II" não casa com "Física III"). Os dois já sem acento. */
-const citaMateria = (titulo: string, nome: string) => new RegExp(`(^|[^a-z0-9])${escapar(nome.trim())}($|[^a-z0-9])`).test(titulo)
+export const citaMateria = (titulo: string, nome: string) => new RegExp(`(^|[^a-z0-9])${escapar(nome.trim())}($|[^a-z0-9])`).test(titulo)
 
 /**
  * Provas que ainda não acabaram, a partir da Agenda: eventos que começam com "Prova" e citam uma matéria cadastrada
@@ -405,7 +420,7 @@ function sessao(id: string, materiaId: string, data: string, hora: string, minut
 }
 
 export function estudosDeExemplo(demo: Demo): EstadoEstudos {
-  if (demo === 'vazio') return { materias: [], sessoes: [], revisoes: [], foco: null, pomodoro: null, som: true }
+  if (demo === 'vazio') return { materias: [], sessoes: [], revisoes: [], foco: null, pomodoro: null, som: true, materiais: [] }
 
   const materias: Materia[] = [
     { id: 'm-calculo', nome: 'Cálculo II', metaSemanaMin: 6 * 60 },
@@ -453,5 +468,5 @@ export function estudosDeExemplo(demo: Demo): EstadoEstudos {
     revisoes = revisoes.map((r, i) => (i < 3 ? fazerRevisao(r, em('2026-11-17', ['07:10', '07:30', '07:45'][i])) : r))
   }
 
-  return { materias, sessoes, revisoes, foco: { materiaId: 'm-calculo', assunto: 'lista 3' }, pomodoro: null, som: true }
+  return { materias, sessoes, revisoes, foco: { materiaId: 'm-calculo', assunto: 'lista 3' }, pomodoro: null, som: true, materiais: materiaisDeExemplo(demo) }
 }

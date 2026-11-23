@@ -1,4 +1,4 @@
-import { Component, useEffect, type ReactNode } from 'react'
+import { Component, useEffect, useRef, type ReactNode } from 'react'
 import { TelaAcesso } from './acesso/TelaAcesso'
 import { useAparencia } from './aparencia'
 import { TelaAssistente } from './assistente/TelaAssistente'
@@ -12,7 +12,7 @@ import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
 import { DIAS_NA_LIXEIRA } from './dados/tarefas'
-import { guardadoComoEsta, pagina, porDeLado, type Persistencia } from './dados/persistencia'
+import { guardadoComoEsta, pagina, persistenciaAtiva, porDeLado, type Persistencia } from './dados/persistencia'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
 import { useRota } from './rotas'
@@ -24,6 +24,7 @@ import { TelaAgenda } from './modulos/agenda/TelaAgenda'
 import { TelaAlertas } from './modulos/alertas/TelaAlertas'
 import { TelaEstudos } from './modulos/estudos/TelaEstudos'
 import { VigiaPomodoro } from './modulos/estudos/pomodoro'
+import { cofre, limparMarcados } from './modulos/estudos/materiais/cofre'
 import { TelaFinancas } from './modulos/financas/TelaFinancas'
 import { TelaJogador } from './modulos/jogador/TelaJogador'
 import { TelaTarefas } from './modulos/tarefas/TelaTarefas'
@@ -126,6 +127,14 @@ function Rotas() {
   useEffect(() => {
     despachar({ tipo: 'tarefas/esvaziarLixeira', antesDe: new Date(agora().getTime() - DIAS_NA_LIXEIRA * 86_400_000).toISOString() })
   }, [despachar])
+
+  // Arquivos de materiais apagados (o Desfazer já passou) saem do navegador na abertura seguinte. Só no uso normal:
+  // a demonstração não tem os materiais de verdade e não pode mexer no que está guardado.
+  const idsMateriais = useRef(new Set<string>())
+  idsMateriais.current = new Set((estado.estudos.materiais ?? []).map((m) => m.id))
+  useEffect(() => {
+    if (persistenciaAtiva()) void limparMarcados(cofre(), idsMateriais.current).catch(() => {})
+  }, [])
 
   // No computador o assistente é a gaveta: a rota #/assistente abre a gaveta sobre o Hoje.
   useEffect(() => {

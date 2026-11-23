@@ -17,6 +17,7 @@
 import type { EstadoAgenda, Evento } from './agenda'
 import type { Alteracao, Decisao, Mensagem, OpcaoDecisao, Proposta } from './assistente'
 import type { EstadoEstudos, Materia, Pomodoro, Revisao, SessaoEstudo } from './estudos'
+import type { Material } from './materiais'
 import type { Envelope, EstadoFinancas, Lancamento } from './financas'
 import { adiantarRelogio, agora, partidaPara, usarRelogioReal } from './formato'
 import type { Atributo, CriterioMissao, EstadoJogador, Missao, MissaoFechada, SemanaJogador } from './jogador'
@@ -212,6 +213,23 @@ const revisao = objeto<Revisao>({
   concluidaEm: opc(texto),
   feitas: lista(objeto<Revisao['feitas'][number]>({ intervalo: INTERVALOS, data: texto, feitaEm: texto })),
 })
+const material = objeto<Material>({
+  id: texto,
+  nome: texto,
+  mime: texto,
+  tamanho: numero,
+  enviadoEm: texto,
+  criadoEm: opc(texto),
+  materiaId: opc(texto),
+  dataAula: opc(texto),
+  tipo: um('slides', 'lista', 'prova', 'anotacao', 'quadro', 'leitura', 'outro'),
+  assunto: opc(texto),
+  notas: opc(texto),
+  favorito: opc(logico),
+  trecho: opc(texto),
+  sugestaoIA: opc(objeto<NonNullable<Material['sugestaoIA']>>({ materiaId: texto, assunto: opc(texto) })),
+  exemplo: opc(logico),
+})
 const pomodoro = objeto<Pomodoro>({
   sessaoId: texto,
   materiaId: texto,
@@ -322,6 +340,7 @@ const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
     foco: anulavel(objeto<NonNullable<EstadoEstudos['foco']>>({ materiaId: texto, assunto: opc(texto) })),
     pomodoro: anulavel(pomodoro),
     som: logico,
+    materiais: opc(lista(material)),
   },
   jogador: {
     xpBase: numero,

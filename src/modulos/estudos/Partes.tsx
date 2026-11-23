@@ -175,16 +175,34 @@ export function FilaDepois({ itens }: { itens: ItemDepois[] }) {
 
 // ---------------------------------------------------------------- matérias, revisões e provas
 
-export function ListaMaterias({ materias, rodape }: { materias: { id: string; nome: string; feitoMin: number; metaMin: number }[]; rodape?: ReactNode }) {
+interface PropsListaMaterias {
+  materias: { id: string; nome: string; feitoMin: number; metaMin: number }[]
+  /** Quantos materiais cada matéria tem (aba Materiais). */
+  materiais?: Map<string, number>
+  aoVerMateriais?: (materiaId: string) => void
+  rodape?: ReactNode
+}
+
+export function ListaMaterias({ materias, materiais, aoVerMateriais, rodape }: PropsListaMaterias) {
   return (
     <section className="estudos__secao" aria-labelledby="secao-materias">
       <Secao id="secao-materias" titulo="Matérias" contagem={String(materias.length)} />
       <ul className="estudos__materias">
-        {materias.map((m) => (
-          <li key={m.id}>
-            <ProgressoBarra rotulo={m.nome} valor={m.feitoMin} maximo={m.metaMin} fracao={`${horas(m.feitoMin)} de ${horas(m.metaMin)}`} />
-          </li>
-        ))}
+        {materias.map((m) => {
+          const n = materiais?.get(m.id) ?? 0
+          return (
+            <li key={m.id} className="estudos__materia">
+              <ProgressoBarra rotulo={m.nome} valor={m.feitoMin} maximo={m.metaMin} fracao={`${horas(m.feitoMin)} de ${horas(m.metaMin)}`} />
+              {n > 0 && aoVerMateriais && (
+                <button type="button" className="estudos__ver-materiais t-corpo-pequeno" onClick={() => aoVerMateriais(m.id)}>
+                  <Icone nome="anexo" tamanho={16} />
+                  {n === 1 ? '1 material' : `${n} materiais`}
+                  <span className="visualmente-oculto"> de {m.nome}</span>
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {rodape}
     </section>
