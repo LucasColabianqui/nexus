@@ -6,7 +6,9 @@ import { Prioridade, Tag } from '../../componentes/Etiquetas'
 import { Elo, LinhaLista, Secao } from '../../componentes/Lista'
 import { Icone } from '../../componentes/Icone'
 import { Sobreposicao } from '../../componentes/Sobreposicao'
-import { adicionarDias, diaDaSemana, diasEntre } from '../../dados/formato'
+import { ocupados, sobrepoe } from '../../assistente/tempo'
+import { adicionarDias, agora, diaDaSemana, diasEntre, horaMin, paraHhmm, paraMinutos } from '../../dados/formato'
+import { useLoja, type Estado } from '../../dados/loja'
 import type { EtapaTarefa, Tarefa } from '../../dados/tarefas'
 import { diaCurto, eloDe, etiquetaDoPrazo, ETAPAS, NOME_ETAPA, previsaoDeEntrega, quandoDe, textoDaPrevisao, type Previsao } from './dados'
 import { Menu, type GrupoMenu } from './Menu'
@@ -191,14 +193,21 @@ interface PropsReagendar {
   hoje: string
   celular?: boolean
   aoFechar: () => void
-  aoReagendar: (t: Tarefa, para: string | undefined) => void
+  aoReagendar: (t: Tarefa, para: string | undefined, horario?: { hora?: string; duracaoMin?: number }) => void
 }
 
-/** Reagendar: hoje, amanhã, a próxima sexta, a segunda que vem, outra data ou sem prazo. Modal no computador, folha no celular. */
+/**
+ * Reagendar: hoje, amanhã, a próxima sexta, a segunda que vem, outra data ou sem prazo; e, se quiser, a hora e a
+ * duração. Com hora, avisa (sem impedir) se bate com um compromisso ou outra tarefa do dia, ou se já passou.
+ * Só mudar a hora mantém o dia. Modal no computador, folha no celular.
+ */
 export function DialogoReagendar({ tarefa, hoje, celular, aoFechar, aoReagendar }: PropsReagendar) {
   const [escolha, setEscolha] = useState<string>()
   const [data, setData] = useState('')
   const [erro, setErro] = useState<string>()
+  const [hora, setHora] = useState<string>()
+  const [duracaoTexto, setDuracaoTexto] = useState<string>()
+  const { estado } = useLoja()
   const amanha = adicionarDias(hoje, 1)
   const opcoes = [
     { valor: hoje, rotulo: 'Hoje' },
@@ -211,15 +220,29 @@ export function DialogoReagendar({ tarefa, hoje, celular, aoFechar, aoReagendar 
     setEscolha(undefined)
     setData('')
     setErro(undefined)
+    setHora(undefined)
+    setDuracaoTexto(undefined)
     aoFechar()
   }
+
+  // Os campos começam com o que a tarefa já tem.
+  const horaAtual = hora ?? tarefa?.hora ?? ''
+  const duracaoAtual = duracaoTexto ?? (tarefa?.duracaoMin ? String(tarefa.duracaoMin) : '')
+  const duracaoMin = duracaoAtual.trim() ? Number(duracaoAtual.replace(',', '.')) : 0
+  const mudouHorario = !!tarefa && (horaAtual !== (tarefa.hora ?? '') || duracaoAtual !== (tarefa.duracaoMin ? String(tarefa.duracaoMin) : ''))
+  /** O dia que vale: o escolhido, ou o de agora (quando só a hora ou a duração mudou). */
+  const diaEscolhido = escolha === 'sem' ? undefined : escolha === 'outra' ? data || undefined : escolha ?? tarefa?.prazo
+  const aviso = tarefa && diaEscolhido && horaAtual ? avisoDoHorario(estado, tarefa, diaEscolhido, horaAtual, duracaoMin || tarefa.duracaoMin || 30, hoje) : undefined
 
   const enviar = (ev: FormEvent) => {
     ev.preventDefault()
     if (!tarefa) return
-    if (!escolha) return setErro('Escolha o novo prazo.')
+    if (!escolha && !mudouHorario) return setErro('Escolha o novo prazo ou mude a hora.')
     if (escolha === 'outra' && !data) return setErro('Escolha a data no campo acima.')
-    aoReagendar(tarefa, escolha === 'sem' ? undefined : escolha === 'outra' ? data : escolha)
+    if (!escolha && !tarefa.prazo) return setErro('Para marcar a hora, escolha também o dia.')
+    if (duracaoAtual.trim() && (!Number.isFinite(duracaoMin) || duracaoMin < 5 || duracaoMin > 720)) return setErro('A duração vai de 5 a 720 minutos.')
+    const para = escolha === 'sem' ? undefined : escolha === 'outra' ? data : (escolha ?? tarefa.prazo)
+    aoReagendar(tarefa, para, { hora: horaAtual, duracaoMin: duracaoAtual.trim() ? Math.round(duracaoMin) : 0 })
     fechar()
   }
 
@@ -256,6 +279,39 @@ export function DialogoReagendar({ tarefa, hoje, celular, aoFechar, aoReagendar 
             {escolha === 'outra' && <CampoTexto rotulo="Data" tipo="date" valor={data} aoMudar={setData} min={hoje} />}
             {tarefa.prazo && <Radio nome="reagendar" valor="sem" atual={escolha} aoEscolher={setEscolha} rotulo="Sem prazo" />}
           </fieldset>
+          {escolha !== 'sem' && (
+            <div className="tarefas-reagendar__horario">
+              <CampoTexto
+                rotulo="Hora (opcional)"
+                tipo="time"
+                valor={horaAtual}
+                aoMudar={(v) => {
+                  setHora(v)
+                  setErro(undefined)
+                }}
+                step={300}
+              />
+              <CampoTexto
+                rotulo="Duração (min)"
+                tipo="number"
+                valor={duracaoAtual}
+                aoMudar={(v) => {
+                  setDuracaoTexto(v)
+                  setErro(undefined)
+                }}
+                min={5}
+                max={720}
+                step={5}
+                inputMode="numeric"
+              />
+            </div>
+          )}
+          {aviso && (
+            <p className="tarefas-reagendar__aviso t-corpo-pequeno" role="status">
+              <Icone nome="alerta" tamanho={16} />
+              {aviso}
+            </p>
+          )}
           {erro && (
             <p className="tarefas-reagendar__erro t-corpo-pequeno" role="alert">
               <Icone nome="erro" tamanho={16} />
@@ -274,4 +330,17 @@ export function DialogoReagendar({ tarefa, hoje, celular, aoFechar, aoReagendar 
       )}
     </Sobreposicao>
   )
+}
+
+/**
+ * O que avisar sobre um horário escolhido à mão: já passou (hoje) ou bate com um compromisso ou outra tarefa do dia.
+ * Só avisa: a pessoa pode marcar mesmo assim (ex.: estudar durante uma aula online).
+ */
+export function avisoDoHorario(e: Estado, t: Tarefa, dia: string, hora: string, duracao: number, hoje: string): string | undefined {
+  const ini = paraMinutos(hora)
+  const fim = ini + duracao
+  if (dia === hoje && ini < paraMinutos(horaMin(agora()))) return `Esse horário já passou hoje (agora são ${horaMin(agora())}).`
+  const choque = ocupados(e, dia, agora(), new Set([t.id])).find((o) => o.origem !== 'agora' && sobrepoe(o, { ini, fim }))
+  if (!choque) return undefined
+  return `Bate com “${choque.titulo}” (${paraHhmm(choque.ini)}–${paraHhmm(choque.fim)}). Dá para marcar assim mesmo.`
 }

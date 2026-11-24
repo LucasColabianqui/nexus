@@ -69,10 +69,11 @@ export function useAcoesTarefas() {
   )
 
   const reagendar = useCallback(
-    (t: Tarefa, para: string | undefined): string => {
+    (t: Tarefa, para: string | undefined, horario: { hora?: string; duracaoMin?: number } = {}): string => {
       const hoje = isoData(agora())
-      const msg = para ? `“${t.titulo}” reagendada para ${para === hoje ? 'hoje' : dataMedia(para).toLowerCase()}.` : `“${t.titulo}” ficou sem prazo.`
-      aplicar([{ tipo: 'tarefas/reagendar', id: t.id, para, hoje }], msg)
+      const dia = para === hoje ? 'hoje' : para ? dataMedia(para).toLowerCase() : ''
+      const msg = para ? `“${t.titulo}” reagendada para ${dia}${horario.hora ? ` às ${horario.hora}` : ''}.` : `“${t.titulo}” ficou sem prazo.`
+      aplicar([{ tipo: 'tarefas/reagendar', id: t.id, para, hoje, ...horario }], msg)
       return msg
     },
     [aplicar],

@@ -101,7 +101,11 @@ export type AcaoTarefas =
    * Para outro dia (ou sem prazo, `para` ausente): sai do Hoje; se era a tarefa do agora, volta a pendente e
    * a próxima da ordem do Hoje assume o cartão, pausada (como no concluir).
    */
-  | { tipo: 'tarefas/reagendar'; id: string; para?: string; hoje: string }
+  /**
+   * Novo prazo (sem `para`: sem prazo). `hora` e `duracaoMin` são opcionais: ausentes, ficam como estavam; `hora: ''`
+   * tira a hora. Mudar a hora desliga a tarefa do evento a que estava presa.
+   */
+  | { tipo: 'tarefas/reagendar'; id: string; para?: string; hoje: string; hora?: string; duracaoMin?: number }
   | { tipo: 'tarefas/ordenarHoje'; ids: string[]; motivos?: Record<string, string> }
   | { tipo: 'tarefas/alternarSubtarefa'; id: string; subId: string }
   /**
@@ -264,13 +268,22 @@ function reduzirItens(s: EstadoTarefas, a: Acao): EstadoTarefas {
     case 'tarefas/reagendar': {
       const alvo = s.itens.find((t) => t.id === a.id)
       if (!alvo) return s
+      // A hora e a duração, quando vieram (sem prazo não há hora).
+      const horario: Partial<Tarefa> = {}
+      if (a.hora !== undefined || !a.para) {
+        const hora = a.para ? a.hora || undefined : undefined
+        horario.hora = hora
+        if (hora !== alvo.hora) horario.eventoId = undefined
+      }
+      if (a.duracaoMin !== undefined) horario.duracaoMin = a.duracaoMin > 0 ? a.duracaoMin : undefined
       if (a.para && a.para === a.hoje) {
         const fim = Math.max(0, ...s.itens.filter((t) => t.paraHoje && !t.removidaEm && t.id !== a.id).map((t) => t.ordemHoje ?? 0))
-        return { itens: atualizarItem(s.itens, a.id, { ...marcaDeAtraso(alvo, a.para, a.hoje), prazo: a.para, paraHoje: true, ordemHoje: alvo.paraHoje ? alvo.ordemHoje : fim + 1 }) }
+        return { itens: atualizarItem(s.itens, a.id, { ...marcaDeAtraso(alvo, a.para, a.hoje), ...horario, prazo: a.para, paraHoje: true, ordemHoje: alvo.paraHoje ? alvo.ordemHoje : fim + 1 }) }
       }
       const eraAgora = alvo.paraHoje && alvo.etapa === 'andamento'
       let itens = atualizarItem(s.itens, a.id, {
         ...marcaDeAtraso(alvo, a.para, a.hoje),
+        ...horario,
         prazo: a.para,
         paraHoje: false,
         ordemHoje: undefined,
