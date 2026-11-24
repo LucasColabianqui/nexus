@@ -137,6 +137,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   if (perguntaValores(n)) return responderValores(c, consultaDaPergunta(texto))
   if (/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(n)) return propostaDinheiro(c)
   if (pedeEvento(n)) return respostaEvento(c)
+  if (pedeReplanejar(n)) return replanejar(c, lerReplanejar(texto, c.hoje))
   if (/\bmont\w*\b.*\bdia\b|\bplanej\w*\b.*\b(dia|amanha|hoje|semana)\b|\borganiz\w*\b.*\bdia\b/.test(n)) {
     return montarDia(c, { amanha: /\bamanha\b/.test(n), completo: true })
   }
@@ -148,7 +149,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   }
   return so(
     c,
-    'Ainda não sei fazer isso por aqui. Posso montar o seu dia (“Monte meu dia”), listar o que você tem num dia com as horas (“o que tenho na segunda?”), planejar amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. Não mudei nada.',
+    'Ainda não sei fazer isso por aqui. Posso montar o seu dia (“Monte meu dia”), replanejar a semana (“reorganize minha semana”), listar o que você tem num dia com as horas (“o que tenho na segunda?”), planejar amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. Não mudei nada.',
   )
 }
 
@@ -178,6 +179,7 @@ export type Ferramenta =
   | { tipo: 'lancar'; receita: boolean; centavos: number; descricao: string; data: string }
   | { tipo: 'valores'; consulta: Consulta }
   | { tipo: 'evento'; titulo?: string; dia?: string; hora?: string }
+  | ({ tipo: 'replanejar' } & PedidoDeReplanejar)
 
 /**
  * A resposta para a ferramenta que a IA chamou. `original` é o que a pessoa escreveu: é o pedido que a proposta
@@ -202,6 +204,8 @@ export function responderFerramenta(e: Estado, f: Ferramenta, original: string, 
       return responderValores(c, f.consulta)
     case 'evento':
       return respostaEvento(c, f)
+    case 'replanejar':
+      return replanejar(c, f)
   }
 }
 
@@ -759,4 +763,166 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   // Num pedido de mover, a proposta é do dia para onde a tarefa vai ("Sua segunda ficou com…"), não de hoje.
   const base = { alteracoes, decisoes, dia: !completo && doPedido.length ? doPedido[0].dia : dia, resumo: '' }
   return comProposta(c, partes.join(' '), { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
+}
+
+// ---------------------------------------------------------------- replanejar (várias tarefas, vários dias)
+
+export interface PedidoDeReplanejar {
+  /** Primeiro e último dia do período ('YYYY-MM-DD'). */
+  de: string
+  ate: string
+  /**
+   * 'ajustar' (padrão): só o que precisa (atrasadas, sem horário, em conflito, dias acima do tempo livre).
+   * 'tudo': redistribui todas as tarefas abertas do período, do zero.
+   */
+  modo: 'ajustar' | 'tudo'
+  /** Tarefas que vão primeiro, na ordem (ids). */
+  prioridade?: string[]
+}
+
+const PESO_PRIORIDADE = { alta: 0, media: 1, baixa: 2 } as const
+
+/**
+ * Replanejar: encaixa várias tarefas em vários dias numa proposta só (com Confirmar e Desfazer, como o resto). A conta
+ * é toda do app: cada tarefa vai para o primeiro horário livre (08:00–22:00, sem bater com evento nem com outra
+ * tarefa) do primeiro dia do período em que ainda cabe no tempo livre (Configurações), na ordem: as que a pessoa pôs
+ * na frente, as atrasadas, a prioridade e o prazo. A tarefa do agora e as ligadas a um evento ficam onde estão. O que
+ * não couber em nenhum dia é dito ("não coube"), nunca encaixado à força.
+ */
+export function replanejar(c: Contexto, p: PedidoDeReplanejar): Resposta {
+  const { e, hoje, agora } = c
+  if (!e.config.assistente.lerAgendaTarefas) {
+    return so(c, 'Para replanejar eu preciso ler a sua agenda e as suas tarefas, e isso está desligado em Configurações > Assistente. Nada foi alterado.')
+  }
+  const de = p.de < hoje ? hoje : p.de
+  const ate = p.ate < de ? de : p.ate
+  const dias: string[] = []
+  for (let d = de; d <= ate && dias.length < 14; d = adicionarDias(d, 1)) dias.push(d)
+  const livre = e.config.livreMin
+  const dur = (t: Tarefa) => t.duracaoMin ?? BLOCO_MINIMO
+  const noPeriodo = (t: Tarefa) => {
+    const d = diaNaAgenda(t, hoje)
+    return !!d && d <= ate
+  }
+  const movivel = (t: Tarefa) => ativa(t) && t.etapa === 'pendente' && !t.eventoId && noPeriodo(t)
+
+  // 1. Quais tarefas entram.
+  const escolhidas = new Map<string, Tarefa>()
+  for (const t of e.tarefas.itens) {
+    if (!movivel(t)) continue
+    const d = diaNaAgenda(t, hoje)!
+    const atrasada = d < hoje || (!!t.prazo && t.prazo < hoje)
+    if (p.modo === 'tudo' || atrasada || !t.hora || conflitoDe(e, t, agora)) escolhidas.set(t.id, t)
+  }
+  if (p.modo === 'ajustar') {
+    // Dia acima do tempo livre: saem as de menor prioridade e mais tarde, até caber.
+    for (const d of dias) {
+      let sobra = planejado(e, d, hoje) - livre
+      if (sobra <= 0) continue
+      const doDia = e.tarefas.itens
+        .filter((t) => movivel(t) && diaNaAgenda(t, hoje) === d && !escolhidas.has(t.id))
+        .sort((a, b) => PESO_PRIORIDADE[b.prioridade ?? 'media'] - PESO_PRIORIDADE[a.prioridade ?? 'media'] || (b.hora ?? '').localeCompare(a.hora ?? ''))
+      for (const t of doDia) {
+        if (sobra <= 0) break
+        escolhidas.set(t.id, t)
+        sobra -= dur(t)
+      }
+    }
+  }
+  const frente = p.prioridade ?? []
+  const fila = [...escolhidas.values()].sort((a, b) => {
+    const fa = frente.indexOf(a.id)
+    const fb = frente.indexOf(b.id)
+    if (fa !== fb) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb)
+    const atrA = (a.prazo ?? '9999') < hoje ? 0 : 1
+    const atrB = (b.prazo ?? '9999') < hoje ? 0 : 1
+    return (
+      atrA - atrB ||
+      PESO_PRIORIDADE[a.prioridade ?? 'media'] - PESO_PRIORIDADE[b.prioridade ?? 'media'] ||
+      (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999') ||
+      dur(b) - dur(a)
+    )
+  })
+
+  // 2. Encaixar, uma por uma, no estado como ficaria (as próximas respeitam as anteriores).
+  let v = e
+  const alteracoes: Alteracao[] = []
+  const pendentes = new Set(fila.map((t) => t.id))
+  const fora: string[] = []
+  let cortadas = 0
+  /** Minutos já ocupados no dia, sem contar as tarefas que ainda vão ser encaixadas (o lugar delas está livre). */
+  const usado = (d: string) =>
+    planejado(v, d, hoje) - v.tarefas.itens.filter((t) => pendentes.has(t.id) && diaNaAgenda(t, hoje) === d).reduce((s, t) => s + (t.duracaoMin ?? 0), 0)
+  for (const t of fila) {
+    const atual = v.tarefas.itens.find((x) => x.id === t.id) ?? t
+    let lugar: { d: string; hora: string } | null = null
+    for (const d of dias) {
+      if (usado(d) + dur(t) > livre) continue
+      const ini = primeiroEncaixe(lacunas(v, d, agora, pendentes), dur(t))
+      if (ini === null) continue
+      lugar = { d, hora: hhmm(ini) }
+      break
+    }
+    pendentes.delete(t.id)
+    if (!lugar) {
+      fora.push(`“${t.titulo}”`)
+      continue
+    }
+    const deOnde = diaNaAgenda(atual, hoje)
+    if (deOnde === lugar.d && atual.hora === lugar.hora) continue
+    if (alteracoes.length >= MAXIMO_ALTERACOES) {
+      cortadas += 1
+      continue
+    }
+    const patch: Partial<Tarefa> = {
+      ...marcaDeAtraso(atual, lugar.d, hoje),
+      prazo: lugar.d,
+      hora: lugar.hora,
+      paraHoje: lugar.d === hoje,
+      ordemHoje: lugar.d === hoje ? proximaOrdem(v, lugar.hora) : undefined,
+    }
+    const alt = alterarTarefa(e, t.id, patch, 'movida', antesEDepois(deOnde, atual.hora, lugar.d, lugar.hora))
+    alteracoes.push({ ...alt, dias: [...new Set([deOnde, lugar.d].filter((x): x is string => !!x))] })
+    v = reduzir(v, alt.acao)
+  }
+
+  // 3. A resposta.
+  const periodo = dias.length === 1 ? noDia(de) : `de ${nomeDoDia(de)} (${dataCurta(de)}) a ${nomeDoDia(ate)} (${dataCurta(ate)})`
+  const sinc = notaDaSincronizacao(e, 'Replanejei')
+  const foraTexto = fora.length ? `Não coube no tempo livre: ${juntar(fora)}.` : ''
+  if (!alteracoes.length) {
+    const ok = escolhidas.size ? 'não achei como melhorar sem passar do tempo livre' : 'está tudo em ordem: sem atrasadas, sem conflitos e dentro do tempo livre'
+    return so(c, [`Li sua agenda e as tarefas ${periodo}: ${ok}. Não há nada para mudar.`, foraTexto, sinc].filter(Boolean).join(' '))
+  }
+  const lidos = [...new Set(alteracoes.flatMap((a) => a.dias ?? []))].sort()
+  const partes = [`Li sua agenda e as tarefas de ${juntar(nomesDosDias(lidos))}.`]
+  if (sinc) partes.push(sinc)
+  partes.push(`Proponho ${plural(alteracoes.length, 'mudança', 'mudanças')} ${periodo}, cada uma no primeiro horário livre que cabe no seu tempo do dia.`)
+  if (foraTexto) partes.push(foraTexto)
+  if (cortadas) partes.push(`Deixei ${plural(cortadas, 'mudança', 'mudanças')} para uma próxima proposta: no máximo ${MAXIMO_ALTERACOES} por vez.`)
+  const base = { alteracoes, decisoes: [], dia: lidos[0] ?? de, resumo: '' }
+  return comProposta(c, partes.join(' '), { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
+}
+
+/** Pedido de replanejar no modo simples: "replaneje minha semana", "refaça minhas tarefas", "reorganize as atrasadas". */
+export function pedeReplanejar(n: string): boolean {
+  return (
+    /\b(replanej\w*|reorganiz\w*|refa(ca|z|zer|zendo)|redistribu\w*|reagend\w*|reprogram\w*)\b.*\b(tarefas|semana|tudo|todas|atrasad\w*|dias|agenda)\b/.test(n) ||
+    /\b(organiz\w*|planej\w*|distribu\w*)\b.*\b(semana|todas as tarefas|minhas tarefas|tarefas atrasadas|as atrasadas)\b/.test(n)
+  )
+}
+
+/** O período e o modo ditos no pedido ("amanhã", "a semana", "até sexta", "tudo"). */
+export function lerReplanejar(texto: string, hoje: string): PedidoDeReplanejar {
+  const n = normalizar(texto)
+  const tudo = /\b(tudo|todas|do zero|refa(ca|z|zer)|redistribu\w*)\b/.test(n) && !/\batrasad/.test(n)
+  const modo = tudo ? 'tudo' : 'ajustar'
+  if (/\bamanha\b/.test(n) && !/\bsemana\b/.test(n)) {
+    const d = adicionarDias(hoje, 1)
+    return { de: d, ate: d, modo }
+  }
+  if (/\bhoje\b/.test(n) && !/\bsemana\b/.test(n)) return { de: hoje, ate: hoje, modo }
+  const i = n.indexOf(' ate ')
+  const ate = i >= 0 ? lerDia(n.slice(i), hoje) : undefined
+  return { de: hoje, ate: ate && ate >= hoje ? ate : adicionarDias(hoje, 6), modo }
 }

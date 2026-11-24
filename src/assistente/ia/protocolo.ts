@@ -25,7 +25,7 @@ export interface PedidoIa {
   agora: string
 }
 
-export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento'
+export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'replanejar' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento'
 
 export type RespostaIa =
   | { tipo: 'texto'; texto: string }
@@ -54,7 +54,7 @@ export const FERRAMENTAS = [
     function: {
       name: 'montar_dia',
       description:
-        'Monta ou reorganiza o plano de hoje ou de amanhã (tarefas e blocos entre os compromissos). Use para "monte meu dia", "organiza meu dia", "planeja amanhã". Mudanças ditas no mesmo pedido ("a reunião passou para quinta") entram junto: o app lê o pedido inteiro. Só monta hoje ou amanhã: para outro dia, responda em texto que por enquanto só monta hoje e amanhã.',
+        'Monta ou reorganiza o plano de hoje ou de amanhã (tarefas e blocos entre os compromissos). Use para "monte meu dia", "organiza meu dia", "planeja amanhã". Mudanças ditas no mesmo pedido ("a reunião passou para quinta") entram junto: o app lê o pedido inteiro. Só monta hoje ou amanhã: para outro dia ou vários dias, use replanejar.',
       parameters: {
         type: 'object',
         properties: { dia: { type: 'string', enum: ['hoje', 'amanha'], description: 'Qual dia montar.' } },
@@ -115,6 +115,27 @@ export const FERRAMENTAS = [
   {
     type: 'function',
     function: {
+      name: 'replanejar',
+      description:
+        'Reorganiza VÁRIAS tarefas em VÁRIOS dias numa proposta só: o app acha os horários livres, respeita o tempo livre de cada dia e mostra tudo para a pessoa confirmar. Use para "refaça minhas tarefas", "reorganize minha semana", "reagende as atrasadas", "distribua tudo até sexta". Para UMA tarefa, use mover_tarefa; para só hoje ou amanhã no jeito de sempre, montar_dia.',
+      parameters: {
+        type: 'object',
+        properties: {
+          de: { type: 'string', description: 'Primeiro dia do período, AAAA-MM-DD (padrão: hoje).' },
+          ate: { type: 'string', description: 'Último dia do período, AAAA-MM-DD (padrão: 6 dias depois do primeiro; no máximo 14 dias).' },
+          modo: {
+            type: 'string',
+            enum: ['ajustar', 'tudo'],
+            description: '"ajustar" (padrão): só o que precisa (atrasadas, sem horário, em conflito, dias cheios demais). "tudo": redistribui todas as tarefas abertas do período, quando a pessoa pede para refazer tudo.',
+          },
+          prioridade: { type: 'array', items: { type: 'string' }, description: 'Títulos exatos (como no contexto) das tarefas que a pessoa quer primeiro, na ordem. Só se ela disse.' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'pedido_de_evento',
       description: 'A pessoa pediu para criar, mudar ou apagar um evento ou compromisso na agenda (Google Calendar ou não). O app explica que o Google é só leitura e oferece uma tarefa.',
       parameters: {
@@ -142,7 +163,7 @@ export function instrucoes(p: Pick<PedidoIa, 'nome' | 'agora' | 'contexto'>): st
     '3. Perguntas de valores em dinheiro (gastos, receitas, saldo) deste mês, do mês passado, de hoje, de ontem ou da semana: chame consultar_financas. Outros períodos: diga que só sabe esses.',
     '4. O Google Calendar é só leitura. Pedidos de criar, mudar ou apagar eventos: chame pedido_de_evento.',
     '5. Para mover uma tarefa, use o título exatamente como está no contexto e a data em AAAA-MM-DD.',
-    '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, registrar gastos e responder sobre a agenda, as tarefas e os estudos.',
+    '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, replanejar vários dias, registrar gastos e responder sobre a agenda, as tarefas e os estudos.',
     '7. Para listar o que a pessoa tem num dia ou contar as horas, copie o "Plano de cada dia" do contexto: uma atividade por linha, com horário e duração, e as contas do fim. Não some de novo nem invente. Aqui a lista pode passar de 3 frases.',
     '8. O contexto mostra os dados como estão agora, já com as propostas que a pessoa aceitou ("Pronto: apliquei…" na conversa quer dizer que a mudança foi feita). Não diga que algo ainda não foi feito se o contexto mostra que foi.',
     '',

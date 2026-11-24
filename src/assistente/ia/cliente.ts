@@ -9,7 +9,7 @@ import { adicionarDias, dataCurta, dataLonga, diasEntre, dinheiro, duracao, hora
 import type { Estado } from '../../dados/loja'
 import { moduloLigado } from '../../dados/pequenas'
 import { categoriaDaPergunta, lerDia, lerHora, normalizar } from '../entender'
-import { PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
+import { lerReplanejar, PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
 import { nomeDoDia, planoDoDia, textoDoPlano } from '../tempo'
 import { CONTEXTO_MAX, HISTORICO_MAX, PEDIDO_MAX, ROTA_ESTADO_IA, ROTA_IA, type ErroIa, type EstadoIa, type Fala, type PedidoIa, type RespostaIa } from './protocolo'
 
@@ -267,6 +267,23 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
       }
       // A hora também: se a pessoa disse ("às 20"), vale a dela.
       return { tipo: 'mover', tarefaId: iguais[0].id, dia, hora: lerHora(original) ?? horaValida(a.hora) }
+    }
+    case 'replanejar': {
+      const de = diaIso(a.de) ?? hoje
+      const ate = diaIso(a.ate) ?? adicionarDias(de < hoje ? hoje : de, 6)
+      const titulos = Array.isArray(a.prioridade) ? a.prioridade.map((x) => comparavel(texto(x, 200))).filter(Boolean) : []
+      const abertas = e.tarefas.itens.filter((t) => !t.removidaEm && t.etapa !== 'concluida')
+      const prioridade = titulos.map((ti) => abertas.find((t) => comparavel(t.titulo) === ti)?.id).filter((x): x is string => !!x)
+      // O período dito na frase vale mais que o palpite da IA ("até sexta", "amanhã").
+      const dito = original ? lerReplanejar(original, hoje) : undefined
+      const temPeriodo = !!original && /\b(amanha|hoje|ate|semana)\b/.test(normalizar(original))
+      return {
+        tipo: 'replanejar',
+        de: temPeriodo && dito ? dito.de : de < hoje ? hoje : de,
+        ate: temPeriodo && dito ? dito.ate : ate,
+        modo: a.modo === 'tudo' ? 'tudo' : 'ajustar',
+        prioridade,
+      }
     }
     case 'registrar_lancamento': {
       const valor = typeof a.valor === 'number' ? a.valor : Number(texto(a.valor, 20).replace(',', '.'))
