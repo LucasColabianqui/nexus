@@ -8,6 +8,8 @@
 
 /* A conversa fica alinhada embaixo: o margin-top automático empurra a lista quando sobra espaço e ainda deixa rolar. */
 .conversa__rolagem {
+  /* Posicionada: o que é absoluto lá dentro (textos só para leitor de tela, rádios ocultos) fica preso na rolagem e não estica a página. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;

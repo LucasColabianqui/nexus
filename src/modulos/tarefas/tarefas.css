@@ -101,6 +101,8 @@
  * próxima coluna como pista. O respiro de 4 px em volta não deixa a rolagem cortar o anel de foco.
  */
 .kanban__quadro {
+  /* Posicionado: textos só para leitor de tela (absolutos) ficam presos na rolagem e não esticam a página. */
+  position: relative;
   display: grid;
   grid-auto-columns: minmax(240px, 304px);
   grid-auto-flow: column;

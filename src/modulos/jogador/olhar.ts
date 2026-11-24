@@ -16,8 +16,16 @@ export function olharPara(el: Element | null) {
 
 export const alvoDoOlhar = () => alvo
 
-/** Pede ao Nó uma pequena reação de alegria (ex.: o ponteiro passou por uma missão feita). */
+let ultimaReacao = 0
+
+/**
+ * Pede ao Nó uma pequena reação de alegria (ex.: o ponteiro passou por uma missão feita). No máximo uma a cada 1,5 s:
+ * passar o mouse por várias missões feitas não faz ele pular e fechar os olhos sem parar.
+ */
 export function alegrarONo() {
+  const agora = Date.now()
+  if (agora - ultimaReacao < 1500) return
+  ultimaReacao = agora
   reacao++
 }
 export const reacoesPedidas = () => reacao

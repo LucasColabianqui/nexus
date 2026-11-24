@@ -491,3 +491,177 @@
 .moldura--celular .grade__dia-inteiro-item {
   min-height: var(--tamanho-linha-celular);
 }
+
+/*
+ * Agenda/Bloco no hover: o bloco curto cresce e vira um cartão com tudo o que esconde. O cartão nasce do tamanho do
+ * bloco (clip-path do tamanho dele, --bloco-l × --bloco-a) e se abre com mola até o tamanho inteiro; as linhas sobem
+ * em fila. Abre para a esquerda ou para cima quando não cabe (data-abre-x/y, calculados no Bloco). Só com mouse.
+ */
+.bloco-mais {
+  display: none;
+}
+@media (hover: hover) {
+  .grade__item--mais:hover,
+  .grade__item--mais:has(:focus-visible) {
+    z-index: 5;
+  }
+  .bloco-mais {
+    position: absolute;
+    z-index: 1;
+    top: var(--bloco-topo, 0px);
+    left: 0;
+    display: block;
+    width: max(var(--bloco-l, 100%), 248px);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.16)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.08));
+    transition:
+      opacity 140ms ease-in 120ms,
+      visibility 0s linear 260ms;
+  }
+  .grade__item--mais[data-abre-x='esquerda'] .bloco-mais {
+    right: 0;
+    left: auto;
+  }
+  .grade__item--mais[data-abre-y='cima'] .bloco-mais {
+    top: auto;
+    bottom: calc(100% - var(--bloco-topo, 0px) - var(--bloco-a, 100%));
+  }
+
+  .bloco-mais__cartao {
+    /* Fechado: só o retângulo do bloco aparece (do canto de onde ele cresce). */
+    --fecha-t: 0px;
+    --fecha-r: calc(100% - var(--bloco-l, 100%));
+    --fecha-b: calc(100% - var(--bloco-a, 100%));
+    --fecha-e: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-8) var(--espaco-12) var(--espaco-12);
+    border: var(--traco-fino) solid var(--borda-forte);
+    border-radius: var(--raio-md);
+    background: var(--fundo-superficie);
+    color: var(--texto-1);
+    text-align: left;
+    clip-path: inset(var(--fecha-t) var(--fecha-r) var(--fecha-b) var(--fecha-e) round var(--raio-sm));
+    transition: clip-path 220ms var(--mov-saida, ease-out);
+  }
+  .grade__item--mais[data-abre-x='esquerda'] .bloco-mais__cartao {
+    --fecha-r: 0px;
+    --fecha-e: calc(100% - var(--bloco-l, 100%));
+  }
+  .grade__item--mais[data-abre-y='cima'] .bloco-mais__cartao {
+    --fecha-t: calc(100% - var(--bloco-a, 100%));
+    --fecha-b: 0px;
+  }
+  .bloco--tarefa .bloco-mais__cartao {
+    background: var(--fundo-app);
+  }
+  .bloco--proposta .bloco-mais__cartao {
+    border-style: dashed;
+    background: var(--fundo-app);
+  }
+
+  /* As linhas do cartão: escondidas embaixo, sobem em fila quando ele abre. */
+  .bloco-mais__cartao > * {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 120ms ease-out,
+      translate 120ms ease-out;
+  }
+
+  /* Aberto (hover com um respiro de 120 ms, para não piscar ao passar o mouse pela grade; ou foco do teclado). */
+  .grade__item--mais:hover .bloco-mais,
+  .grade__item--mais:has(:focus-visible) .bloco-mais {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      opacity 90ms ease-out 120ms,
+      visibility 0s linear 120ms;
+  }
+  .grade__item--mais:hover .bloco-mais__cartao,
+  .grade__item--mais:has(:focus-visible) .bloco-mais__cartao {
+    clip-path: inset(0 0 0 0 round var(--raio-md));
+    transition: clip-path 460ms var(--mov-mola, ease-out) 120ms;
+  }
+  .grade__item--mais:hover .bloco-mais__cartao > *,
+  .grade__item--mais:has(:focus-visible) .bloco-mais__cartao > * {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 240ms var(--mov-saida, ease-out) var(--atraso, 200ms),
+      translate 320ms var(--mov-mola, ease-out) var(--atraso, 200ms);
+  }
+  .bloco-mais__cartao > :nth-child(1) {
+    --atraso: 180ms;
+  }
+  .bloco-mais__cartao > :nth-child(2) {
+    --atraso: 220ms;
+  }
+  .bloco-mais__cartao > :nth-child(3) {
+    --atraso: 260ms;
+  }
+  .bloco-mais__cartao > :nth-child(4) {
+    --atraso: 300ms;
+  }
+  .bloco-mais__cartao > :nth-child(n + 5) {
+    --atraso: 340ms;
+  }
+  /* O nó da tarefa chega com um estalo, por último. */
+  .grade__item--mais:hover .bloco-mais__titulo .no {
+    animation: bloco-mais-estalo 420ms var(--mov-mola, ease-out) 300ms backwards;
+  }
+}
+@keyframes bloco-mais-estalo {
+  from {
+    scale: 0.4;
+  }
+}
+
+.bloco-mais__tipo,
+.bloco-mais__horario,
+.bloco-mais__detalhe {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.bloco-mais__tipo,
+.bloco-mais__detalhe,
+.bloco-mais__dica {
+  color: var(--texto-3);
+}
+.bloco-mais__tipo > .icone,
+.bloco-mais__detalhe > .icone,
+.bloco-mais__horario > .icone {
+  flex: none;
+  color: var(--texto-3);
+}
+.bloco-mais__horario {
+  color: var(--texto-1);
+}
+.bloco-mais__duracao {
+  margin-left: auto;
+  padding: 0 var(--espaco-8);
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-2);
+}
+.bloco-mais__titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-4);
+  overflow-wrap: anywhere;
+}
+.bloco-mais__titulo .no {
+  flex: none;
+  margin: 2px 0 0;
+}
+.bloco-mais__dica {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-8);
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+}

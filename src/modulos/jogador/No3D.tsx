@@ -72,7 +72,7 @@ interface Mola {
   x: number
   v: number
 }
-function molar(m: Mola, alvo: number, dt: number, rigidez = 38, atrito = 7) {
+function molar(m: Mola, alvo: number, dt: number, rigidez = 38, atrito = 9) {
   m.v += (alvo - m.x) * rigidez * dt
   m.v *= Math.exp(-atrito * dt)
   m.x += m.v * dt
@@ -158,9 +158,12 @@ function Estouro({ cor, disparo, forca }: { cor: string; disparo: number; forca:
 }
 
 const ponteiro = new Vector3()
+/** Para onde olhar neste quadro, antes de suavizar. */
+const alvoBruto = new Vector3()
 
 function Cena({ progresso, nivel, xpTotal, cores, parado }: Omit<Props, 'tamanho'> & { cores: Cores; parado: boolean }) {
   const gl = useThree((s) => s.gl)
+  const relogio = useThree((s) => s.clock)
   const corpo = useRef<Group>(null)
   const olhos = useRef<Group>(null)
   const olhoE = useRef<Mesh>(null)
@@ -181,6 +184,12 @@ function Cena({ progresso, nivel, xpTotal, cores, parado }: Omit<Props, 'tamanho
   const voltas = useRef(0)
   const feliz = useRef(0)
   const curioso = useRef(false)
+  /** Quando o ponteiro saiu do Nó: a curiosidade só acaba depois de um respiro (passar rápido não faz ele pulsar). */
+  const saiuEm = useRef<number | null>(null)
+  /** O último ponto real para onde olhar (o ponteiro ou o que a interface apontou): fica valendo até mudar. */
+  const ultimoAlvo = useRef(new Vector3())
+  /** O olhar suavizado: vira de um ponto a outro sem saltos, por mais que o alvo pule. */
+  const olhar = useRef(new Vector3())
   const proximaPiscada = useRef(2)
   const ultimoMovimento = useRef(0)
   const ultimoPonteiro = useRef({ x: 0, y: 0 })
@@ -239,21 +248,32 @@ function Cena({ progresso, nivel, xpTotal, cores, parado }: Omit<Props, 'tamanho
     }
     if (parado || !corpo.current) return
 
+    // Saiu do Nó há mais de 0,25 s: deixa de ficar curioso.
+    if (saiuEm.current !== null && t - saiuEm.current > 0.25) {
+      curioso.current = false
+      saiuEm.current = null
+    }
+
     // Para onde olhar: o que a interface aponta, senão o ponteiro; parado há 3 s, olha em volta sozinho.
+    // Sem nada novo, continua olhando para o último ponto (antes, ao sair de uma missão, ele saltava para o "olhar em
+    // volta" e voltava no item seguinte: o Nó virava de um lado a outro e parecia piscar ao mexer o mouse).
     const p = estado.pointer
     if (Math.abs(p.x - ultimoPonteiro.current.x) > 0.001 || Math.abs(p.y - ultimoPonteiro.current.y) > 0.001) {
       ultimoMovimento.current = t
       ultimoPonteiro.current = { x: p.x, y: p.y }
+      ultimoAlvo.current.set(MathUtils.clamp(p.x, -1.5, 1.5), MathUtils.clamp(p.y, -1.5, 1.5), 0)
     }
     const alvoUi = alvoDoOlhar()
     if (alvoUi) {
       const r = gl.domElement.getBoundingClientRect()
-      ponteiro.set(MathUtils.clamp(((alvoUi.x - r.left) / r.width) * 2 - 1, -2.5, 2.5) * 0.6, MathUtils.clamp(-(((alvoUi.y - r.top) / r.height) * 2 - 1), -2.5, 2.5) * 0.6, 0)
-    } else if (t - ultimoMovimento.current > 3) {
-      ponteiro.set(Math.sin(t * 0.45) * 0.7, Math.cos(t * 0.31) * 0.35, 0)
-    } else {
-      ponteiro.set(MathUtils.clamp(p.x, -1.5, 1.5), MathUtils.clamp(p.y, -1.5, 1.5), 0)
+      ultimoMovimento.current = t
+      ultimoAlvo.current.set(MathUtils.clamp(((alvoUi.x - r.left) / r.width) * 2 - 1, -2.5, 2.5) * 0.6, MathUtils.clamp(-(((alvoUi.y - r.top) / r.height) * 2 - 1), -2.5, 2.5) * 0.6, 0)
     }
+    if (t - ultimoMovimento.current > 3) alvoBruto.set(Math.sin(t * 0.45) * 0.7, Math.cos(t * 0.31) * 0.35, 0)
+    else alvoBruto.copy(ultimoAlvo.current)
+    // O olhar anda até o alvo com amortecimento: troca de alvo vira uma virada suave, nunca um salto.
+    olhar.current.set(MathUtils.damp(olhar.current.x, alvoBruto.x, 5, dt), MathUtils.damp(olhar.current.y, alvoBruto.y, 5, dt), 0)
+    ponteiro.copy(olhar.current)
 
     // Pulinho de vez em quando, quando ninguém mexe nele.
     proximoPulinho.current -= dt
@@ -270,7 +290,7 @@ function Cena({ progresso, nivel, xpTotal, cores, parado }: Omit<Props, 'tamanho
 
     molar(giroX.current, -ponteiro.y * 0.4, dt)
     molar(giroY.current, ponteiro.x * 0.5, dt)
-    molar(escala.current, curioso.current ? 1.07 : 1, dt, 120, 12)
+    molar(escala.current, curioso.current ? 1.07 : 1, dt, 120, 18)
     voltas.current = MathUtils.damp(voltas.current, 0, 3.2, dt)
     corpo.current.rotation.x = giroX.current.x
     corpo.current.rotation.y = giroY.current.x + voltas.current
@@ -324,18 +344,29 @@ function Cena({ progresso, nivel, xpTotal, cores, parado }: Omit<Props, 'tamanho
       <directionalLight position={[2.5, 3, 4]} intensity={2.2} />
       <directionalLight position={[-3, -1, 2]} intensity={0.6} />
 
-      <group
-        ref={corpo}
-        onClick={tocar}
-        onPointerOver={() => {
-          curioso.current = true
-          document.body.style.cursor = 'pointer'
-        }}
-        onPointerOut={() => {
-          curioso.current = false
-          document.body.style.cursor = ''
-        }}
-      >
+      <group ref={corpo}>
+        {/*
+         * A área de toque: um disco invisível do tamanho do Nó inteiro. Com o hover nos próprios traços, o ponteiro
+         * "saía" a cada vão entre o anel, o centro e o traço, e o Nó crescia e encolhia sem parar.
+         */}
+        <mesh
+          position={[0, 0, 0.5]}
+          onClick={tocar}
+          onPointerOver={(ev) => {
+            ev.stopPropagation()
+            curioso.current = true
+            saiuEm.current = null
+            document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={(ev) => {
+            ev.stopPropagation()
+            saiuEm.current = relogio.elapsedTime
+            document.body.style.cursor = ''
+          }}
+        >
+          <circleGeometry args={[1.45, 48]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+        </mesh>
         {/* O traço da marca, dos dois lados do anel. */}
         {tracos.map((c, i) => (
           <mesh key={i}>
