@@ -8,7 +8,7 @@ import { resumoDoMes, usoDosEnvelopes } from '../../dados/financas'
 import { adicionarDias, dataCurta, dataLonga, diasEntre, dinheiro, duracao, horaMin, isoData, momento } from '../../dados/formato'
 import type { Estado } from '../../dados/loja'
 import { moduloLigado } from '../../dados/pequenas'
-import { categoriaDaPergunta, normalizar } from '../entender'
+import { categoriaDaPergunta, lerDia, lerHora, normalizar } from '../entender'
 import { PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
 import { nomeDoDia, planoDoDia, textoDoPlano } from '../tempo'
 import { CONTEXTO_MAX, HISTORICO_MAX, PEDIDO_MAX, ROTA_ESTADO_IA, ROTA_IA, type ErroIa, type EstadoIa, type Fala, type PedidoIa, type RespostaIa } from './protocolo'
@@ -19,6 +19,9 @@ const MAX_TAREFAS = 30
 const MAX_EVENTOS = 40
 /** Quantos dias à frente a agenda vai no contexto. */
 const DIAS_DE_AGENDA = 7
+
+/** 'hoje', 'amanhã' ou nada, para o calendário do contexto. */
+const i0 = (d: string, hoje: string) => (d === hoje ? 'hoje:' : d === adicionarDias(hoje, 1) ? 'amanhã:' : '-')
 
 function linhaDoDia(dia: string, hoje: string): string {
   const d = diasEntre(hoje, dia)
@@ -56,6 +59,14 @@ export function contextoParaIa(e: Estado, agora: Date): string {
     if (feitasHoje.length) partes.push(`Concluídas hoje: ${feitasHoje.map((t) => t.titulo).join('; ')}.`)
     partes.push(`Tempo livre planejável por dia: ${duracao(e.config.livreMin)}.`)
   }
+
+  // O calendário dos próximos 14 dias, com o dia da semana já calculado: a IA usa estas datas em vez de contar sozinha.
+  partes.push(
+    'Calendário (use estas datas AAAA-MM-DD; "segunda" é a próxima segunda desta lista, ou hoje se hoje for segunda):',
+    Array.from({ length: 14 }, (_, i) => adicionarDias(hoje, i))
+      .map((d) => `${i0(d, hoje)} ${nomeDoDia(d)} ${d}`)
+      .join('; '),
+  )
 
   // O plano de cada dia já somado pelo app (a mesma conta da tela Hoje): a IA copia daqui em vez de somar sozinha.
   if (permite.lerAgendaTarefas && (ligado('tarefas') || ligado('agenda'))) {
@@ -205,14 +216,47 @@ const comparavel = (s: string) => normalizar(s).replace(/\s+/g, ' ').trim()
  * resposta já é uma frase do app (tarefa não achada ou repetida); `undefined` se os argumentos não servem (aí o
  * pedido original vai para o planejador, como no modo simples).
  */
-export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferramenta' }>, e: Estado, hoje: string): Ferramenta | { texto: string } | undefined {
+/**
+ * O dia dito pela pessoa: na frase de agora ou, se ela não disse ("na parte da noite"), nas duas falas anteriores
+ * dela ("deixe na segunda"). A IA às vezes erra a conta do dia da semana ("segunda" virava sexta): quando a pessoa
+ * disse o dia, vale o que ela disse, calculado pelo app.
+ */
+const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+
+/** "4 de janeiro" (o mês por extenso): no ano de hoje, ou no seguinte se já passou. */
+function diaComMes(texto: string, hoje: string): string | undefined {
+  const m = normalizar(texto).match(/\b(\d{1,2}) de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/)
+  if (!m) return undefined
+  const dd = Number(m[1])
+  const mm = MESES.indexOf(m[2]) + 1
+  if (dd < 1 || dd > 31) return undefined
+  let ano = Number(hoje.slice(0, 4))
+  const d = (a: number) => `${a}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
+  if (d(ano) < hoje) ano += 1
+  return d(ano)
+}
+
+export function diaDito(original: string, e: Estado, hoje: string): string | undefined {
+  const agora = diaComMes(original, hoje) ?? lerDia(original, hoje)
+  if (agora) return agora
+  const falas = e.assistente.conversa.filter((m) => m.autor === 'voce' && m.texto?.trim())
+  // A última fala é a de agora (quando já está na conversa): ela já foi lida acima.
+  const anteriores = falas.at(-1)?.texto === original ? falas.slice(-3, -1) : falas.slice(-2)
+  for (const m of [...anteriores].reverse()) {
+    const d = diaComMes(m.texto!, hoje) ?? lerDia(m.texto!, hoje)
+    if (d) return d
+  }
+  return undefined
+}
+
+export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferramenta' }>, e: Estado, hoje: string, original = ''): Ferramenta | { texto: string } | undefined {
   const a = r.argumentos
   switch (r.nome) {
     case 'montar_dia':
       return { tipo: 'montarDia', amanha: a.dia === 'amanha' }
     case 'mover_tarefa': {
       const titulo = texto(a.tarefa, 200)
-      const dia = diaIso(a.dia)
+      const dia = diaDito(original, e, hoje) ?? diaIso(a.dia)
       if (!titulo || !dia || dia < hoje) return undefined
       // A tarefa pelo título exato (sem acento e maiúsculas), entre as abertas: nunca por palavras parecidas.
       const iguais = e.tarefas.itens.filter((t) => !t.removidaEm && t.etapa !== 'concluida' && comparavel(t.titulo) === comparavel(titulo))
@@ -221,7 +265,8 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
         const prazos = iguais.map((t) => (t.prazo ? `prazo ${dataCurta(t.prazo)}${t.hora ? ` às ${t.hora}` : ''}` : 'sem prazo'))
         return { texto: `Achei ${iguais.length} tarefas chamadas “${iguais[0].titulo}” (${prazos.join('; ')}). Qual delas você quer mudar? Não mudei nada.` }
       }
-      return { tipo: 'mover', tarefaId: iguais[0].id, dia, hora: horaValida(a.hora) }
+      // A hora também: se a pessoa disse ("às 20"), vale a dela.
+      return { tipo: 'mover', tarefaId: iguais[0].id, dia, hora: lerHora(original) ?? horaValida(a.hora) }
     }
     case 'registrar_lancamento': {
       const valor = typeof a.valor === 'number' ? a.valor : Number(texto(a.valor, 20).replace(',', '.'))
@@ -243,8 +288,8 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
       return { tipo: 'valores', consulta: { tipo, periodo, cat, termo: cat ? undefined : termo || undefined } }
     }
     case 'pedido_de_evento': {
-      const dia = diaIso(a.dia)
-      return { tipo: 'evento', titulo: texto(a.titulo, 80) || undefined, dia: dia && dia >= hoje ? dia : undefined, hora: horaValida(a.hora) }
+      const dia = diaDito(original, e, hoje) ?? diaIso(a.dia)
+      return { tipo: 'evento', titulo: texto(a.titulo, 80) || undefined, dia: dia && dia >= hoje ? dia : undefined, hora: lerHora(original) ?? horaValida(a.hora) }
     }
   }
 }
@@ -268,7 +313,7 @@ export function semMarcacao(t: string): string {
 export function traduzirResposta(r: RespostaIa, e: Estado, original: string, agora: Date, base: string): Resposta {
   const mensagem = (t: string): Resposta => ({ mensagens: [{ id: `${base}-m1`, autor: 'assistente', tipo: 'texto', texto: t, em: momento(agora) }] })
   if (r.tipo === 'texto') return mensagem(semMarcacao(r.texto))
-  const f = ferramentaDoPlanejador(r, e, isoData(agora))
+  const f = ferramentaDoPlanejador(r, e, isoData(agora), original)
   if (!f) return responder(e, original, agora, base)
   if ('texto' in f) return mensagem(f.texto)
   return responderFerramenta(e, f, original, agora, base)

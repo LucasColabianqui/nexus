@@ -15,7 +15,7 @@
 import { alteracoesEfetivas, type Alteracao, type Decisao, type Mensagem, type OpcaoDecisao, type Proposta, type TipoMensagem } from '../dados/assistente'
 import { alterarTarefa, criarTarefa } from '../dados/alteracoes'
 import type { Evento } from '../dados/agenda'
-import { adicionarDias, dataCurta, diasEntre, dinheiro, duracao, horaMin, isoData, momento, novoId, paraMinutos } from '../dados/formato'
+import { adicionarDias, dataCurta, diaAbrev, diasEntre, dinheiro, duracao, horaMin, isoData, momento, novoId, paraMinutos } from '../dados/formato'
 import { envelopeDaCategoria, resumoDoMes, type Lancamento } from '../dados/financas'
 import { reduzir, type Estado } from '../dados/loja'
 import { marcaDeAtraso, type Tarefa } from '../dados/tarefas'
@@ -551,6 +551,21 @@ function provas(e: Estado, dia: string): { evento: Evento; materia: string }[] {
 }
 
 /** `jaDitos`: as mudanças já entendidas (pela IA); sem elas, saem do texto do pedido. */
+/** 'Seg 23/11 08:00' (com a data): quando dois dias diferentes têm o mesmo nome, só o nome confunde. */
+const quandoComData = (dia: string, hora?: string) => `${diaAbrev(dia, true)} ${dataCurta(dia)}${hora ? ` ${hora}` : ''}`
+
+/** O "de → para" de uma tarefa movida; com a data quando os dois dias têm o mesmo nome ("Seg 23/11 → Seg 30/11"). */
+function antesEDepois(deDia: string | undefined, deHora: string | undefined, paraDia: string, paraHora: string | undefined) {
+  if (deDia && deDia !== paraDia && diaAbrev(deDia) === diaAbrev(paraDia)) return { antes: quandoComData(deDia, deHora), depois: quandoComData(paraDia, paraHora) }
+  return { antes: quando(deDia, deHora), depois: quando(paraDia, paraHora) }
+}
+
+/** Os nomes dos dias lidos; dois com o mesmo nome levam a data ("segunda (23/11) e segunda (30/11)"). */
+function nomesDosDias(dias: string[]): string[] {
+  const repetidos = new Set(dias.map(nomeDoDia).filter((n, i, xs) => xs.indexOf(n) !== i))
+  return dias.map((d) => (repetidos.has(nomeDoDia(d)) ? `${nomeDoDia(d)} (${dataCurta(d)})` : nomeDoDia(d)))
+}
+
 function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; completo: boolean }, jaDitos?: Movimento[]): Resposta {
   const { e, hoje, agora } = c
   if (!e.config.assistente.lerAgendaTarefas) {
@@ -563,7 +578,8 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   const alteracoes: Alteracao[] = []
   const decisoes: Decisao[] = []
   const tocadas = new Set<string>()
-  const diasLidos = new Set([dia])
+  // Num pedido de mover, os dias lidos são os da tarefa (de onde sai e para onde vai), não o de hoje.
+  const diasLidos = new Set(completo ? [dia] : [])
   const diasMudados = new Set<string>()
   const explicacoes: string[] = []
   const fora: string[] = []
@@ -590,7 +606,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
     const deOnde = diaNaAgenda(t, hoje)
     if (tocadas.has(t.id) || (deOnde === m.dia && t.hora === m.hora)) continue
     const patch: Partial<Tarefa> = { ...marcaDeAtraso(t, m.dia, hoje), prazo: m.dia, hora: m.hora, paraHoje: m.dia === hoje, ordemHoje: m.dia === hoje ? (t.ordemHoje ?? proximaOrdem(v)) : undefined, eventoId: m.evento?.id }
-    if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(deOnde, t.hora), depois: quando(m.dia, m.hora) }), deOnde, m.dia)) continue
+    if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', antesEDepois(deOnde, t.hora, m.dia, m.hora)), deOnde, m.dia)) continue
     tocadas.add(t.id)
     if (m.motivo === 'google' && m.evento) {
       explicacoes.push(`No Google Calendar, “${m.evento.titulo}” está ${noDia(m.dia)} às ${m.evento.inicio}; proponho levar “${t.titulo}” para lá.`)
@@ -640,7 +656,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
         if (ini === null) continue
         const hora = hhmm(ini)
         const patch: Partial<Tarefa> = { ...marcaDeAtraso(t, dia, hoje), prazo: dia, hora, paraHoje: dia === hoje, ordemHoje: dia === hoje ? proximaOrdem(v, hora) : undefined }
-        if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', { antes: quando(t.prazo, t.hora), depois: quando(dia, hora) }), t.prazo, dia)) continue
+        if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', antesEDepois(t.prazo, t.hora, dia, hora)), t.prazo, dia)) continue
         tocadas.add(t.id)
         if (choque) explicacoes.push(`${maiuscula(noDia(t.prazo!))}, “${t.titulo}” batia com “${choque.titulo}”; trouxe para ${dia === hoje ? 'hoje' : nomeDoDia(dia)} às ${hora}.`)
       }
@@ -684,12 +700,28 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
 
   // 5. Conflitos de horário nos dias que a proposta organiza: viram decisões. Os horários das opções de uma
   //    decisão ficam reservados para as próximas do mesmo dia (nenhuma combinação de escolhas se sobrepõe).
-  for (const d of [...new Set([dia, ...diasMudados])].sort()) {
+  //    Num pedido de mover (não é "montar o dia"), só os conflitos que a própria mudança cria, no dia para onde ela vai:
+  //    um choque antigo de outro dia não entra numa proposta que não fala dele.
+  const movidas = new Set(tocadas)
+  /** A tarefa bate com uma das que este pedido moveu para o dia `d`? */
+  const bateComMovida = (t: Tarefa, d: string) => {
+    const i = intervaloDaTarefa(t)
+    return (
+      !!i &&
+      [...movidas].some((id) => {
+        const m = v.tarefas.itens.find((x) => x.id === id)
+        const j = m && diaNaAgenda(m, hoje) === d ? intervaloDaTarefa(m) : null
+        return !!j && sobrepoe(i, j)
+      })
+    )
+  }
+  const diasDosConflitos = completo ? [...new Set([dia, ...diasMudados])] : [...diasMudados]
+  for (const d of diasDosConflitos.sort()) {
     const reservas: Intervalo[] = []
     const comHora = v.tarefas.itens.filter((t) => ativa(t) && diaNaAgenda(t, hoje) === d && t.hora && !tocadas.has(t.id)).sort((a, b) => a.hora!.localeCompare(b.hora!))
     for (const t of comHora) {
       const bloqueio = conflitoDe(v, t, agora)
-      if (!bloqueio) continue
+      if (!bloqueio || (!completo && !bateComMovida(t, d))) continue
       tocadas.add(t.id)
       diasLidos.add(d)
       if (cheia()) {
@@ -706,7 +738,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
     }
   }
 
-  const lidos = juntar([...diasLidos].sort().map(nomeDoDia))
+  const lidos = juntar(nomesDosDias([...diasLidos].sort()))
   const sinc = notaDaSincronizacao(e, 'Montei')
   if (!alteracoes.length && !decisoes.length) {
     const plano = planoDoDia(e, dia, hoje)
@@ -724,6 +756,7 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   partes.push(...explicacoes, proponho)
   if (fora.length) partes.push(`Ficou de fora: ${juntar(fora)}.`)
   if (cortadas) partes.push(`Deixei ${plural(cortadas, 'mudança', 'mudanças')} para uma próxima proposta: no máximo ${MAXIMO_ALTERACOES} por vez.`)
-  const base = { alteracoes, decisoes, dia, resumo: '' }
+  // Num pedido de mover, a proposta é do dia para onde a tarefa vai ("Sua segunda ficou com…"), não de hoje.
+  const base = { alteracoes, decisoes, dia: !completo && doPedido.length ? doPedido[0].dia : dia, resumo: '' }
   return comProposta(c, partes.join(' '), { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
 }

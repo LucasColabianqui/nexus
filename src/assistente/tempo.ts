@@ -216,6 +216,11 @@ export function planoDoDia(e: Estado, dia: string, hoje: string): PlanoDoDia {
 
 /** "5h20 planejadas" ou, com algo já feito, "5h20 planejadas (1h45 feitas, faltam 3h35)". */
 export function frasePlanejado(p: PlanoDoDia): string {
+  // Sem nenhuma duração marcada, "0 min planejadas" não diz nada: diz quantas tarefas são.
+  if (!p.tarefasMin) {
+    const n = p.itens.filter((i) => i.tipo === 'tarefa' && !i.feita).length
+    return n ? `${n === 1 ? '1 tarefa' : `${n} tarefas`} sem duração marcada` : 'nada planejado'
+  }
   const total = `${duracao(p.tarefasMin)} planejadas`
   return p.feitasMin ? `${total} (${duracao(p.feitasMin)} feitas, ${p.faltaMin ? `faltam ${duracao(p.faltaMin)}` : 'nada falta'})` : total
 }
