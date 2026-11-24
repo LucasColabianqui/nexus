@@ -189,3 +189,16 @@ export function reduzirAssistente(s: EstadoAssistente, a: Acao): EstadoAssistent
 }
 
 export const assistenteInicial = (): EstadoAssistente => ({ conversa: [], propostas: [], numero: 13, pensando: false })
+
+/**
+ * A proposta que está esperando a pessoa agora: aberta (ou com erro ao aplicar) e da última conversa, sem nenhuma
+ * mensagem dela depois. Uma proposta antiga, esquecida mais acima, não conta: a pessoa já seguiu em frente.
+ * (Com ela, o Primário da tela é o Confirmar da gaveta, e o Concluir do Hoje fica Secundário.)
+ */
+export function propostaEsperando(s: EstadoAssistente): Proposta | undefined {
+  const ultimaFala = s.conversa.map((m) => m.autor).lastIndexOf('voce')
+  const cartao = [...s.conversa].reverse().find((m) => m.tipo === 'proposta' && m.propostaId)
+  if (!cartao || s.conversa.indexOf(cartao) < ultimaFala) return undefined
+  const p = s.propostas.find((x) => x.id === cartao.propostaId)
+  return p && (p.estado === 'aberta' || p.estado === 'erro') ? p : undefined
+}

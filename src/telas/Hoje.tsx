@@ -7,6 +7,7 @@ import { AgendaDoDia, HabitosDoDia, ResumoAssistente } from '../componentes/Pain
 import { CartaoAgora, LinhaTarefa, TarefasFeitas } from '../componentes/Tarefa'
 import { estalo, sairAntes, useFlip } from '../componentes/movimento'
 import type { Acao } from '../dados/acoes'
+import { propostaEsperando } from '../dados/assistente'
 import { contarNaoLidos } from '../dados/alertas'
 import { adicionarDias, dataLonga, dataMedia, duracao, horaMin, momento, novoId } from '../dados/formato'
 import { useLoja } from '../dados/loja'
@@ -177,7 +178,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
               tarefa={naLista(tAgora, hoje)}
               restanteSeg={restanteSeg}
               pausado={pausado}
-              concluirSecundario={!celular && estado.ui.assistenteAberto && estado.assistente.propostas.some((p) => p.estado === 'aberta' || p.estado === 'erro')}
+              concluirSecundario={!celular && estado.ui.assistenteAberto && !!propostaEsperando(estado.assistente)}
               aoConcluir={() => concluir(tAgora)}
               aoPausarOuRetomar={() => despachar({ tipo: pausado ? 'tarefas/retomar' : 'tarefas/pausar', id: tAgora.id, em })}
               aoAdiar={() => adiarAgora(tAgora)}
