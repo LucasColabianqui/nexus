@@ -32,6 +32,10 @@
 .aviso > .botao-icone {
   flex: none;
 }
+/* A ação fica no meio da altura do aviso (com título e descrição, ela não sobe para a linha do título). */
+.aviso > .botao {
+  align-self: center;
+}
 
 .aviso--info {
   background: var(--estado-info-sutil);
