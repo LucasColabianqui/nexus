@@ -95,8 +95,15 @@ export function resumoDoDia(e: Estado, agora: Date): string {
   const { pendentes, feitas, doDia, planejadoMin, faltaMin, hoje } = lerHoje(e, agora)
   const livre = e.config.livreMin
   if (doDia.length === 0) {
-    const n = e.agenda.eventos.filter((ev) => ev.data === hoje).length
-    return `Nada planejado ainda. Você tem ${n} ${n === 1 ? 'compromisso' : 'compromissos'} e cerca de ${duracao(livre)} livres; posso montar o dia com as tarefas da semana.`
+    // Conta só os compromissos que ainda vêm (como o card Agenda ao lado): os que já passaram não são "você tem".
+    const comHora = e.agenda.eventos.filter((ev) => ev.data === hoje && !ev.diaInteiro)
+    const n = comHora.filter((ev) => instante(ev.data, ev.fim) > agora.getTime()).length
+    const compromissos = n
+      ? `Você ainda tem ${n} ${n === 1 ? 'compromisso' : 'compromissos'} hoje`
+      : comHora.length
+        ? 'Os compromissos de hoje já passaram'
+        : 'Você não tem compromissos hoje'
+    return `Nada planejado ainda. ${compromissos} e cerca de ${duracao(livre)} livres; posso montar o dia com as tarefas da semana.`
   }
   if (feitas.length === doDia.length) return `Você fechou as ${doDia.length} tarefas de ${dataCurta(hoje)}. Quer que eu monte o dia de amanhã?`
   const atrasada = pendentes.find((t) => t.prazo && diasEntre(t.prazo, hoje) > 0)

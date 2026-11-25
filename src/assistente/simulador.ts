@@ -745,6 +745,11 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
   const lidos = juntar(nomesDosDias([...diasLidos].sort()))
   const sinc = notaDaSincronizacao(e, 'Montei')
   if (!alteracoes.length && !decisoes.length) {
+    // Sem nenhuma tarefa aberta (ex.: logo depois de "Começar do zero"), não há o que montar: diz isso, em vez de
+    // "o seu dia já está montado (0 min de 6h)", e mostra o caminho.
+    if (!e.tarefas.itens.some(ativa)) {
+      return so(c, `Você ainda não tem tarefas abertas para eu encaixar. Capture o que precisa fazer (no + ou em “Capturar tarefa”) e eu monto o dia em volta da sua agenda.${sinc ? ` ${sinc}` : ''}`)
+    }
     const plano = planoDoDia(e, dia, hoje)
     const quanto = `${duracao(plano.tarefasMin)} de ${duracao(livre)}${plano.feitasMin ? `, faltam ${duracao(plano.faltaMin)}` : ''}`
     const extra = fora.length ? ` Ficou de fora: ${juntar(fora)}.` : ''
