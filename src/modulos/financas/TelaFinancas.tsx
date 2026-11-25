@@ -126,6 +126,15 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
     )
   }
 
+  /** Tira o lançamento aberto no formulário; o Desfazer devolve ele igual (mesmo id). */
+  function excluir() {
+    const atual = formulario?.inicial
+    if (!atual) return
+    fecharFormulario()
+    despachar({ tipo: 'financas/excluir', id: atual.id })
+    avisar(`Lançamento excluído: ${atual.descricao}.`, { tipo: 'financas/lancar', lancamento: atual })
+  }
+
   const abrir = (l: Lancamento) => {
     lembrarQuemAbriu()
     setFormulario({ inicial: l, tipo: l.valorCentavos > 0 ? 'receita' : 'gasto' })
@@ -226,6 +235,7 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
             plataforma={plataforma}
             aoSalvar={salvar}
             aoCancelar={fecharFormulario}
+            aoExcluir={excluir}
           />
         </Sobreposicao>
       )}

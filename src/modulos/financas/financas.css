@@ -226,6 +226,18 @@ button.fin-lista__linha:hover {
 .fin-acoes--celular > .botao {
   flex: 1;
 }
+/* Excluir: à esquerda, longe do Salvar, em vermelho. No celular, embaixo, a linha inteira. */
+.fin-acoes__excluir {
+  margin-right: auto;
+  color: var(--estado-perigo);
+}
+.fin-acoes--celular {
+  flex-wrap: wrap;
+}
+.fin-acoes--celular > .fin-acoes__excluir {
+  flex-basis: 100%;
+  order: 3;
+}
 
 /* ------------------------------------------------------------------ Vitrine */
 

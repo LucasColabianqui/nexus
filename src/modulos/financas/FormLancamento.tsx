@@ -40,6 +40,8 @@ interface Props {
   plataforma: Plataforma
   aoSalvar: (d: DadosLancamento) => void
   aoCancelar: () => void
+  /** Só na edição: tira o lançamento (o toast traz o Desfazer). */
+  aoExcluir?: () => void
 }
 
 const envelopeDoNome = (envelopes: Envelope[], nome?: string) => (nome ? envelopes.find((e) => e.nome.toLowerCase() === nome.toLowerCase()) : undefined)
@@ -48,7 +50,7 @@ const envelopeDoNome = (envelopes: Envelope[], nome?: string) => (nome ? envelop
  * Novo lançamento e edição: tipo (Gasto ou Receita), valor, descrição, categoria, envelope (só gasto) e data.
  * Categoria e envelope se sugerem pela descrição ("mercado" → Alimentação, envelope Mercado) até a pessoa escolher.
  */
-export function FormLancamento({ inicial, tipoInicial = 'gasto', envelopes, categorias = [], hoje, plataforma, aoSalvar, aoCancelar }: Props) {
+export function FormLancamento({ inicial, tipoInicial = 'gasto', envelopes, categorias = [], hoje, plataforma, aoSalvar, aoCancelar, aoExcluir }: Props) {
   const id = useId()
   const [tipo, setTipo] = useState<TipoLancamento>(inicial ? (inicial.valorCentavos > 0 ? 'receita' : 'gasto') : tipoInicial)
   const [valor, setValor] = useState(inicial ? formatarValor(inicial.valorCentavos) : '')
@@ -114,6 +116,13 @@ export function FormLancamento({ inicial, tipoInicial = 'gasto', envelopes, cate
       Cancelar
     </Botao>
   )
+  // Lançado errado: dá para tirar daqui mesmo, sem confirmação (o toast tem Desfazer).
+  const excluirBotao =
+    inicial && aoExcluir ? (
+      <Botao key="excluir" tipo="texto" icone="lixeira" className="fin-acoes__excluir" onClick={aoExcluir}>
+        Excluir lançamento
+      </Botao>
+    ) : null
 
   return (
     <form className={`fin-form${celular ? ' fin-form--celular' : ''}`} onSubmit={salvar} noValidate aria-describedby={inicial ? `${id}-origem` : undefined}>
@@ -190,7 +199,7 @@ export function FormLancamento({ inicial, tipoInicial = 'gasto', envelopes, cate
           {ORIGEM[inicial.origem]}
         </p>
       )}
-      <div className={`fin-acoes${celular ? ' fin-acoes--celular' : ''}`}>{celular ? [salvarBotao, cancelarBotao] : [cancelarBotao, salvarBotao]}</div>
+      <div className={`fin-acoes${celular ? ' fin-acoes--celular' : ''}`}>{celular ? [salvarBotao, cancelarBotao, excluirBotao] : [excluirBotao, cancelarBotao, salvarBotao]}</div>
     </form>
   )
 }

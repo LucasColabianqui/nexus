@@ -246,6 +246,26 @@ describe('Finanças · lançamento à mão', () => {
     await user.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(atual.financas.lancamentos.find((l) => l.id === 'l-uber')).toMatchObject({ valorCentavos: -1890, envelopeId: 'env-transporte' })
   })
+
+  it('lançado errado: "Excluir lançamento" na edição tira; Desfazer põe de volta igual', async () => {
+    const { user } = montar()
+    const uber = atual.financas.lancamentos.find((l) => l.id === 'l-uber')!
+    await user.click(screen.getByRole('button', { name: 'Editar Uber' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Editar lançamento' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Excluir lançamento' }))
+    expect(atual.financas.lancamentos.some((l) => l.id === 'l-uber')).toBe(false)
+    expect(screen.getByText('Lançamento excluído: Uber.')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(atual.financas.lancamentos.find((l) => l.id === 'l-uber')).toEqual(uber)
+  })
+
+  it('lançamento novo não tem Excluir', async () => {
+    const { user } = montar()
+    await user.click(screen.getAllByRole('button', { name: /Registrar gasto|Novo gasto|Novo lançamento/ })[0])
+    const dialogo = screen.getByRole('dialog')
+    expect(within(dialogo).queryByRole('button', { name: 'Excluir lançamento' })).toBeNull()
+  })
 })
 
 describe('Finanças · carregando', () => {
