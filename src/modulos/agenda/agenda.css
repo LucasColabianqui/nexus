@@ -538,6 +538,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--espaco-4);
+    min-height: var(--bloco-a, 0px);
     padding: var(--espaco-8) var(--espaco-12) var(--espaco-12);
     border: var(--traco-fino) solid var(--borda-forte);
     border-radius: var(--raio-md);
@@ -664,4 +665,146 @@
   margin-top: var(--espaco-4);
   padding-top: var(--espaco-8);
   border-top: var(--traco-fino) solid var(--borda-sutil);
+}
+
+/*
+ * Agenda/Bloco alto (≈ 2 h ou mais): a assinatura do Fio do Dia. Um fio desce do nó do começo ao nó do fim, com um
+ * tique a cada hora (a régua do tempo do evento); horários em mono, a duração numa pílula; um leve brilho cobre no
+ * topo. Proposta ainda não confirmada: fio e nós tracejados. No hover, o fio se acende em cobre.
+ */
+.bloco--alto .bloco__desenho {
+  position: relative;
+  gap: var(--espaco-2);
+  padding: var(--espaco-8) var(--espaco-8) var(--espaco-8) 26px;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 7%, transparent), transparent 56px),
+    var(--fundo-superficie);
+}
+.bloco--alto.bloco--tarefa .bloco__desenho,
+.bloco--alto.bloco--proposta .bloco__desenho {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 7%, transparent), transparent 56px),
+    var(--fundo-app);
+}
+.bloco--alto.bloco--evento:hover .bloco__desenho {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 10%, transparent), transparent 56px),
+    var(--fundo-superficie-2);
+}
+/* O fio: do centro do nó de cima ao centro do nó de baixo; os tiques ficam a cada hora a partir do começo. */
+.bloco__fio {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 5px;
+  width: 10px;
+  background:
+    linear-gradient(to right, transparent 4px, var(--borda-forte) 4px 6px, transparent 6px),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--px-hora, 52px) - 1.5px), var(--borda-forte) calc(var(--px-hora, 52px) - 1.5px) var(--px-hora, 52px));
+  transform-origin: top center;
+}
+.bloco--proposta .bloco__fio {
+  background:
+    repeating-linear-gradient(to bottom, var(--borda-forte) 0 4px, transparent 4px 8px) center / 2px 100% no-repeat;
+}
+.bloco__ponta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  margin-left: -23px;
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.bloco__ponta .no {
+  margin: 0 2px 0 1px;
+}
+.bloco__ponta--fim {
+  margin-top: auto;
+}
+.bloco__duracao {
+  overflow: hidden;
+  padding: 0 var(--espaco-8);
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-2);
+  text-overflow: ellipsis;
+}
+.bloco--alto .bloco__titulo {
+  margin-top: var(--espaco-4);
+}
+/* Estreito (semana em 768, ou lado a lado): a pílula da duração sai para a hora caber. */
+@container (max-width: 120px) {
+  .bloco__duracao {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* No hover: o fio acende em cobre e se desenha de cima para baixo; os nós ganham o anel cobre. */
+  .bloco--alto .bloco__fio::after {
+    content: '';
+    position: absolute;
+    inset: 0 4px;
+    border-radius: 1px;
+    background: var(--marca-acento);
+    scale: 1 0;
+    transform-origin: top center;
+    transition: scale 420ms var(--mov-saida, ease-out);
+  }
+  .bloco--alto:hover .bloco__fio::after,
+  .bloco--alto:focus-visible .bloco__fio::after {
+    scale: 1 1;
+  }
+  .bloco--alto .bloco__ponta .no {
+    transition:
+      border-color 240ms var(--mov-saida, ease-out),
+      scale 240ms var(--mov-mola, ease-out);
+  }
+  .bloco--alto:hover .bloco__ponta .no,
+  .bloco--alto:focus-visible .bloco__ponta .no {
+    border-color: var(--marca-acento);
+  }
+  .bloco--alto:hover .bloco__ponta:first-of-type .no {
+    scale: 1.2;
+  }
+  .bloco--alto:hover .bloco__ponta--fim .no {
+    scale: 1.2;
+    transition-delay: 0ms, 380ms;
+  }
+}
+
+/*
+ * No bloco alto, o cartão do hover não cobre o bloco (o fio acendendo fica à vista): ele sai de lado, a partir da
+ * borda do bloco, como uma aba que se abre. O respiro de 6 px é do próprio cartão (padding), para o mouse ir do bloco
+ * ao cartão sem perder o hover.
+ */
+@media (hover: hover) {
+  .grade__item--alto .bloco-mais {
+    left: 100%;
+    width: 254px;
+    padding-left: 6px;
+  }
+  .grade__item--alto[data-abre-x='esquerda'] .bloco-mais {
+    right: 100%;
+    left: auto;
+    padding-right: 6px;
+    padding-left: 0;
+  }
+  .grade__item--alto .bloco-mais__cartao {
+    --fecha-t: 0px;
+    --fecha-r: 100%;
+    --fecha-b: 0px;
+    --fecha-e: 0px;
+    min-height: 0;
+  }
+  .grade__item--alto[data-abre-x='esquerda'] .bloco-mais__cartao {
+    --fecha-r: 0px;
+    --fecha-e: 100%;
+  }
+  .grade__item--alto[data-abre-y='cima'] .bloco-mais__cartao {
+    --fecha-t: 0px;
+    --fecha-b: 0px;
+  }
 }

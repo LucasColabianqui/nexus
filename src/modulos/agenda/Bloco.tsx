@@ -12,11 +12,17 @@ interface Props {
   aoAbrir?: (item: ItemDaAgenda) => void
 }
 
+/** Altura (px) a partir da qual o bloco vira "alto": o fio com o nó do começo e o do fim (≈ 2 h na escala). */
+export const ALTURA_DO_ALTO = 96
+
 /** Linhas de título que cabem no desenho (cheio): o resto vai para o horário, a origem e o respiro. */
-function linhasDoTitulo(m: Medidas): number {
-  const livre = m.altura - 12 - (m.mostraHorario ? 18 : 0) - 16
-  return Math.max(1, Math.min(3, Math.floor(livre / 20)))
+function linhasDoTitulo(m: Medidas, alto: boolean): number {
+  const livre = m.altura - 12 - (alto ? 44 : m.mostraHorario ? 18 : 0) - 16
+  return Math.max(1, Math.min(alto ? 4 : 3, Math.floor(livre / 20)))
 }
+
+/** Estado dos nós do fio: proposta ainda não confirmada é tracejada (como no resto do app). */
+const noDoItem = (i: ItemDaAgenda) => (i.tipo === 'proposta' ? 'pendente' : 'proximo')
 
 /**
  * Agenda/Bloco. Evento (Google ou Nexus): superfície e borda sutil. Tarefa: fundo do app, borda forte e o nó.
@@ -69,7 +75,7 @@ function MaisDoBloco({ item }: { item: ItemDaAgenda }) {
 }
 
 /** Antes de abrir o cartão: o tamanho do bloco (de onde ele cresce) e o lado que tem espaço na grade. */
-function prepararMais(ev: PointerEvent<HTMLLIElement> | FocusEvent<HTMLLIElement>, m: Medidas) {
+function prepararMais(ev: PointerEvent<HTMLLIElement> | FocusEvent<HTMLLIElement>, m: Medidas, alto: boolean) {
   const li = ev.currentTarget
   const r = li.getBoundingClientRect()
   const caixa = li.closest('.grade__rolagem')?.getBoundingClientRect()
@@ -79,13 +85,16 @@ function prepararMais(ev: PointerEvent<HTMLLIElement> | FocusEvent<HTMLLIElement
   li.style.setProperty('--bloco-l', `${r.width}px`)
   li.style.setProperty('--bloco-a', `${m.altura}px`)
   li.style.setProperty('--bloco-topo', `${m.topo - m.alvoTopo}px`)
-  li.dataset.abreX = r.left + LARGURA_MAIS > direita ? 'esquerda' : 'direita'
+  // O bloco alto abre o cartão ao lado (a partir da borda direita); os outros, por cima, a partir da esquerda.
+  li.dataset.abreX = (alto ? r.right : r.left) + LARGURA_MAIS > direita ? 'esquerda' : 'direita'
   li.dataset.abreY = topoDesenho + ALTURA_MAIS > base && topoDesenho - ALTURA_MAIS > (caixa?.top ?? 0) ? 'cima' : 'baixo'
 }
 
 export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
-  // Bloco que esconde algo (uma linha só, ou sem a linha de horário) ganha o cartão do hover.
-  const temMais = m.modo === 'compacto' || !m.mostraHorario
+  // Todo bloco da grade ganha o cartão do hover: os curtos mostram o que escondem; os grandes, o título inteiro.
+  const temMais = true
+  // Bloco alto (≈ 2 h ou mais): a assinatura do Fio do Dia, um fio do começo ao fim com um nó em cada ponta.
+  const alto = m.modo === 'cheio' && m.altura >= ALTURA_DO_ALTO
   const origem = (
     <span className="bloco__origem t-legenda">
       <Icone nome={ICONE_ORIGEM[item.origem]} tamanho={16} />
@@ -100,20 +109,41 @@ export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
   )
   return (
     <li
-      className={`grade__item${temMais ? ' grade__item--mais' : ''}`}
+      className={`grade__item${temMais ? ' grade__item--mais' : ''}${alto ? ' grade__item--alto' : ''}`}
       style={{ top: m.alvoTopo, height: m.alvoAltura, ...estilo }}
-      onPointerEnter={temMais ? (ev) => prepararMais(ev, m) : undefined}
-      onFocus={temMais ? (ev) => prepararMais(ev, m) : undefined}
+      onPointerEnter={temMais ? (ev) => prepararMais(ev, m, alto) : undefined}
+      onFocus={temMais ? (ev) => prepararMais(ev, m, alto) : undefined}
     >
       <button
         type="button"
-        className={`bloco bloco--${item.tipo} bloco--${m.modo}${item.origem === 'nexus' ? ' bloco--nexus' : ''}`}
+        className={`bloco bloco--${item.tipo} bloco--${m.modo}${alto ? ' bloco--alto' : ''}${item.origem === 'nexus' ? ' bloco--nexus' : ''}`}
         aria-label={descricaoDoItem(item)}
         title={temMais ? undefined : `${item.titulo} · ${horarioDoItem(item)}`}
         onClick={() => aoAbrir?.(item)}
       >
         <span className="bloco__desenho" style={{ marginTop: m.topo - m.alvoTopo, height: m.altura }}>
-          {m.modo === 'cheio' && (
+          {alto && (
+            <>
+              {/* O fio do evento, com um tique a cada hora (uma régua do tempo); os nós marcam o começo e o fim. */}
+              <span className="bloco__fio" aria-hidden="true" />
+              <span className="bloco__ponta t-numero-p">
+                <No estado={noDoItem(item)} pequeno />
+                {paraHhmm(item.inicio)}
+              </span>
+              <span className="bloco__titulo t-rotulo">
+                <span className="bloco__texto" style={{ WebkitLineClamp: linhasDoTitulo(m, true) }}>
+                  {item.titulo}
+                </span>
+              </span>
+              {origem}
+              <span className="bloco__ponta bloco__ponta--fim t-numero-p">
+                <No estado={noDoItem(item)} pequeno />
+                {paraHhmm(item.fim)}
+                <span className="bloco__duracao">{duracao(item.fim - item.inicio)}</span>
+              </span>
+            </>
+          )}
+          {m.modo === 'cheio' && !alto && (
             <>
               {m.mostraHorario && (
                 <span className="bloco__horario t-numero-p">
@@ -123,7 +153,7 @@ export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
               )}
               <span className="bloco__titulo t-rotulo">
                 {item.tipo === 'tarefa' && <No estado="proximo" />}
-                <span className="bloco__texto" style={{ WebkitLineClamp: linhasDoTitulo(m) }}>
+                <span className="bloco__texto" style={{ WebkitLineClamp: linhasDoTitulo(m, false) }}>
                   {item.titulo}
                 </span>
               </span>
