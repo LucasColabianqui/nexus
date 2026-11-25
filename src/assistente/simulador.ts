@@ -137,6 +137,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   if (perguntaValores(n)) return responderValores(c, consultaDaPergunta(texto))
   if (/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(n)) return propostaDinheiro(c)
   if (pedeEvento(n)) return respostaEvento(c)
+  if (pedeEspacar(n)) return espacar(c, lerEspacar(texto, c.e, c.hoje))
   if (pedeReplanejar(n)) return replanejar(c, lerReplanejar(texto, c.hoje))
   if (/\bmont\w*\b.*\bdia\b|\bplanej\w*\b.*\b(dia|amanha|hoje|semana)\b|\borganiz\w*\b.*\bdia\b/.test(n)) {
     return montarDia(c, { amanha: /\bamanha\b/.test(n), completo: true })
@@ -180,6 +181,7 @@ export type Ferramenta =
   | { tipo: 'valores'; consulta: Consulta }
   | { tipo: 'evento'; titulo?: string; dia?: string; hora?: string }
   | ({ tipo: 'replanejar' } & PedidoDeReplanejar)
+  | ({ tipo: 'espacar' } & PedidoDeEspacar)
 
 /**
  * A resposta para a ferramenta que a IA chamou. `original` é o que a pessoa escreveu: é o pedido que a proposta
@@ -195,7 +197,9 @@ export function responderFerramenta(e: Estado, f: Ferramenta, original: string, 
       if (!t) return so(c, 'Não achei essa tarefa entre as abertas. Não mudei nada.')
       const evento = eventoParecido(e, t, f.dia, f.hora)
       const hora = f.hora ?? evento?.inicio ?? t.hora
-      if (diaNaAgenda(t, c.hoje) === f.dia && t.hora === hora) return so(c, `“${t.titulo}” já está ${quando(f.dia, hora)}. Não mudei nada.`)
+      if (diaNaAgenda(t, c.hoje) === f.dia && t.hora === hora) {
+        return so(c, `“${t.titulo}” já está ${quando(f.dia, hora)}. Para mudar, me diga o novo horário (ex.: “passe ${t.titulo} para as 10h”) ou peça para espaçar as tarefas do dia. Não mudei nada.`)
+      }
       return montarDia(c, { amanha: false, completo: false }, [{ tarefa: t, dia: f.dia, hora, evento, motivo: 'pedido' }])
     }
     case 'lancar':
@@ -206,6 +210,8 @@ export function responderFerramenta(e: Estado, f: Ferramenta, original: string, 
       return respostaEvento(c, f)
     case 'replanejar':
       return replanejar(c, f)
+    case 'espacar':
+      return espacar(c, f)
   }
 }
 
@@ -666,6 +672,27 @@ function montarDia(c: Contexto, { amanha, completo }: { amanha: boolean; complet
       }
     }
 
+    // 3b. As sem prazo, se o dia continua leve: a alta prioridade primeiro, depois a mais antiga. Hoje, a tarefa entra
+    //     no Hoje com a hora e continua sem prazo (não vira "atrasada" amanhã); noutro dia, o dia vira o prazo dela.
+    if (planejado(v, dia, hoje) < livre / 2) {
+      const pesoPrioridade = (t: Tarefa) => (t.prioridade === 'alta' ? 0 : t.prioridade === 'baixa' ? 2 : 1)
+      const semPrazo = v.tarefas.itens
+        .filter((t) => ativa(t) && t.etapa === 'pendente' && !t.paraHoje && !t.prazo && !t.eventoId && !tocadas.has(t.id))
+        .sort((a, b) => pesoPrioridade(a) - pesoPrioridade(b) || (a.criadaEm ?? '').localeCompare(b.criadaEm ?? ''))
+      for (const t of semPrazo) {
+        if (planejado(v, dia, hoje) >= livre / 2) break
+        const dur = t.duracaoMin ?? BLOCO_MINIMO
+        if (planejado(v, dia, hoje) + dur > livre) continue
+        const ini = primeiroEncaixe(lacunas(v, dia, agora, new Set([t.id])), dur)
+        if (ini === null) continue
+        const hora = hhmm(ini)
+        const patch: Partial<Tarefa> =
+          dia === hoje ? { hora, paraHoje: true, ordemHoje: proximaOrdem(v, hora) } : { prazo: dia, hora }
+        if (!aplicar(alterarTarefa(e, t.id, patch, 'movida', antesEDepois(undefined, t.hora, dia, hora)), dia)) continue
+        tocadas.add(t.id)
+      }
+    }
+
     // 4. Um bloco de estudo para a próxima prova, se couber no tempo livre e ainda não existir.
     for (const { evento, materia } of provas(v, dia)) {
       const titulo = `Estudar para a prova de ${materia}`
@@ -930,4 +957,101 @@ export function lerReplanejar(texto: string, hoje: string): PedidoDeReplanejar {
   const i = n.indexOf(' ate ')
   const ate = i >= 0 ? lerDia(n.slice(i), hoje) : undefined
   return { de: hoje, ate: ate && ate >= hoje ? ate : adicionarDias(hoje, 6), modo }
+}
+
+// ---------------------------------------------------------------- espaçar as tarefas de um dia
+
+export interface PedidoDeEspacar {
+  dia: string
+  /** As tarefas a espaçar; vazio = todas as que têm horário no dia. */
+  ids: string[]
+  /** Minutos entre o fim de uma e o começo da próxima; sem ele, o app escolhe (mais folga do que há hoje). */
+  intervaloMin?: number
+}
+
+/** "espace minhas tarefas", "dê mais intervalo entre elas", "separe mais os horários das duas". */
+export function pedeEspacar(n: string): boolean {
+  return (
+    /\b(espac\w*|intervalo|folga|separ\w*|distanci\w*|afast\w*|respiro)\b/.test(n) &&
+    /\b(tarefas|elas|eles|as duas|os dois|as tres|horarios?|entre)\b/.test(n)
+  )
+}
+
+/** O intervalo dito: "30 min", "1 hora", "meia hora", "uma hora e meia". */
+export function lerIntervalo(n: string): number | undefined {
+  if (/\buma hora e meia\b/.test(n)) return 90
+  if (/\bmeia hora\b/.test(n)) return 30
+  if (/\buma hora\b/.test(n)) return 60
+  const m = n.match(/\b(\d{1,3})\s*(min|minutos?)\b/)
+  if (m) return Number(m[1])
+  const h = n.match(/\b(\d)\s*(h|hora|horas)\b(?!\s*\d)/)
+  if (h && !/\bas\s+\d/.test(n)) return Number(h[1]) * 60
+  return undefined
+}
+
+/** O dia dito (padrão: hoje) e o intervalo; as tarefas são as do dia (a pessoa diz "as duas", "minhas tarefas"). */
+export function lerEspacar(texto: string, e: Estado, hoje: string): PedidoDeEspacar {
+  const n = normalizar(texto)
+  const dito = lerDia(texto, hoje)
+  // Só as citadas pelo título, se a pessoa citou alguma; senão, todas do dia.
+  const doDia = e.tarefas.itens.filter((t) => ativa(t) && t.etapa === 'pendente' && t.hora && diaNaAgenda(t, hoje) === (dito ?? hoje))
+  const citadas = doDia.filter((t) => n.includes(normalizar(t.titulo)))
+  return { dia: dito ?? hoje, ids: citadas.length >= 2 ? citadas.map((t) => t.id) : [], intervaloMin: lerIntervalo(n) }
+}
+
+/**
+ * Espaça as tarefas de um dia: uma depois da outra, na ordem de agora, com um intervalo entre o fim de uma e o começo
+ * da próxima, sem bater com os compromissos nem com as outras tarefas, e nunca antes de agora. Sem intervalo dito, dá
+ * mais folga do que a maior que já existe (pelo menos 30 min). Vira uma proposta para confirmar.
+ */
+export function espacar(c: Contexto, p: PedidoDeEspacar): Resposta {
+  const { e, hoje, agora } = c
+  if (!e.config.assistente.lerAgendaTarefas) {
+    return so(c, 'Para mexer nos horários eu preciso ler a sua agenda e as suas tarefas, e isso está desligado em Configurações > Assistente. Nada foi alterado.')
+  }
+  const dia = p.dia < hoje ? hoje : p.dia
+  const qual = dia === hoje ? 'hoje' : noDia(dia)
+  const doDia = e.tarefas.itens.filter((t) => ativa(t) && t.etapa === 'pendente' && !t.eventoId && diaNaAgenda(t, hoje) === dia)
+  const escolhidas = (p.ids.length ? doDia.filter((t) => p.ids.includes(t.id)) : doDia.filter((t) => t.hora)).sort((a, b) =>
+    (a.hora ?? '99:99').localeCompare(b.hora ?? '99:99'),
+  )
+  if (escolhidas.length < 2) {
+    return so(c, `Para espaçar, preciso de pelo menos duas tarefas com horário ${qual}. ${escolhidas.length ? `Só achei “${escolhidas[0].titulo}”.` : 'Não achei nenhuma.'} Não mudei nada.`)
+  }
+  const dur = (t: Tarefa) => t.duracaoMin ?? BLOCO_MINIMO
+  // A folga de agora entre uma e a próxima; sem intervalo dito, a nova é maior que a maior delas.
+  let maiorFolga = 0
+  for (let i = 1; i < escolhidas.length; i++) {
+    const a = escolhidas[i - 1]
+    const b = escolhidas[i]
+    if (a.hora && b.hora) maiorFolga = Math.max(maiorFolga, paraMinutos(b.hora) - (paraMinutos(a.hora) + dur(a)))
+  }
+  const intervalo = Math.min(240, Math.max(5, p.intervaloMin ?? Math.max(30, Math.ceil((maiorFolga + 30) / 15) * 15)))
+
+  const ids = new Set(escolhidas.map((t) => t.id))
+  const agoraMin = dia === hoje ? paraMinutos(horaMin(agora)) : 0
+  let cursor = Math.max(INICIO_DIA, escolhidas[0].hora ? paraMinutos(escolhidas[0].hora) : INICIO_DIA, agoraMin)
+  const reservas: Intervalo[] = []
+  const alteracoes: Alteracao[] = []
+  const novos: string[] = []
+  const fora: string[] = []
+  for (const t of escolhidas) {
+    const ini = primeiroEncaixe(lacunas(e, dia, agora, ids, reservas), dur(t), cursor)
+    if (ini === null) {
+      fora.push(`“${t.titulo}”`)
+      continue
+    }
+    reservas.push({ ini, fim: ini + dur(t), origem: 'tarefa', id: t.id, titulo: t.titulo })
+    cursor = ini + dur(t) + intervalo
+    const hora = hhmm(ini)
+    novos.push(`“${t.titulo}” às ${hora}`)
+    if (t.hora === hora || alteracoes.length >= MAXIMO_ALTERACOES) continue
+    alteracoes.push({ ...alterarTarefa(e, t.id, { hora }, 'alterada', { campo: 'horário', antes: quando(dia, t.hora), depois: quando(dia, hora) }), dias: [dia] })
+  }
+  const foraTexto = fora.length ? ` Não coube até as 22h: ${juntar(fora)}.` : ''
+  if (!alteracoes.length) return so(c, `As tarefas ${qual} já estão com ${duracao(intervalo)} ou mais entre elas.${foraTexto} Não mudei nada.`)
+  const semDuracao = escolhidas.some((t) => !t.duracaoMin) ? ` As sem duração marcada contei como ${duracao(BLOCO_MINIMO)}.` : ''
+  const texto = `Espacei ${plural(escolhidas.length - fora.length, 'tarefa', 'tarefas')} ${qual} com ${duracao(intervalo)} entre uma e outra: ${juntar(novos)}.${semDuracao}${foraTexto}`
+  const base = { alteracoes, decisoes: [], dia, resumo: '' }
+  return comProposta(c, texto, { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
 }

@@ -27,6 +27,7 @@ import { lerDia, lerHora, lerValor } from './entender'
 import { fraseDaProposta, MAXIMO_ALTERACOES, responder, type Resposta } from './simulador'
 import { diaMontado, diaNaAgenda, intervaloDaTarefa, naSuaDia, noDia, ocupados, seuDia, sobrepoe } from './tempo'
 import { textoAplicada } from './usarAssistente'
+import { ferramentaDoPlanejador, traduzirResposta } from './ia/cliente'
 
 /** Terça, 17/11/2026, 14:32 em Recife (o "agora" do Figma). */
 const AGORA = new Date(Date.UTC(2026, 10, 17, 17, 32))
@@ -490,5 +491,108 @@ describe('Revisão: fila de mensagens e apagar a conversa', () => {
     expect(reduzir(e, { tipo: 'assistente/limparHistorico' }).assistente.propostas).toHaveLength(1)
     const depois = new Date(AGORA.getTime() + 25 * 3_600_000).toISOString()
     expect(reduzir(e, { tipo: 'assistente/limparHistorico', em: depois }).assistente.propostas).toHaveLength(0)
+  })
+})
+
+describe('Monte meu dia com tarefas sem prazo', () => {
+  /** O app vazio (como depois de "Começar do zero") com duas tarefas capturadas sem prazo. */
+  function vazioComSemPrazo(): Estado {
+    const base = estadoInicial('vazio')
+    const t = (id: string, titulo: string, criadaEm: string, extra: Partial<Tarefa> = {}): Tarefa => ({
+      id,
+      versao: 1,
+      titulo,
+      area: '',
+      etapa: 'pendente',
+      paraHoje: false,
+      subtarefas: [],
+      criadaPor: 'voce',
+      criadaEm,
+      ...extra,
+    })
+    return {
+      ...base,
+      agenda: { ...base.agenda, eventos: [] },
+      tarefas: { itens: [t('t-a', 'Teste', '2026-11-16T12:00:00.000Z'), t('t-b', 'Teste 2', '2026-11-16T13:00:00.000Z', { duracaoMin: 60 })] },
+    }
+  }
+
+  it('as sem prazo entram no Hoje com hora, depois de agora, e continuam sem prazo', () => {
+    const e = vazioComSemPrazo()
+    const r = responder(e, 'Monte meu dia.', AGORA, 'sp1')
+    expect(r.proposta).toBeDefined()
+    const depois = r.proposta!.alteracoes.reduce((v, a) => reduzir(v, a.acao), e)
+    for (const id of ['t-a', 't-b']) {
+      const t = tarefa(depois, id)!
+      expect(t, id).toMatchObject({ paraHoje: true })
+      expect(t.prazo, id).toBeUndefined()
+      expect(paraMinutos(t.hora!) >= paraMinutos(horaMin(AGORA)), id).toBe(true)
+    }
+    // Sem bater uma com a outra.
+    expect(sobrepoe(intervaloDaTarefa(tarefa(depois, 't-a')!)!, intervaloDaTarefa(tarefa(depois, 't-b')!)!)).toBe(false)
+  })
+
+  it('a alta prioridade vem antes da mais antiga', () => {
+    const e = vazioComSemPrazo()
+    const comPrioridade: Estado = { ...e, tarefas: { itens: e.tarefas.itens.map((t) => (t.id === 't-b' ? { ...t, prioridade: 'alta' as const } : t)) } }
+    const r = responder(comPrioridade, 'Monte meu dia.', AGORA, 'sp2')
+    expect(r.proposta!.alteracoes[0].alvo.id).toBe('t-b')
+  })
+})
+
+describe('espaçar as tarefas de um dia', () => {
+  /** Duas tarefas no Hoje, coladas (15:00 e 15:30), sem duração marcada: o caso do pedido. */
+  function duasColadas(): Estado {
+    const base = estadoInicial('vazio')
+    const t = (id: string, titulo: string, hora: string): Tarefa => ({
+      id,
+      versao: 1,
+      titulo,
+      area: '',
+      etapa: 'pendente',
+      hora,
+      paraHoje: true,
+      ordemHoje: id === 't-a' ? 1 : 2,
+      subtarefas: [],
+      criadaPor: 'voce',
+      criadaEm: '2026-11-16T12:00:00.000Z',
+    })
+    return { ...base, agenda: { ...base.agenda, eventos: [] }, tarefas: { itens: [t('t-a', 'Teste', '15:00'), t('t-b', 'Teste 2', '15:30')] } }
+  }
+  const PEDIDO_ESPACO = 'quero remarcar o horario das duas tarefas, dando mais espaçamento entre elas'
+
+  it('o pedido da pessoa vira uma proposta: a primeira fica, a segunda vai para depois, com folga', () => {
+    const e = duasColadas()
+    const r = responder(e, PEDIDO_ESPACO, AGORA, 'es1')
+    expect(r.proposta).toBeDefined()
+    expect(r.mensagens[0].texto).toMatch(/^Espacei 2 tarefas hoje com 30 min entre uma e outra: “Teste” às 15:00 e “Teste 2” às 16:00\./)
+    const depois = r.proposta!.alteracoes.reduce((v, a) => reduzir(v, a.acao), e)
+    expect(tarefa(depois, 't-a')!.hora).toBe('15:00')
+    expect(tarefa(depois, 't-b')!.hora).toBe('16:00')
+  })
+
+  it('o intervalo dito vale ("com 1 hora entre elas")', () => {
+    const r = responder(duasColadas(), 'espace minhas tarefas com 1 hora entre elas', AGORA, 'es2')
+    expect(r.mensagens[0].texto).toMatch(/“Teste 2” às 16:30/)
+  })
+
+  it('pela IA: mesmo se ela escolher mover uma tarefa sem hora nova, o pedido de espaçar vale', () => {
+    const e = duasColadas()
+    const f = ferramentaDoPlanejador({ tipo: 'ferramenta', nome: 'mover_tarefa', argumentos: { tarefa: 'Teste', dia: '2026-11-17' } }, e, '2026-11-17', PEDIDO_ESPACO)
+    expect(f).toMatchObject({ tipo: 'espacar', dia: '2026-11-17' })
+  })
+
+  it('pela IA: a ferramenta espacar_tarefas com o intervalo', () => {
+    const e = duasColadas()
+    const r = traduzirResposta({ tipo: 'ferramenta', nome: 'espacar_tarefas', argumentos: { tarefas: ['Teste', 'Teste 2'], intervalo_min: 45 } }, e, 'separe mais as duas tarefas', AGORA, 'es3')
+    expect(r.mensagens[0].texto).toMatch(/com 45 min entre uma e outra: “Teste” às 15:00 e “Teste 2” às 16:15/)
+  })
+
+  it('com uma tarefa só, explica e não muda nada', () => {
+    const e = duasColadas()
+    const uma: Estado = { ...e, tarefas: { itens: e.tarefas.itens.slice(0, 1) } }
+    const r = responder(uma, PEDIDO_ESPACO, AGORA, 'es4')
+    expect(r.proposta).toBeUndefined()
+    expect(r.mensagens[0].texto).toMatch(/pelo menos duas tarefas com horário hoje/)
   })
 })

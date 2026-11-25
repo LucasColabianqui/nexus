@@ -25,7 +25,7 @@ export interface PedidoIa {
   agora: string
 }
 
-export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'replanejar' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento'
+export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'espacar_tarefas' | 'replanejar' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento'
 
 export type RespostaIa =
   | { tipo: 'texto'; texto: string }
@@ -66,7 +66,8 @@ export const FERRAMENTAS = [
     type: 'function',
     function: {
       name: 'mover_tarefa',
-      description: 'Muda o dia (e, se dito, a hora) de UMA tarefa que está no contexto. Use quando a pessoa pede para adiar, passar ou remarcar uma tarefa.',
+      description:
+        'Muda o dia (e, se dito, a hora) de UMA tarefa que está no contexto. Use quando a pessoa pede para adiar, passar ou remarcar uma tarefa. Para dar mais espaço entre várias tarefas, use espacar_tarefas.',
       parameters: {
         type: 'object',
         properties: {
@@ -75,6 +76,22 @@ export const FERRAMENTAS = [
           hora: { type: 'string', description: 'Nova hora HH:MM, só se a pessoa disse.' },
         },
         required: ['tarefa', 'dia'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'espacar_tarefas',
+      description:
+        'Dá mais espaço entre as tarefas de UM dia: o app recalcula os horários uma depois da outra, com um intervalo entre elas, sem bater com a agenda. Use para "espace minhas tarefas", "dê mais intervalo entre elas", "remarque as duas com mais espaçamento", "separe mais os horários".',
+      parameters: {
+        type: 'object',
+        properties: {
+          dia: { type: 'string', description: 'O dia, AAAA-MM-DD (padrão: hoje).' },
+          tarefas: { type: 'array', items: { type: 'string' }, description: 'Títulos exatos (como no contexto) das tarefas a espaçar. Vazio = todas com horário no dia.' },
+          intervalo_min: { type: 'number', description: 'Minutos entre uma tarefa e a próxima, só se a pessoa disse.' },
+        },
       },
     },
   },
@@ -162,7 +179,7 @@ export function instrucoes(p: Pick<PedidoIa, 'nome' | 'agora' | 'contexto'>): st
     '2. Use só o que está no contexto abaixo. Se algo não está nele (por exemplo, valores de Finanças fechados), diga que não tem acesso a isso. Não invente tarefas, eventos, datas nem valores.',
     '3. Perguntas de valores em dinheiro (gastos, receitas, saldo) deste mês, do mês passado, de hoje, de ontem ou da semana: chame consultar_financas. Outros períodos: diga que só sabe esses.',
     '4. O Google Calendar é só leitura. Pedidos de criar, mudar ou apagar eventos: chame pedido_de_evento.',
-    '5. Para mover uma tarefa, use o título exatamente como está no contexto e a data em AAAA-MM-DD.',
+    '5. Para mover uma tarefa, use o título exatamente como está no contexto e a data em AAAA-MM-DD. Para espaçar várias tarefas de um dia, chame espacar_tarefas (nunca mover_tarefa sem hora nova).',
     '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, replanejar vários dias, registrar gastos e responder sobre a agenda, as tarefas e os estudos.',
     '7. Para listar o que a pessoa tem num dia ou contar as horas, copie o "Plano de cada dia" do contexto: uma atividade por linha, com horário e duração, e as contas do fim. Não some de novo nem invente. Aqui a lista pode passar de 3 frases.',
     '8. O contexto mostra os dados como estão agora, já com as propostas que a pessoa aceitou ("Pronto: apliquei…" na conversa quer dizer que a mudança foi feita). Não diga que algo ainda não foi feito se o contexto mostra que foi.',

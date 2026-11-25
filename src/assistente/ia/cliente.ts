@@ -9,7 +9,7 @@ import { adicionarDias, dataCurta, dataLonga, diasEntre, dinheiro, duracao, hora
 import type { Estado } from '../../dados/loja'
 import { moduloLigado } from '../../dados/pequenas'
 import { categoriaDaPergunta, lerDia, lerHora, normalizar } from '../entender'
-import { lerReplanejar, PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
+import { lerEspacar, lerIntervalo, lerReplanejar, pedeEspacar, PERIODOS, responder, responderFerramenta, type Ferramenta, type Resposta } from '../simulador'
 import { nomeDoDia, planoDoDia, textoDoPlano } from '../tempo'
 import { CONTEXTO_MAX, HISTORICO_MAX, PEDIDO_MAX, ROTA_ESTADO_IA, ROTA_IA, type ErroIa, type EstadoIa, type Fala, type PedidoIa, type RespostaIa } from './protocolo'
 
@@ -251,6 +251,10 @@ export function diaDito(original: string, e: Estado, hoje: string): string | und
 
 export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferramenta' }>, e: Estado, hoje: string, original = ''): Ferramenta | { texto: string } | undefined {
   const a = r.argumentos
+  // "Espaçar as tarefas" dito com outras palavras: mesmo que a IA escolha mover uma tarefa, o pedido é espaçar.
+  if (original && r.nome === 'mover_tarefa' && pedeEspacar(normalizar(original)) && !lerHora(original)) {
+    return { tipo: 'espacar', ...lerEspacar(original, e, hoje) }
+  }
   switch (r.nome) {
     case 'montar_dia':
       return { tipo: 'montarDia', amanha: a.dia === 'amanha' }
@@ -267,6 +271,15 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
       }
       // A hora também: se a pessoa disse ("às 20"), vale a dela.
       return { tipo: 'mover', tarefaId: iguais[0].id, dia, hora: lerHora(original) ?? horaValida(a.hora) }
+    }
+    case 'espacar_tarefas': {
+      const dia = diaDito(original, e, hoje) ?? diaIso(a.dia) ?? hoje
+      const titulos = Array.isArray(a.tarefas) ? a.tarefas.map((x) => comparavel(texto(x, 200))).filter(Boolean) : []
+      const abertas = e.tarefas.itens.filter((t) => !t.removidaEm && t.etapa !== 'concluida')
+      const ids = titulos.map((ti) => abertas.find((t) => comparavel(t.titulo) === ti)?.id).filter((x): x is string => !!x)
+      const dito = original ? lerIntervalo(normalizar(original)) : undefined
+      const daIa = typeof a.intervalo_min === 'number' && a.intervalo_min > 0 ? Math.round(a.intervalo_min) : undefined
+      return { tipo: 'espacar', dia: dia < hoje ? hoje : dia, ids: ids.length >= 2 ? ids : [], intervaloMin: dito ?? daIa }
     }
     case 'replanejar': {
       const de = diaIso(a.de) ?? hoje

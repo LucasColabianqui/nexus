@@ -39,7 +39,7 @@ describe('servidor (Groq)', () => {
     expect(corpo.messages.map((m: { role: string }) => m.role)).toEqual(['system', 'user', 'assistant', 'user'])
     expect(corpo.messages[0].content).toBe(instrucoes(p))
     expect(corpo.messages.at(-1).content).toBe('organiza minha terça')
-    expect(corpo.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(['montar_dia', 'mover_tarefa', 'registrar_lancamento', 'consultar_financas', 'replanejar', 'pedido_de_evento'])
+    expect(corpo.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(['montar_dia', 'mover_tarefa', 'espacar_tarefas', 'registrar_lancamento', 'consultar_financas', 'replanejar', 'pedido_de_evento'])
     expect(init.body).not.toContain('chave-de-teste')
   })
 
