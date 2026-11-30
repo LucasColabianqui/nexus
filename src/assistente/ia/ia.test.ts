@@ -39,7 +39,7 @@ describe('servidor (Groq)', () => {
     expect(corpo.messages.map((m: { role: string }) => m.role)).toEqual(['system', 'user', 'assistant', 'user'])
     expect(corpo.messages[0].content).toBe(instrucoes(p))
     expect(corpo.messages.at(-1).content).toBe('organiza minha terça')
-    expect(corpo.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(['montar_dia', 'mover_tarefa', 'espacar_tarefas', 'registrar_lancamento', 'consultar_financas', 'replanejar', 'pedido_de_evento'])
+    expect(corpo.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(['montar_dia', 'mover_tarefa', 'espacar_tarefas', 'registrar_lancamento', 'consultar_financas', 'replanejar', 'pedido_de_evento', 'criar_cartoes'])
     expect(init.body).not.toContain('chave-de-teste')
   })
 
@@ -264,6 +264,35 @@ describe('a ferramenta → o planejador (direto, sem reler uma frase)', () => {
       expect(ferramentaDoPlanejador(f('registrar_lancamento', { tipo: 'gasto', valor: -3, descricao: 'x', quando: 'hoje' }), e, HOJE)).toBeUndefined()
       expect(ferramentaDoPlanejador(f('registrar_lancamento', { tipo: 'gasto', valor: 10, descricao: '', quando: 'hoje' }), e, HOJE)).toBeUndefined()
       expect(ferramentaDoPlanejador(f('registrar_lancamento', { tipo: 'doacao', valor: 10, descricao: 'x', quando: 'hoje' }), e, HOJE)).toBeUndefined()
+    })
+  })
+
+  describe('criar_cartoes', () => {
+    const cartoes = [
+      { frente: 'Primeira lei de Newton', verso: 'Inércia: sem força resultante, o corpo mantém o movimento.' },
+      { frente: 'Terceira lei de Newton', verso: 'Ação e reação: forças iguais e opostas, em corpos diferentes.' },
+    ]
+
+    it('acha a matéria pelo nome (mesmo sem o número) e propõe um cartão por alteração; Confirmar cria e Desfazer tira', () => {
+      const r = traduzirResposta(f('criar_cartoes', { materia: 'fisica', cartoes }), e, 'crie flashcards de física sobre Newton', AGORA, 'fc')
+      const p = r.proposta!
+      expect(p.resumo).toBe('2 flashcards novos em Física II')
+      expect(p.alteracoes.map((a) => [a.rotulo, a.detalhe])).toEqual(cartoes.map((c) => [c.frente, c.verso]))
+      let s = reduzir(e, { tipo: 'assistente/responder', mensagens: r.mensagens, proposta: p })
+      s = reduzir(s, { tipo: 'assistente/confirmar', propostaId: p.id, em: AGORA.toISOString() })
+      const novos = s.estudos.cartoes!.filter((c) => c.id.startsWith('cartao-fc-'))
+      expect(novos).toHaveLength(2)
+      expect(novos[0]).toMatchObject({ materiaId: 'm-fisica', caixa: 1, proxima: HOJE })
+      s = reduzir(s, { tipo: 'assistente/desfazer', propostaId: p.id, em: AGORA.toISOString() })
+      expect(s.estudos.cartoes!.some((c) => c.id.startsWith('cartao-fc-'))).toBe(false)
+    })
+
+    it('tira os repetidos e os que a matéria já tem; sem matéria clara, pergunta qual', () => {
+      const ja = e.estudos.cartoes!.find((c) => c.materiaId === 'm-fisica')!
+      const pedido = ferramentaDoPlanejador(f('criar_cartoes', { materia: 'Física II', cartoes: [...cartoes, cartoes[0], { frente: ja.frente, verso: 'x' }, { frente: '', verso: 'y' }] }), e, HOJE)
+      expect(pedido).toMatchObject({ tipo: 'cartoes', materiaId: 'm-fisica', cartoes })
+      const sem = ferramentaDoPlanejador(f('criar_cartoes', { materia: 'Química', cartoes }), e, HOJE)
+      expect(sem).toMatchObject({ texto: expect.stringContaining('Em qual matéria?') })
     })
   })
 

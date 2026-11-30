@@ -182,6 +182,7 @@ export type Ferramenta =
   | { tipo: 'evento'; titulo?: string; dia?: string; hora?: string }
   | ({ tipo: 'replanejar' } & PedidoDeReplanejar)
   | ({ tipo: 'espacar' } & PedidoDeEspacar)
+  | { tipo: 'cartoes'; materiaId: string; cartoes: { frente: string; verso: string }[] }
 
 /**
  * A resposta para a ferramenta que a IA chamou. `original` é o que a pessoa escreveu: é o pedido que a proposta
@@ -216,7 +217,37 @@ export function responderFerramenta(e: Estado, f: Ferramenta, original: string, 
       return replanejar(c, f)
     case 'espacar':
       return espacar(c, f)
+    case 'cartoes':
+      return propostaCartoes(c, f.materiaId, f.cartoes)
   }
+}
+
+// ---------------------------------------------------------------- flashcards
+
+/** Os flashcards que a IA escreveu, um por alteração (dá para tirar algum em Editar); entram na caixa 1, para hoje. */
+function propostaCartoes(c: Contexto, materiaId: string, cartoes: { frente: string; verso: string }[]): Resposta {
+  const materia = c.e.estudos.materias.find((m) => m.id === materiaId)
+  if (!materia) return so(c, 'Não achei essa matéria em Estudos. Não criei nada.')
+  const alteracoes: Alteracao[] = cartoes.map((x, i) => {
+    const id = `cartao-${c.base}-${i + 1}`
+    return {
+      id: novoId('alt'),
+      tipo: 'criada',
+      rotulo: x.frente,
+      detalhe: x.verso,
+      acao: { tipo: 'estudos/criarCartao', cartao: { id, materiaId, frente: x.frente, verso: x.verso, caixa: 1, proxima: c.hoje, criadoEm: c.em } },
+      inversa: { tipo: 'estudos/excluirCartao', id },
+      alvo: { colecao: 'cartoes', id },
+    }
+  })
+  const n = cartoes.length
+  const quantos = n === 1 ? '1 flashcard' : `${n} flashcards`
+  return comProposta(c, `Escrevi ${quantos} de ${materia.nome}. Confira as respostas (dá para tirar algum em Editar) e confirme: nada é criado antes disso.`, {
+    resumo: `${n === 1 ? '1 flashcard novo' : `${n} flashcards novos`} em ${materia.nome}`,
+    alteracoes,
+    decisoes: [],
+    avisoAplicada: `${n === 1 ? '1 flashcard criado' : `${n} flashcards criados`} em ${materia.nome}. ${n === 1 ? 'Ele já entra' : 'Eles já entram'} na revisão de hoje.`,
+  })
 }
 
 /**

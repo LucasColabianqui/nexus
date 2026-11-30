@@ -7,7 +7,7 @@ export interface Versionado {
 }
 
 /** Coleções que uma proposta do assistente pode tocar. */
-export type Colecao = 'tarefas' | 'eventos' | 'lancamentos' | 'notas' | 'habitos'
+export type Colecao = 'tarefas' | 'eventos' | 'lancamentos' | 'notas' | 'habitos' | 'cartoes'
 
 /** Referência a uma entidade numa versão conhecida. versao ausente = a entidade ainda não pode existir (criação). */
 export interface Ref {

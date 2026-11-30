@@ -93,7 +93,10 @@ export function contextoParaIa(e: Estado, agora: Date): string {
     const feitos = minutosNaSemana(e.estudos, hoje)
     partes.push(
       'Estudos (meta da semana):',
-      ...e.estudos.materias.map((m) => `- ${m.nome}: ${duracao(feitos.get(m.id) ?? 0)} de ${duracao(m.metaSemanaMin)}`),
+      ...e.estudos.materias.map((m) => {
+        const n = (e.estudos.cartoes ?? []).filter((c) => c.materiaId === m.id).length
+        return `- ${m.nome}: ${duracao(feitos.get(m.id) ?? 0)} de ${duracao(m.metaSemanaMin)}${n ? ` · ${n} ${n === 1 ? 'flashcard' : 'flashcards'}` : ''}`
+      }),
     )
   }
 
@@ -316,6 +319,31 @@ export function ferramentaDoPlanejador(r: Extract<RespostaIa, { tipo: 'ferrament
       const termo = texto(a.categoria, 40)
       const cat = termo ? categoriaDaPergunta(termo) : undefined
       return { tipo: 'valores', consulta: { tipo, periodo, cat, termo: cat ? undefined : termo || undefined } }
+    }
+    case 'criar_cartoes': {
+      if (!moduloLigado(e.config, 'estudos')) return { texto: 'O módulo Estudos está desligado. Ligue em Configurações para criar flashcards.' }
+      const materias = e.estudos.materias
+      if (!materias.length) return { texto: 'Você ainda não tem matérias em Estudos. Crie uma e eu escrevo os flashcards dela.' }
+      const nome = comparavel(texto(a.materia, 80))
+      const materia =
+        materias.find((m) => comparavel(m.nome) === nome) ??
+        (nome ? materias.find((m) => comparavel(m.nome).includes(nome) || nome.includes(comparavel(m.nome))) : undefined) ??
+        (materias.length === 1 ? materias[0] : undefined)
+      if (!materia) return { texto: `Em qual matéria? Você tem ${materias.map((m) => m.nome).join(', ')}. Não criei nada.` }
+      // Os cartões: limpos, sem repetidos (nem entre si, nem com os que a matéria já tem), no máximo 12.
+      const ja = new Set((e.estudos.cartoes ?? []).filter((c) => c.materiaId === materia.id).map((c) => comparavel(c.frente)))
+      const cartoes: { frente: string; verso: string }[] = []
+      for (const x of Array.isArray(a.cartoes) ? a.cartoes : []) {
+        const c = (x ?? {}) as Record<string, unknown>
+        const frente = texto(c.frente, 200)
+        const verso = texto(c.verso, 300)
+        if (!frente || !verso || ja.has(comparavel(frente))) continue
+        ja.add(comparavel(frente))
+        cartoes.push({ frente, verso })
+        if (cartoes.length === 12) break
+      }
+      if (!cartoes.length) return { texto: `Não consegui escrever cartões novos para ${materia.nome}. Me diga o assunto (ex.: “crie 5 flashcards de ${materia.nome} sobre …”). Não criei nada.` }
+      return { tipo: 'cartoes', materiaId: materia.id, cartoes }
     }
     case 'pedido_de_evento': {
       const dia = diaDito(original, e, hoje) ?? diaIso(a.dia)

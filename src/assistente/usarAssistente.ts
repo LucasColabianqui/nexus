@@ -136,7 +136,18 @@ export function textoAplicada(e: Estado, p: Proposta): string {
   const n = efetivas.length
   const hora = p.aplicadaEm ? horaMin(new Date(p.aplicadaEm)) : ''
   const soDinheiro = efetivas.every((a) => a.alvo.colecao === 'lancamentos')
-  const oQue = soDinheiro ? (n === 1 ? 'registrei o lançamento' : `registrei os ${n} lançamentos`) : n === 1 ? 'apliquei a mudança' : `apliquei as ${n} mudanças`
+  const soCartoes = efetivas.every((a) => a.alvo.colecao === 'cartoes')
+  const oQue = soDinheiro
+    ? n === 1
+      ? 'registrei o lançamento'
+      : `registrei os ${n} lançamentos`
+    : soCartoes
+      ? n === 1
+        ? 'criei o flashcard'
+        : `criei os ${n} flashcards`
+      : n === 1
+        ? 'apliquei a mudança'
+        : `apliquei as ${n} mudanças`
   let texto = `Pronto: ${oQue} às ${hora}.`
   if (p.dia) {
     const hoje = isoData(p.aplicadaEm ? new Date(p.aplicadaEm) : agora())

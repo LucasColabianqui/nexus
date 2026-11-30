@@ -25,6 +25,9 @@ export function versaoDe(e: Estado, ref: Pick<Ref, 'colecao' | 'id'>): number | 
       return e.notas.itens.find((x) => x.id === ref.id)?.versao
     case 'habitos':
       return e.habitos.itens.find((x) => x.id === ref.id)?.versao
+    // Cartões não têm versão: existe (1) ou não existe.
+    case 'cartoes':
+      return (e.estudos.cartoes ?? []).some((x) => x.id === ref.id) ? 1 : undefined
   }
 }
 

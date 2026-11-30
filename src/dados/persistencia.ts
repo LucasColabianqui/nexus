@@ -271,7 +271,7 @@ const criterio: Conferir = (v, c) => {
 const missao = objeto<Missao>({ id: texto, titulo: texto, xp: numero, criterio })
 const semana = objeto<SemanaJogador>({ inicio: texto, manchete: texto, missoes: lista(missao), rotulosDeAtraso: mapa(texto) })
 
-const alvo = objeto<Ref>({ colecao: um('tarefas', 'eventos', 'lancamentos', 'notas', 'habitos'), id: texto, versao: opc(numero) })
+const alvo = objeto<Ref>({ colecao: um('tarefas', 'eventos', 'lancamentos', 'notas', 'habitos', 'cartoes'), id: texto, versao: opc(numero) })
 const alteracao = objeto<Alteracao>({
   id: texto,
   tipo: um('criada', 'movida', 'alterada', 'removida'),

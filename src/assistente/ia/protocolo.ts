@@ -25,7 +25,7 @@ export interface PedidoIa {
   agora: string
 }
 
-export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'espacar_tarefas' | 'replanejar' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento'
+export type NomeFerramenta = 'montar_dia' | 'mover_tarefa' | 'espacar_tarefas' | 'replanejar' | 'registrar_lancamento' | 'consultar_financas' | 'pedido_de_evento' | 'criar_cartoes'
 
 export type RespostaIa =
   | { tipo: 'texto'; texto: string }
@@ -165,6 +165,33 @@ export const FERRAMENTAS = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'criar_cartoes',
+      description:
+        'Cria flashcards (pergunta na frente, resposta no verso) numa matéria de Estudos: "crie 5 flashcards de Física sobre as leis de Newton", "faça cartões deste resumo: …". Escreva você as perguntas e respostas, corretas e curtas, em português. O app mostra os cartões para a pessoa confirmar.',
+      parameters: {
+        type: 'object',
+        properties: {
+          materia: { type: 'string', description: 'O nome da matéria como está no contexto (ex.: "Física II").' },
+          cartoes: {
+            type: 'array',
+            description: 'De 1 a 12 cartões (padrão: 5).',
+            items: {
+              type: 'object',
+              properties: {
+                frente: { type: 'string', description: 'A pergunta, até 200 caracteres.' },
+                verso: { type: 'string', description: 'A resposta, até 300 caracteres.' },
+              },
+              required: ['frente', 'verso'],
+            },
+          },
+        },
+        required: ['materia', 'cartoes'],
+      },
+    },
+  },
 ] as const
 
 export const NOMES_FERRAMENTAS: readonly NomeFerramenta[] = FERRAMENTAS.map((f) => f.function.name)
@@ -180,9 +207,10 @@ export function instrucoes(p: Pick<PedidoIa, 'nome' | 'agora' | 'contexto'>): st
     '3. Perguntas de valores em dinheiro (gastos, receitas, saldo) deste mês, do mês passado, de hoje, de ontem ou da semana: chame consultar_financas. Outros períodos: diga que só sabe esses.',
     '4. O Google Calendar é só leitura. Pedidos de criar, mudar ou apagar eventos: chame pedido_de_evento.',
     '5. Para mover uma tarefa, use o título exatamente como está no contexto e a data em AAAA-MM-DD. Para espaçar várias tarefas de um dia, chame espacar_tarefas (nunca mover_tarefa sem hora nova).',
-    '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, replanejar vários dias, registrar gastos e responder sobre a agenda, as tarefas e os estudos.',
+    '6. Se o pedido não couber numa ferramenta nem no contexto, diga em uma frase o que você pode fazer: montar o dia, planejar amanhã, mover tarefas, replanejar vários dias, registrar gastos, criar flashcards e responder sobre a agenda, as tarefas e os estudos.',
     '7. Para listar o que a pessoa tem num dia ou contar as horas, copie o "Plano de cada dia" do contexto: uma atividade por linha, com horário e duração, e as contas do fim. Não some de novo nem invente. Aqui a lista pode passar de 3 frases.',
     '8. O contexto mostra os dados como estão agora, já com as propostas que a pessoa aceitou ("Pronto: apliquei…" na conversa quer dizer que a mudança foi feita). Não diga que algo ainda não foi feito se o contexto mostra que foi.',
+    '9. Para criar flashcards, chame criar_cartoes com a matéria pelo nome do contexto e os cartões já escritos (sem repetir os que a pessoa já tem). Se a pessoa não disse a matéria e houver mais de uma, pergunte qual.',
     '',
     'Contexto (o que a pessoa deixou você ler):',
     p.contexto || '(nada liberado)',
