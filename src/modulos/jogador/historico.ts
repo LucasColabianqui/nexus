@@ -15,6 +15,7 @@ const FONTE: Record<EventoXp['fonte'], string> = {
   tarefa: 'Tarefa concluída',
   gasto: 'Gasto registrado',
   pomodoro: 'Bloco de Pomodoro',
+  foco: 'Bloco de foco',
   revisao: 'Revisão feita',
   missao: 'Missão da semana',
   penalidade: 'Penalidade',
@@ -24,7 +25,7 @@ const FONTE: Record<EventoXp['fonte'], string> = {
 function nomeDoItem(ev: EventoXp, e: Estado): string | undefined {
   const ref = ev.ref?.split('#')[0]
   if (!ref) return undefined
-  if (ev.fonte === 'tarefa' || ev.fonte === 'penalidade') return e.tarefas.itens.find((t) => t.id === ref)?.titulo
+  if (ev.fonte === 'tarefa' || ev.fonte === 'penalidade' || ev.fonte === 'foco') return e.tarefas.itens.find((t) => t.id === ref)?.titulo
   if (ev.fonte === 'revisao') return e.estudos.revisoes.find((r) => r.id === ref)?.tema
   if (ev.fonte === 'gasto') return e.financas.lancamentos.find((l) => l.id === ref)?.descricao
   if (ev.fonte === 'pomodoro') {

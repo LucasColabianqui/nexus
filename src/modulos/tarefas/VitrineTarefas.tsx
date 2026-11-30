@@ -137,7 +137,7 @@ export function VitrineTarefas({ ponto }: { ponto: Ponto }) {
         </div>
       </Bloco>
 
-      <Bloco titulo="Detalhe" nota="Concluir é a ação principal; Iniciar foco chega na v1.1, com o motivo ao lado. Passos marcáveis e Quando e onde.">
+      <Bloco titulo="Detalhe" nota="Concluir é a ação principal; Iniciar foco abre o Modo foco. Passos marcáveis e Quando e onde.">
         <div className="vitrine-tarefas__grade vitrine-tarefas__grade--detalhe">
           <Caso legenda="Lista do projeto (selecionada)" largura={456}>
             <GrupoDeTarefas titulo="Site da padaria" tarefas={[...padaria.andamento, ...padaria.pendente]} hoje={HOJE} selecionada="t-padaria-sobre" />

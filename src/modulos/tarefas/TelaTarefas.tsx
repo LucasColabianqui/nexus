@@ -5,7 +5,7 @@ import { CabecalhoPagina } from '../../componentes/CabecalhoPagina'
 import { EstadoVazio, Esqueleto } from '../../componentes/Estados'
 import { Icone } from '../../componentes/Icone'
 import { plataformaDe } from '../../componentes/plataforma'
-import { isoData, novoId } from '../../dados/formato'
+import { agora as relogioAgora, isoData, momento, novoId } from '../../dados/formato'
 import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
 import type { EtapaTarefa, Tarefa } from '../../dados/tarefas'
@@ -156,6 +156,10 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
         aoReagendar={() => setReagendando(t)}
         aoRemover={remover}
         aoAlternarPasso={(subId) => acoes.alternarSubtarefa(t, subId)}
+        aoIniciarFoco={() => {
+          despachar({ tipo: 'tarefas/focar', id: t.id, em: momento(relogioAgora()) })
+          ir(`foco/${t.id}`)
+        }}
       />
     )
     const dialogo = <DialogoReagendar tarefa={reagendando} hoje={hoje} celular={celular} aoFechar={() => setReagendando(null)} aoReagendar={acoes.reagendar} />

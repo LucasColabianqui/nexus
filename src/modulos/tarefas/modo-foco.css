@@ -1,0 +1,192 @@
+/*
+ * Modo foco: a tela inteira para uma tarefa. Calma (fundo do app, nada piscando), com a assinatura do Fio do Dia: o nó
+ * cobre do Agora e um anel cobre que esvazia com o tempo, como o arco de XP do Nó. Os passos ficam ao lado (computador)
+ * ou embaixo (celular).
+ */
+.modo-foco {
+  display: grid;
+  grid-template-areas:
+    'topo topo'
+    'centro passos';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  grid-template-rows: auto 1fr;
+  gap: var(--espaco-24) var(--espaco-48);
+  min-height: 100dvh;
+  padding: var(--espaco-24) var(--espaco-32) var(--espaco-48);
+  background: var(--fundo-app);
+  color: var(--texto-1);
+}
+.modo-foco:not(:has(.modo-foco__passos)) {
+  grid-template-areas:
+    'topo'
+    'centro';
+  grid-template-columns: minmax(0, 1fr);
+}
+.modo-foco--vazio {
+  display: grid;
+  place-items: center;
+}
+
+.modo-foco__topo {
+  display: flex;
+  grid-area: topo;
+  align-items: center;
+  justify-content: space-between;
+}
+.modo-foco__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+
+.modo-foco__centro {
+  display: flex;
+  grid-area: centro;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-16);
+  min-width: 0;
+  text-align: center;
+}
+.modo-foco__titulo {
+  max-width: 22ch;
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* O relógio: o anel e o tempo no meio. */
+.modo-foco__relogio {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(68vw, 300px);
+  aspect-ratio: 1;
+  margin: var(--espaco-8) 0;
+}
+.modo-foco__relogio svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.modo-foco__trilho,
+.modo-foco__arco {
+  fill: none;
+  stroke-width: 2.5;
+}
+.modo-foco__trilho {
+  stroke: var(--borda-sutil);
+}
+.modo-foco__arco {
+  stroke: var(--marca-acento);
+  stroke-linecap: round;
+  transition: stroke-dasharray 1s linear;
+}
+.modo-foco--pausado .modo-foco__arco {
+  stroke: var(--texto-3);
+}
+.modo-foco__tempo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.modo-foco__tempo .t-numero-g {
+  font-size: clamp(40px, 9vw, 64px);
+  line-height: 1;
+}
+/* Com hora ("1:29:56"), o número fica menor para caber dentro do anel. */
+.modo-foco__tempo--longo .t-numero-g {
+  font-size: clamp(30px, 6.5vw, 46px);
+}
+
+.modo-foco__cumprido {
+  max-width: 40ch;
+  color: var(--texto-1);
+}
+.modo-foco__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+.modo-foco__dica {
+  margin-top: var(--espaco-8);
+}
+
+/* Os passos: uma superfície ao lado, que rola sozinha se forem muitos. */
+.modo-foco__passos {
+  grid-area: passos;
+  align-self: center;
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+
+/* Celular e tablet estreito: tudo numa coluna, os passos embaixo. */
+@media (max-width: 767px) {
+  .modo-foco {
+    grid-template-areas:
+      'topo'
+      'centro'
+      'passos';
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-24);
+    padding: var(--espaco-16) var(--espaco-16) calc(var(--espaco-32) + env(safe-area-inset-bottom));
+  }
+  .modo-foco__passos {
+    max-height: none;
+  }
+  .modo-foco__acoes > .botao {
+    flex: 1;
+    min-height: var(--tamanho-linha-celular);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra devagar: o centro sobe; o anel se desenha. */
+  .modo-foco__centro > * {
+    animation: modo-foco-entra 420ms var(--mov-saida, ease-out) backwards;
+  }
+  .modo-foco__centro > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .modo-foco__centro > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .modo-foco__centro > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+  /* O tempo acabou: o trilho respira em cobre, devagar (sem piscar). */
+  .modo-foco--acabou .modo-foco__trilho {
+    animation: modo-foco-respira 2.4s ease-in-out infinite;
+  }
+}
+@keyframes modo-foco-entra {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes modo-foco-respira {
+  0%,
+  100% {
+    stroke: var(--borda-sutil);
+  }
+  50% {
+    stroke: color-mix(in srgb, var(--marca-acento) 55%, transparent);
+  }
+}
+
+/* Sem teclado à vista (toque): a dica de Espaço e Esc não serve. */
+@media (hover: none) {
+  .modo-foco__dica {
+    display: none;
+  }
+}

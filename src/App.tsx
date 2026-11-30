@@ -20,6 +20,7 @@ import { baixarArquivo, Configuracoes } from './telas/Configuracoes'
 import { Hoje } from './telas/Hoje'
 import { Mais } from './telas/Mais'
 import { Moldura } from './telas/Moldura'
+import { ModoFoco } from './modulos/tarefas/ModoFoco'
 import { VigiaDoDia } from './telas/VigiaDoDia'
 import { TelaAgenda } from './modulos/agenda/TelaAgenda'
 import { TelaAlertas } from './modulos/alertas/TelaAlertas'
@@ -148,6 +149,8 @@ function Rotas() {
 
   // Entrar e Onboarding ficam fora da moldura, em tela cheia.
   if (tela === 'entrar' || tela === 'onboarding' || precisaDeAcesso(estado)) return <TelaAcesso ponto={ponto} />
+  // O Modo foco também fica fora da moldura: a tela inteira para uma tarefa.
+  if (tela === 'foco') return <ModoFoco id={caminho[1]} />
 
   const conteudo =
     tela === 'hoje' ? (

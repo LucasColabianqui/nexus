@@ -107,14 +107,16 @@ interface PropsPainel {
   aoReagendar: () => void
   aoRemover: () => void
   aoAlternarPasso: (subId: string) => void
+  /** Abre o Modo foco com esta tarefa (ela vira o Agora do Hoje). */
+  aoIniciarFoco?: () => void
 }
 
 /**
  * O Detalhe da tarefa: título, elo, prazo (ícone + texto) e prioridade; as ações (Concluir é a principal; "Iniciar
- * foco" chega na v1.1); a previsão de entrega; os passos marcáveis; e "Quando e onde".
+ * foco" abre o Modo foco); a previsão de entrega; os passos marcáveis; e "Quando e onde".
  * No computador fica numa superfície ao lado da lista; no celular, o título é o da página (vem do cabeçalho).
  */
-export function PainelDetalhe({ tarefa: t, todas, hoje, celular, aoMover, aoReagendar, aoRemover, aoAlternarPasso }: PropsPainel) {
+export function PainelDetalhe({ tarefa: t, todas, hoje, celular, aoMover, aoReagendar, aoRemover, aoAlternarPasso, aoIniciarFoco }: PropsPainel) {
   const etiqueta = etiquetaDoPrazo(t, hoje)
   const feita = t.etapa === 'concluida'
   return (
@@ -158,14 +160,11 @@ export function PainelDetalhe({ tarefa: t, todas, hoje, celular, aoMover, aoReag
         <Botao tipo="secundario" icone="calendario" onClick={aoReagendar}>
           Reagendar
         </Botao>
-        <span className="tarefas-detalhe__foco">
-          <Botao tipo="texto" icone="tocar" disabled aria-describedby={`foco-${t.id}`}>
+        {!feita && aoIniciarFoco && (
+          <Botao tipo="texto" icone="tocar" onClick={aoIniciarFoco}>
             Iniciar foco
           </Botao>
-          <span id={`foco-${t.id}`} className="t-corpo-pequeno texto-3">
-            chega na v1.1
-          </span>
-        </span>
+        )}
       </div>
       {!feita && <CaixaPrevisao previsao={previsaoDeEntrega(t, todas, hoje)} prazo={t.prazo} />}
       <Passos tarefa={t} aoAlternar={aoAlternarPasso} />

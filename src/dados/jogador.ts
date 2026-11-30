@@ -187,7 +187,7 @@ export function reduzirJogador(s: EstadoJogador, a: Acao): EstadoJogador {
 /** O que o Jogador lê da loja. */
 export type FontesJogador = Pick<Estado, 'tarefas' | 'financas' | 'habitos' | 'estudos' | 'jogador'>
 
-export type FonteXp = 'base' | 'tarefa' | 'gasto' | 'pomodoro' | 'revisao' | 'missao' | 'penalidade'
+export type FonteXp = 'base' | 'tarefa' | 'gasto' | 'pomodoro' | 'foco' | 'revisao' | 'missao' | 'penalidade'
 
 export interface EventoXp {
   /** Instante (ms). A base fica antes de tudo. */
@@ -347,6 +347,8 @@ export function eventosDeXp(f: FontesJogador, agora: Date): EventoXp[] {
     const feitaEm = t.etapa === 'concluida' ? (t.feitaEm ? Date.parse(t.feitaEm) : agoraMs) : undefined
     // Feita: vale o prazo da entrega (mudar o prazo depois não mexe no XP). Os dados de exemplo não têm e valem pelo prazo.
     const prazo = feitaEm !== undefined && t.prazoNaEntrega !== undefined ? t.prazoNaEntrega || undefined : prazoQueConta(t)
+    // Blocos do Modo foco: +5 cada (como um bloco de Pomodoro), mesmo antes de a tarefa ser feita.
+    ;(t.focoEm ?? []).forEach((em, i) => eventos.push({ em: Date.parse(em), xp: REGRAS.blocoPomodoro, fonte: 'foco', ref: `${t.id}#${i}` }))
     if (feitaEm !== undefined) {
       const noPrazo = !!prazo && dataDe(feitaEm) <= prazo
       eventos.push({ em: feitaEm, xp: noPrazo ? REGRAS.tarefaNoPrazo : REGRAS.tarefaForaDoPrazo, fonte: 'tarefa', ref: t.id })
@@ -452,7 +454,7 @@ export interface LeituraJogador {
   eventos: EventoXp[]
 }
 
-const FEITOS: FonteXp[] = ['tarefa', 'gasto', 'pomodoro', 'revisao']
+const FEITOS: FonteXp[] = ['tarefa', 'gasto', 'pomodoro', 'foco', 'revisao']
 
 const porInstante = (a: EventoXp, b: EventoXp) => (a.em === b.em ? b.xp - a.xp : a.em < b.em ? -1 : 1)
 

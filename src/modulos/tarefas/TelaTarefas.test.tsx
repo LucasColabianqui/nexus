@@ -239,7 +239,7 @@ describe('Detalhe', () => {
     expect(screen.getByRole('heading', { name: /Passos/ }).textContent).toContain('3 de 4')
     expect(screen.getByText('Qui 19/11 · 11:30–13:00')).toBeTruthy()
     expect(screen.getByText('Café da biblioteca central')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Iniciar foco' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Iniciar foco' })).toHaveProperty('disabled', false)
     expect(screen.getByRole('link', { name: /Texto da seção Sobre/ }).getAttribute('aria-current')).toBe('page')
   })
 

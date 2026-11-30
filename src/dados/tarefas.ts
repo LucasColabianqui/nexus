@@ -44,6 +44,11 @@ export interface Tarefa extends Versionado {
   /** Ligada a um evento da agenda: a agenda do Hoje mostra só o evento. */
   eventoId?: string
   bloco?: Bloco
+  /**
+   * Blocos de foco cumpridos no Modo foco: o instante em que o tempo planejado acabou com o Modo foco aberto. O
+   * Jogador dá +5 XP por bloco (como um bloco de Pomodoro). Sem repetir: o instante é o fim do bloco.
+   */
+  focoEm?: string[]
   feitaEm?: string
   /**
    * O prazo no momento da entrega ('' = sem prazo). O XP de "no prazo" e a penalidade de uma tarefa feita leem este,
@@ -91,6 +96,15 @@ export type AcaoTarefas =
   | { tipo: 'tarefas/excluir'; id: string }
   | { tipo: 'tarefas/pausar'; id: string; em: string }
   | { tipo: 'tarefas/retomar'; id: string; em: string }
+  /**
+   * Modo foco: a tarefa vira o Agora do Hoje (no Hoje, em andamento, primeira da lista) e o bloco corre: retoma o que
+   * faltava ou começa a duração planejada (25 min sem duração). A que era o Agora volta para a lista, com o bloco pausado.
+   */
+  | { tipo: 'tarefas/focar'; id: string; em: string }
+  /** Mais `min` minutos no bloco (a partir de agora, se o tempo já acabou). */
+  | { tipo: 'tarefas/estender'; id: string; min: number; em: string }
+  /** O tempo planejado acabou com o Modo foco aberto: o bloco conta (`fimDoBloco` = quando o bloco terminou). */
+  | { tipo: 'tarefas/focoCumprido'; id: string; fimDoBloco: string }
   /** Esvazia a lixeira: apaga de vez as tarefas removidas antes de `antesDe` (ISO). Ver DIAS_NA_LIXEIRA. */
   | { tipo: 'tarefas/esvaziarLixeira'; antesDe: string }
   /** O dia virou (ver `virarDia`). `em` é o instante de agora (para pausar o bloco que estava correndo). */
@@ -248,6 +262,47 @@ function reduzirItens(s: EstadoTarefas, a: Acao): EstadoTarefas {
       return { itens: s.itens.filter((t) => t.id !== a.id) }
     case 'tarefas/pausar':
       return { itens: atualizarItem(s.itens, a.id, (t) => ({ bloco: { restanteSeg: restanteDe(t.bloco, a.em) } })) }
+    case 'tarefas/focar': {
+      const alvo = s.itens.find((t) => t.id === a.id)
+      if (!alvo || alvo.etapa === 'concluida' || alvo.removidaEm) return s
+      const primeira = Math.min(0, ...s.itens.filter((t) => t.paraHoje && t.ordemHoje !== undefined).map((t) => t.ordemHoje!)) - 1
+      // O que faltava, se o bloco estava pausado com tempo; senão, a duração planejada inteira.
+      const restante = alvo.bloco && (alvo.bloco.terminaEm || (alvo.bloco.restanteSeg ?? 0) > 0) ? restanteDe(alvo.bloco, a.em) : (alvo.duracaoMin ?? 25) * 60
+      const seg = restante > 0 ? restante : (alvo.duracaoMin ?? 25) * 60
+      return {
+        itens: s.itens.map((t) => {
+          if (t.id === a.id) {
+            return {
+              ...t,
+              versao: t.versao + 1,
+              etapa: 'andamento' as const,
+              paraHoje: true,
+              ordemHoje: alvo.paraHoje && alvo.etapa === 'andamento' ? t.ordemHoje : primeira,
+              bloco: { terminaEm: new Date(Date.parse(a.em) + seg * 1000).toISOString() },
+            }
+          }
+          // O Agora de antes volta para a lista, pausado onde estava.
+          if (t.paraHoje && t.etapa === 'andamento' && !t.removidaEm) {
+            return { ...t, versao: t.versao + 1, etapa: 'pendente' as const, bloco: { restanteSeg: restanteDe(t.bloco, a.em) } }
+          }
+          return t
+        }),
+      }
+    }
+    case 'tarefas/estender':
+      return {
+        itens: atualizarItem(s.itens, a.id, (t) => {
+          const agoraMs = Date.parse(a.em)
+          const base = t.bloco?.terminaEm ? Math.max(agoraMs, Date.parse(t.bloco.terminaEm)) : agoraMs + (t.bloco?.restanteSeg ?? 0) * 1000
+          const fim = base + a.min * 60_000
+          // Pausado continua pausado (com mais tempo); correndo continua correndo.
+          return { bloco: t.bloco?.terminaEm ? { terminaEm: new Date(fim).toISOString() } : { restanteSeg: Math.round((fim - agoraMs) / 1000) } }
+        }),
+      }
+    case 'tarefas/focoCumprido':
+      return {
+        itens: atualizarItem(s.itens, a.id, (t) => (t.focoEm?.includes(a.fimDoBloco) ? {} : { focoEm: [...(t.focoEm ?? []), a.fimDoBloco] })),
+      }
     case 'tarefas/retomar':
       return {
         itens: atualizarItem(s.itens, a.id, (t) => ({

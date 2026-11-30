@@ -167,6 +167,7 @@ const tarefa = objeto<Tarefa>({
   notas: opc(texto),
   eventoId: opc(texto),
   bloco: opc(objeto<Bloco>({ terminaEm: opc(texto), restanteSeg: opc(numero) })),
+  focoEm: opc(lista(texto)),
   feitaEm: opc(texto),
   prazoNaEntrega: opc(texto),
   vencidaEm: opc(texto),
