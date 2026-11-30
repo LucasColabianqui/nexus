@@ -198,7 +198,11 @@ export function responderFerramenta(e: Estado, f: Ferramenta, original: string, 
       const evento = eventoParecido(e, t, f.dia, f.hora)
       const hora = f.hora ?? evento?.inicio ?? t.hora
       if (diaNaAgenda(t, c.hoje) === f.dia && t.hora === hora) {
-        return so(c, `“${t.titulo}” já está ${quando(f.dia, hora)}. Para mudar, me diga o novo horário (ex.: “passe ${t.titulo} para as 10h”) ou peça para espaçar as tarefas do dia. Não mudei nada.`)
+        // Sem hora nova: oferece os próximos horários livres do dia em que ela cabe (até 3), para a pessoa escolher.
+        const livres = horariosLivres(c, t, f.dia)
+        const opcoes = livres.length ? ` Horários livres ${f.dia === c.hoje ? 'hoje' : noDia(f.dia)} em que ela cabe: ${juntar(livres)}.` : ''
+        const exemplo = livres[0] ?? '10:00'
+        return so(c, `“${t.titulo}” já está ${quando(f.dia, hora)}.${opcoes} Me diga o novo horário (ex.: “passe ${t.titulo} para as ${exemplo}”) ou peça para espaçar as tarefas do dia. Não mudei nada.`)
       }
       return montarDia(c, { amanha: false, completo: false }, [{ tarefa: t, dia: f.dia, hora, evento, motivo: 'pedido' }])
     }
@@ -939,7 +943,7 @@ export function replanejar(c: Contexto, p: PedidoDeReplanejar): Resposta {
 /** Pedido de replanejar no modo simples: "replaneje minha semana", "refaça minhas tarefas", "reorganize as atrasadas". */
 export function pedeReplanejar(n: string): boolean {
   return (
-    /\b(replanej\w*|reorganiz\w*|refa(ca|z|zer|zendo)|redistribu\w*|reagend\w*|reprogram\w*)\b.*\b(tarefas|semana|tudo|todas|atrasad\w*|dias|agenda)\b/.test(n) ||
+    /\b(replanej\w*|reorganiz\w*|refa(ca|z|zer|zendo)|redistribu\w*|reagend\w*|reprogram\w*|remarc\w*|remarqu\w*)\b.*\b(tarefas|semana|tudo|todas|atrasad\w*|dias|agenda)\b/.test(n) ||
     /\b(organiz\w*|planej\w*|distribu\w*)\b.*\b(semana|todas as tarefas|minhas tarefas|tarefas atrasadas|as atrasadas)\b/.test(n)
   )
 }
@@ -1054,4 +1058,21 @@ export function espacar(c: Contexto, p: PedidoDeEspacar): Resposta {
   const texto = `Espacei ${plural(escolhidas.length - fora.length, 'tarefa', 'tarefas')} ${qual} com ${duracao(intervalo)} entre uma e outra: ${juntar(novos)}.${semDuracao}${foraTexto}`
   const base = { alteracoes, decisoes: [], dia, resumo: '' }
   return comProposta(c, texto, { ...base, resumo: fraseDaProposta({ ...base, id: '', numero: 0, pedido: '', estado: 'aberta', removidas: [], criadaEm: '' }) })
+}
+
+/**
+ * Até 3 horários em que a tarefa cabe no dia (sem bater com a agenda nem com as outras tarefas, nunca antes de agora),
+ * de hora em hora dentro das lacunas livres, fora o horário em que ela já está.
+ */
+function horariosLivres(c: Contexto, t: Tarefa, dia: string): string[] {
+  const dur = t.duracaoMin ?? BLOCO_MINIMO
+  const saida: string[] = []
+  for (const l of lacunas(c.e, dia, c.agora, new Set([t.id]))) {
+    for (let ini = l.ini; ini + dur <= l.fim && saida.length < 3; ini += 60) {
+      const hora = hhmm(ini)
+      if (hora !== t.hora) saida.push(hora)
+    }
+    if (saida.length >= 3) break
+  }
+  return saida
 }

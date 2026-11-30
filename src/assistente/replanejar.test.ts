@@ -95,7 +95,7 @@ describe('replanejar: várias tarefas em vários dias', () => {
 
 describe('replanejar: entender o pedido', () => {
   it('reconhece os jeitos de pedir', () => {
-    for (const t of ['refaça minhas tarefas', 'reorganize minha semana', 'reagende as atrasadas', 'redistribua tudo até sexta', 'planeje minha semana', 'replaneje os próximos dias']) {
+    for (const t of ['refaça minhas tarefas', 'reorganize minha semana', 'reagende as atrasadas', 'quero que remarque todas as tarefas', 'remarcar minhas tarefas da semana', 'redistribua tudo até sexta', 'planeje minha semana', 'replaneje os próximos dias']) {
       expect(pedeReplanejar(normalizar(t)), t).toBe(true)
     }
     for (const t of ['monte meu dia', 'mova a reunião para quinta', 'o que tenho na segunda?']) {
@@ -123,5 +123,14 @@ describe('replanejar: entender o pedido', () => {
     const fisica = e.tarefas.itens.find((t) => t.titulo === 'Entregar resumo de Física II')!
     expect(r.proposta!.alteracoes[0].alvo.id).toBe(fisica.id)
     semConflitoEDentroDoLivre(aplicar(e, r), SEMANA)
+  })
+})
+
+describe('replanejar: "remarque todas as tarefas"', () => {
+  it('vira a proposta de replanejar (e não pedido de evento nem "uma tarefa por vez")', () => {
+    const e = estadoInicial('cheio')
+    const r = responder(e, 'quero que remarque todas as tarefas', AGORA, 'rm1')
+    expect(r.mensagens[0].texto).toMatch(/^Li sua agenda e as tarefas de .+\. Proponho \d+ mudanças/)
+    expect(r.proposta).toBeDefined()
   })
 })

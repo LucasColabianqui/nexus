@@ -596,3 +596,14 @@ describe('espaçar as tarefas de um dia', () => {
     expect(r.mensagens[0].texto).toMatch(/pelo menos duas tarefas com horário hoje/)
   })
 })
+
+describe('remarcar sem dizer o horário', () => {
+  it('oferece os próximos horários livres do dia, em vez de só dizer que já está lá', () => {
+    const base = estadoInicial('vazio')
+    const t: Tarefa = { id: 't-x', versao: 1, titulo: 'Teste', area: '', etapa: 'pendente', hora: '15:00', duracaoMin: 30, paraHoje: true, ordemHoje: 1, subtarefas: [], criadaPor: 'voce', criadaEm: '2026-11-16T12:00:00.000Z' }
+    const e: Estado = { ...base, agenda: { ...base.agenda, eventos: [] }, tarefas: { itens: [t] } }
+    const r = traduzirResposta({ tipo: 'ferramenta', nome: 'mover_tarefa', argumentos: { tarefa: 'Teste', dia: '2026-11-17' } }, e, 'remarque o teste', AGORA, 'hl1')
+    expect(r.proposta).toBeUndefined()
+    expect(r.mensagens[0].texto).toMatch(/^“Teste” já está .+15:00\. Horários livres hoje em que ela cabe: 14:45, 15:45 e 16:45\. Me diga o novo horário/)
+  })
+})

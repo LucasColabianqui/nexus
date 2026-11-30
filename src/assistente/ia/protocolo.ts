@@ -134,7 +134,7 @@ export const FERRAMENTAS = [
     function: {
       name: 'replanejar',
       description:
-        'Reorganiza VÁRIAS tarefas em VÁRIOS dias numa proposta só: o app acha os horários livres, respeita o tempo livre de cada dia e mostra tudo para a pessoa confirmar. Use para "refaça minhas tarefas", "reorganize minha semana", "reagende as atrasadas", "distribua tudo até sexta". Para UMA tarefa, use mover_tarefa; para só hoje ou amanhã no jeito de sempre, montar_dia.',
+        'Reorganiza VÁRIAS tarefas em VÁRIOS dias numa proposta só: o app acha os horários livres, respeita o tempo livre de cada dia e mostra tudo para a pessoa confirmar. Use para "refaça minhas tarefas", "remarque todas as tarefas", "reorganize minha semana", "reagende as atrasadas", "distribua tudo até sexta". Para UMA tarefa, use mover_tarefa; para só hoje ou amanhã no jeito de sempre, montar_dia.',
       parameters: {
         type: 'object',
         properties: {
