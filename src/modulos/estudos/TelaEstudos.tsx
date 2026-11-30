@@ -19,6 +19,7 @@ import { modoRapido, useAcoesEstudos, useDemonstracaoPomodoro } from './pomodoro
 import { AbaMateriais } from './materiais/AbaMateriais'
 import { AbaFlashcards, MINIMO_SIMULADO, RevisaoCartoes } from './Flashcards'
 import { PaginaSimulado } from './Simulado'
+import { DialogoExcluirMateria } from './ExcluirMateria'
 import { contagemPorMateria } from '../../dados/materiais'
 import './estudos.css'
 
@@ -157,6 +158,7 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
   const agora = useAgoraEstudos(estado)
   const acoes = useAcoesEstudos()
   const [formAberto, setFormAberto] = useState(false)
+  const [excluindo, setExcluindo] = useState<string | null>(null)
   const plataforma = plataformaDe(ponto)
   const celular = ponto === 'celular'
   const s = estado.estudos
@@ -254,6 +256,7 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
           materias={l.materias}
           materiais={contagemPorMateria(s.materiais ?? [])}
           aoVerMateriais={(id) => ir(`estudos/materiais/${id}`)}
+          aoExcluir={setExcluindo}
           rodape={
             celular && (
               <Botao tipo="texto" icone="mais" className="estudos__adicionar" onClick={() => setFormAberto(true)}>
@@ -327,6 +330,7 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
         </div>
       </Abas>
       {form}
+      {excluindo && <DialogoExcluirMateria id={excluindo} plataforma={plataforma} aoFechar={() => setExcluindo(null)} />}
     </div>
   )
 }

@@ -140,6 +140,13 @@ export type AcaoEstudos =
   | { tipo: 'estudos/removerRevisao'; id: string }
   /** Apaga de vez. Só para desfazer uma criação (não apaga matéria com sessões, revisões ou Pomodoro). */
   | { tipo: 'estudos/removerMateria'; id: string }
+  /**
+   * Excluir a matéria (pela lista de Matérias): saem junto as revisões, os flashcards e os simulados dela; as sessões
+   * ficam (o histórico e o XP continuam) e os materiais ficam sem matéria. Não exclui com um Pomodoro dela rodando.
+   */
+  | { tipo: 'estudos/excluirMateria'; id: string }
+  /** O Desfazer de excluir: põe de volta o que saiu (só o que ainda não voltou), sem mexer no que mudou depois. */
+  | { tipo: 'estudos/restaurarMateria'; retrato: RetratoMateria }
   | { tipo: 'estudos/alternarSom'; ligado: boolean }
   /** Só para a demonstração (?pomodoro=rodando|pausa, em desenvolvimento): põe a sessão num estado pronto. */
   | { tipo: 'estudos/definirPomodoro'; pomodoro: Pomodoro | null }
@@ -352,6 +359,46 @@ export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
       return { ...s, materias, foco }
     }
 
+    case 'estudos/excluirMateria': {
+      if (s.pomodoro?.materiaId === a.id || !s.materias.some((m) => m.id === a.id)) return s
+      const materias = s.materias.filter((m) => m.id !== a.id)
+      const foco = s.foco?.materiaId === a.id ? (materias[0] ? { materiaId: materias[0].id } : null) : s.foco
+      return {
+        ...s,
+        materias,
+        foco,
+        revisoes: s.revisoes.filter((r) => r.materiaId !== a.id),
+        ...(s.cartoes ? { cartoes: s.cartoes.filter((c) => c.materiaId !== a.id) } : {}),
+        ...(s.simulados ? { simulados: s.simulados.filter((x) => x.materiaId !== a.id) } : {}),
+        ...(s.materiais
+          ? {
+              materiais: s.materiais.map((m) =>
+                m.materiaId === a.id || m.sugestaoIA?.materiaId === a.id
+                  ? { ...m, materiaId: m.materiaId === a.id ? undefined : m.materiaId, sugestaoIA: m.sugestaoIA?.materiaId === a.id ? undefined : m.sugestaoIA }
+                  : m,
+              ),
+            }
+          : {}),
+      }
+    }
+
+    case 'estudos/restaurarMateria': {
+      const r = a.retrato
+      if (s.materias.some((m) => m.id === r.materia.id)) return s
+      const i = Math.max(0, Math.min(s.materias.length, r.posicao))
+      const faltam = <T extends { id: string }>(atuais: readonly T[] | undefined, antes: readonly T[]) => antes.filter((x) => !(atuais ?? []).some((y) => y.id === x.id))
+      const materiais = s.materiais?.map((m) => r.materiais.find((x) => x.id === m.id && !m.materiaId) ?? m)
+      return {
+        ...s,
+        materias: [...s.materias.slice(0, i), r.materia, ...s.materias.slice(i)],
+        foco: r.foco ?? s.foco,
+        revisoes: [...s.revisoes, ...faltam(s.revisoes, r.revisoes)],
+        ...(r.cartoes.length || s.cartoes ? { cartoes: [...(s.cartoes ?? []), ...faltam(s.cartoes, r.cartoes)] } : {}),
+        ...(r.simulados.length || s.simulados ? { simulados: [...(s.simulados ?? []), ...faltam(s.simulados, r.simulados)] } : {}),
+        ...(materiais ? { materiais } : {}),
+      }
+    }
+
     case 'estudos/alternarSom':
       return s.som === a.ligado ? s : { ...s, som: a.ligado }
 
@@ -496,5 +543,33 @@ export function estudosDeExemplo(demo: Demo): EstadoEstudos {
     som: true,
     materiais: materiaisDeExemplo(demo),
     cartoes: cartoesDeExemplo('2026-11-17', em('2026-11-10', '20:00')),
+  }
+}
+
+/** O que sai quando a matéria é excluída (para o Desfazer pôr de volta). */
+export interface RetratoMateria {
+  materia: Materia
+  posicao: number
+  /** O foco do Pomodoro, se era nesta matéria. */
+  foco?: EstadoEstudos['foco']
+  revisoes: Revisao[]
+  cartoes: Cartao[]
+  simulados: Simulado[]
+  /** Os materiais como estavam (com a matéria), para ela voltar neles. */
+  materiais: Material[]
+}
+
+/** O retrato da matéria antes de excluir: a posição e tudo o que é dela. */
+export function retratoDaMateria(s: EstadoEstudos, id: string): RetratoMateria | undefined {
+  const posicao = s.materias.findIndex((m) => m.id === id)
+  if (posicao < 0) return undefined
+  return {
+    materia: s.materias[posicao],
+    posicao,
+    ...(s.foco?.materiaId === id ? { foco: s.foco } : {}),
+    revisoes: s.revisoes.filter((r) => r.materiaId === id),
+    cartoes: (s.cartoes ?? []).filter((c) => c.materiaId === id),
+    simulados: (s.simulados ?? []).filter((x) => x.materiaId === id),
+    materiais: (s.materiais ?? []).filter((m) => m.materiaId === id || m.sugestaoIA?.materiaId === id),
   }
 }

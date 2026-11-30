@@ -230,3 +230,26 @@
   flex-wrap: wrap;
   gap: var(--espaco-8);
 }
+
+/* A matéria com o ⋯ (Excluir): o menu fica no canto, ao lado do nome. */
+.estudos__materia--com-menu {
+  position: relative;
+  padding-right: calc(var(--tamanho-alvo) + var(--espaco-4));
+}
+.estudos__materia-menu {
+  position: absolute;
+  top: -10px;
+  right: 0;
+}
+.excluir-materia__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.excluir-materia__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-24);
+}

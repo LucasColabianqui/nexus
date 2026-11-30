@@ -3,6 +3,7 @@ import { Aviso } from '../../componentes/Aviso'
 import { Botao } from '../../componentes/Botao'
 import { CampoSelect, CampoTexto } from '../../componentes/Campos'
 import { Icone } from '../../componentes/Icone'
+import { Menu } from '../tarefas/Menu'
 import { LinhaLista, Secao } from '../../componentes/Lista'
 import type { Plataforma } from '../../componentes/plataforma'
 import { ProgressoBarra } from '../../componentes/Progresso'
@@ -181,9 +182,11 @@ interface PropsListaMaterias {
   materiais?: Map<string, number>
   aoVerMateriais?: (materiaId: string) => void
   rodape?: ReactNode
+  /** O ⋯ de cada matéria: "Excluir matéria…" (abre a confirmação). */
+  aoExcluir?: (id: string) => void
 }
 
-export function ListaMaterias({ materias, materiais, aoVerMateriais, rodape }: PropsListaMaterias) {
+export function ListaMaterias({ materias, materiais, aoVerMateriais, rodape, aoExcluir }: PropsListaMaterias) {
   return (
     <section className="estudos__secao" aria-labelledby="secao-materias">
       <Secao id="secao-materias" titulo="Matérias" contagem={String(materias.length)} />
@@ -191,8 +194,20 @@ export function ListaMaterias({ materias, materiais, aoVerMateriais, rodape }: P
         {materias.map((m) => {
           const n = materiais?.get(m.id) ?? 0
           return (
-            <li key={m.id} className="estudos__materia">
+            <li key={m.id} className={`estudos__materia${aoExcluir ? ' estudos__materia--com-menu' : ''}`}>
               <ProgressoBarra rotulo={m.nome} valor={m.feitoMin} maximo={m.metaMin} fracao={`${horas(m.feitoMin)} de ${horas(m.metaMin)}`} />
+              {aoExcluir && (
+                <Menu
+                  rotulo={`Opções de ${m.nome}`}
+                  alinhar="fim"
+                  grupos={[{ itens: [{ id: 'excluir', rotulo: 'Excluir matéria…', icone: 'lixeira', aoEscolher: () => aoExcluir(m.id) }] }]}
+                  gatilho={(p) => (
+                    <button type="button" className="botao-icone botao-icone--texto estudos__materia-menu" aria-label={`Opções de ${m.nome}`} title="Mais opções" {...p}>
+                      <Icone nome="mais-opcoes" />
+                    </button>
+                  )}
+                />
+              )}
               {n > 0 && aoVerMateriais && (
                 <button type="button" className="estudos__ver-materiais t-corpo-pequeno" onClick={() => aoVerMateriais(m.id)}>
                   <Icone nome="anexo" tamanho={16} />
