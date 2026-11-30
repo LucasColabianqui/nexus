@@ -85,8 +85,14 @@ function prepararMais(ev: PointerEvent<HTMLLIElement> | FocusEvent<HTMLLIElement
   li.style.setProperty('--bloco-l', `${r.width}px`)
   li.style.setProperty('--bloco-a', `${m.altura}px`)
   li.style.setProperty('--bloco-topo', `${m.topo - m.alvoTopo}px`)
-  // O bloco alto abre o cartão ao lado (a partir da borda direita); os outros, por cima, a partir da esquerda.
-  li.dataset.abreX = (alto ? r.right : r.left) + LARGURA_MAIS > direita ? 'esquerda' : 'direita'
+  const esquerda = Math.max(caixa?.left ?? 0, 0)
+  // O bloco alto abre o cartão ao lado, se couber (à direita; senão, à esquerda). Sem espaço dos dois lados (ex.: a
+  // vista Dia numa tela estreita, com o bloco na largura toda), abre por cima do bloco, como os outros.
+  const cabeDireita = r.right + LARGURA_MAIS <= direita
+  const cabeEsquerda = r.left - LARGURA_MAIS >= esquerda
+  const deLado = alto && (cabeDireita || cabeEsquerda)
+  li.dataset.lado = deLado ? 'sim' : 'nao'
+  li.dataset.abreX = deLado ? (cabeDireita ? 'direita' : 'esquerda') : r.left + LARGURA_MAIS > direita ? 'esquerda' : 'direita'
   li.dataset.abreY = topoDesenho + ALTURA_MAIS > base && topoDesenho - ALTURA_MAIS > (caixa?.top ?? 0) ? 'cima' : 'baixo'
 }
 

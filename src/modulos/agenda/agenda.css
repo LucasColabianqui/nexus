@@ -512,6 +512,7 @@
     left: 0;
     display: block;
     width: max(var(--bloco-l, 100%), 248px);
+    max-width: calc(100vw - 2 * var(--espaco-16));
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
@@ -781,29 +782,29 @@
  * ao cartão sem perder o hover.
  */
 @media (hover: hover) {
-  .grade__item--alto .bloco-mais {
+  .grade__item--alto[data-lado='sim'] .bloco-mais {
     left: 100%;
     width: 254px;
     padding-left: 6px;
   }
-  .grade__item--alto[data-abre-x='esquerda'] .bloco-mais {
+  .grade__item--alto[data-lado='sim'][data-abre-x='esquerda'] .bloco-mais {
     right: 100%;
     left: auto;
     padding-right: 6px;
     padding-left: 0;
   }
-  .grade__item--alto .bloco-mais__cartao {
+  .grade__item--alto[data-lado='sim'] .bloco-mais__cartao {
     --fecha-t: 0px;
     --fecha-r: 100%;
     --fecha-b: 0px;
     --fecha-e: 0px;
     min-height: 0;
   }
-  .grade__item--alto[data-abre-x='esquerda'] .bloco-mais__cartao {
+  .grade__item--alto[data-lado='sim'][data-abre-x='esquerda'] .bloco-mais__cartao {
     --fecha-r: 0px;
     --fecha-e: 100%;
   }
-  .grade__item--alto[data-abre-y='cima'] .bloco-mais__cartao {
+  .grade__item--alto[data-lado='sim'][data-abre-y='cima'] .bloco-mais__cartao {
     --fecha-t: 0px;
     --fecha-b: 0px;
   }
