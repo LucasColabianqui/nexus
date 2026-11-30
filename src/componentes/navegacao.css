@@ -251,3 +251,184 @@
 .grupo-nav__seta--fechada {
   rotate: -90deg;
 }
+
+/*
+ * O leque do Mais (celular): destinos flutuando sobre um véu, alinhados ao Mais (a última coluna da barra), com um
+ * fio cobre que sobe do botão até o último item. Rótulo à esquerda, ícone redondo à direita, como um "speed dial".
+ */
+.leque__veu {
+  position: fixed;
+  z-index: 11;
+  inset: 0;
+  background: var(--veu-fundo);
+  backdrop-filter: blur(2px);
+}
+.leque {
+  position: fixed;
+  z-index: 12;
+  right: calc(10% - 24px);
+  bottom: calc(64px + env(safe-area-inset-bottom) + var(--espaco-12));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-12);
+}
+/* O fio: do Mais até o item de cima, atrás dos ícones. */
+.leque::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 24px;
+  right: 23px;
+  bottom: calc(-1 * var(--espaco-12) - 8px);
+  width: var(--traco-fio);
+  background: var(--marca-acento);
+  transform-origin: bottom center;
+}
+.leque__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 48px;
+  padding: 0;
+  color: var(--texto-1);
+}
+.leque__rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-8) var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+}
+.leque__conta {
+  min-width: 20px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-2);
+  text-align: center;
+}
+.leque__icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+}
+/* O destino de agora: o nó cobre (anel e centro). */
+.leque__item--ativo .leque__icone {
+  border-color: var(--marca-acento);
+  color: var(--marca-acento);
+}
+.leque__item--mais .leque__icone {
+  border-style: dashed;
+}
+.leque__item:focus-visible {
+  outline: none;
+}
+.leque__item:focus-visible .leque__icone {
+  box-shadow: var(--anel-foco);
+}
+.leque__item:active .leque__icone {
+  scale: 0.94;
+}
+
+/* Com o leque aberto, a barra fica por cima do véu (o Mais vira o X que fecha). */
+.barra-inferior--leque {
+  z-index: 13;
+}
+.destino__mais {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.destino__mais > .icone {
+  grid-area: 1 / 1;
+}
+.destino__mais-x {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
+}
+.destino--leque .destino__mais-grade {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.6;
+}
+.destino--leque .destino__mais-x {
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .destino__mais > .icone {
+    transition:
+      opacity 180ms var(--mov-saida, ease-out),
+      rotate 320ms var(--mov-mola, ease-out),
+      scale 320ms var(--mov-mola, ease-out);
+  }
+  .leque__veu--aberto {
+    animation: leque-veu-entra 220ms ease-out backwards;
+  }
+  .leque__veu--fechando {
+    animation: leque-veu-sai 220ms ease-in forwards;
+  }
+  .leque--aberto::before {
+    animation: leque-fio 360ms var(--mov-saida, ease-out) backwards;
+  }
+  .leque--fechando::before {
+    animation: leque-fio 180ms ease-in reverse forwards;
+  }
+  /* Os itens saem do Mais: sobem em fila (o de baixo primeiro), com mola; o rótulo chega deslizando. */
+  .leque--aberto .leque__item {
+    animation: leque-item-entra 420ms var(--mov-mola, ease-out) calc(var(--i) * 40ms) backwards;
+  }
+  .leque--aberto .leque__rotulo {
+    animation: leque-rotulo-entra 300ms var(--mov-saida, ease-out) calc(var(--i) * 40ms + 80ms) backwards;
+  }
+  .leque--fechando .leque__item {
+    animation: leque-item-sai 180ms ease-in calc((var(--itens) - 1 - var(--i)) * 20ms) forwards;
+  }
+}
+@keyframes leque-veu-entra {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leque-veu-sai {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes leque-fio {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes leque-item-entra {
+  from {
+    opacity: 0;
+    translate: 0 calc(24px + var(--i) * 10px);
+    scale: 0.6;
+  }
+}
+@keyframes leque-rotulo-entra {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
+}
+@keyframes leque-item-sai {
+  to {
+    opacity: 0;
+    translate: 0 calc(16px + var(--i) * 8px);
+    scale: 0.7;
+  }
+}

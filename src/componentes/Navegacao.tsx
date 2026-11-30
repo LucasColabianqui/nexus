@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { contarNaoLidos } from '../dados/alertas'
 import { useLoja } from '../dados/loja'
 import { destinosFixos, gruposDeModulos } from '../dados/modulos'
@@ -6,6 +6,7 @@ import { moduloLigado } from '../dados/pequenas'
 import { useAgora } from '../dados/relogio'
 import { visiveis } from '../modulos/tarefas/dados'
 import { Icone } from './Icone'
+import { semMovimento } from './movimento'
 import { Assinatura, Simbolo } from './Marca'
 import './navegacao.css'
 
@@ -185,9 +186,40 @@ export function BotaoCaptura({ celular }: { celular?: boolean }) {
   )
 }
 
-/** Barra inferior do celular: Hoje, um destino fixável (Agenda), o + central, Assistente e Mais. A borda de cima é o fio. */
+/** Quanto dura a saída do leque (os itens descem de volta para o Mais). */
+const SAIDA_LEQUE_MS = 220
+
+/**
+ * Barra inferior do celular: Hoje, um destino fixável (Agenda), o + central, Assistente e Mais. A borda de cima é o fio.
+ * O Mais abre um leque flutuante, a partir dele: os outros módulos ligados (os que não têm lugar na barra) e, por
+ * último, "Mais", que leva à tela com tudo (Alertas, Configurações). Os itens sobem em fila com mola, um fio cobre se
+ * desenha do Mais até eles e o ícone vira um X. Esc, tocar fora ou escolher um destino fecha.
+ */
 export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: (id: string) => void }) {
   const { estado } = useLoja()
+  const [leque, setLeque] = useState<'fechado' | 'aberto' | 'fechando'>('fechado')
+  const idLeque = useId()
+  const botaoMais = useRef<HTMLButtonElement>(null)
+  const primeiro = useRef<HTMLButtonElement>(null)
+  const fechar = (devolverFoco = false) => {
+    if (leque !== 'aberto') return
+    if (devolverFoco) botaoMais.current?.focus()
+    if (semMovimento()) return setLeque('fechado')
+    setLeque('fechando')
+    window.setTimeout(() => setLeque('fechado'), SAIDA_LEQUE_MS)
+  }
+  // Aberto: o foco vai para o primeiro destino; Esc fecha e devolve o foco ao Mais.
+  useEffect(() => {
+    if (leque !== 'aberto') return
+    primeiro.current?.focus()
+    const aoTeclar = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') fechar(true)
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+    // fechar só depende de `leque`, que já está aqui.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leque])
   // O destino fixável é a Agenda; com ela desligada, vale o primeiro módulo ligado (sem nenhum, os Alertas).
   const modulos = gruposDeModulos.flatMap((g) => g.modulos)
   const fixavel = modulos.find((m) => m.id === 'agenda' && moduloLigado(estado.config, m.id)) ??
@@ -201,8 +233,47 @@ export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: 
   ]
   // O que não tem destino na barra (Tarefas, Estudos, Finanças, Jogador, Alertas, Configurações…) mora em "Mais".
   const ativoNaBarra = DESTINOS_CELULAR.some((d) => d?.id === ativo) ? ativo : 'mais'
+  // O leque: os módulos ligados fora da barra e, por último, a tela Mais.
+  const abertas = visiveis(estado.tarefas.itens, estado.demo).filter((t) => t.etapa !== 'concluida').length
+  const itensLeque = [
+    ...modulos.filter((m) => moduloLigado(estado.config, m.id) && m.id !== fixavel.id).map((m) => ({ id: m.id, rotulo: m.rotulo, icone: m.icone, conta: m.id === 'tarefas' && abertas ? abertas : undefined })),
+    { id: 'mais', rotulo: 'Mais', icone: 'grade', conta: undefined as number | undefined },
+  ]
+  const escolher = (id: string) => {
+    aoNavegar(id)
+    fechar()
+  }
   return (
-    <nav className="barra-inferior" aria-label="Navegação principal">
+    <>
+      {leque !== 'fechado' && (
+        <>
+          <div className={`leque__veu leque__veu--${leque}`} aria-hidden="true" onClick={() => fechar()} />
+          <div id={idLeque} className={`leque leque--${leque}`} role="menu" aria-label="Outros destinos" style={{ '--itens': itensLeque.length } as CSSProperties}>
+            {itensLeque.map((d, i) => (
+              <button
+                key={d.id}
+                ref={i === 0 ? primeiro : undefined}
+                type="button"
+                role="menuitem"
+                className={`leque__item${ativo === d.id ? ' leque__item--ativo' : ''}${d.id === 'mais' ? ' leque__item--mais' : ''}`}
+                // O mais perto do botão (embaixo) sobe primeiro.
+                style={{ '--i': itensLeque.length - 1 - i } as CSSProperties}
+                aria-label={d.conta ? `${d.rotulo}, ${d.conta} abertas` : d.rotulo}
+                onClick={() => escolher(d.id)}
+              >
+                <span className="leque__rotulo t-rotulo">
+                  {d.rotulo}
+                  {d.conta !== undefined && <span className="leque__conta t-numero-p">{d.conta}</span>}
+                </span>
+                <span className="leque__icone">
+                  <Icone nome={d.icone} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    <nav className={`barra-inferior${leque === 'aberto' ? ' barra-inferior--leque' : ''}`} aria-label="Navegação principal">
       {DESTINOS_CELULAR.map((d) =>
         d === null ? (
           <div key="captura" className="barra-inferior__captura">
@@ -211,17 +282,27 @@ export function BarraInferior({ ativo, aoNavegar }: { ativo: string; aoNavegar: 
         ) : (
           <button
             key={d.id}
+            ref={d.id === 'mais' ? botaoMais : undefined}
             type="button"
-            className={`destino${ativoNaBarra === d.id ? ' destino--ativo' : ''}`}
+            className={`destino${ativoNaBarra === d.id ? ' destino--ativo' : ''}${d.id === 'mais' && leque === 'aberto' ? ' destino--leque' : ''}`}
             data-destino={d.id}
             aria-current={ativoNaBarra === d.id ? 'page' : undefined}
-            onClick={() => aoNavegar(d.id)}
+            {...(d.id === 'mais' ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': leque === 'aberto', 'aria-controls': idLeque } : {})}
+            onClick={() => (d.id === 'mais' ? (leque === 'aberto' ? fechar() : setLeque('aberto')) : aoNavegar(d.id))}
           >
-            <Icone nome={d.icone} />
+            {d.id === 'mais' ? (
+              <span className="destino__mais" aria-hidden="true">
+                <Icone nome="grade" className="destino__mais-grade" />
+                <Icone nome="fechar" className="destino__mais-x" />
+              </span>
+            ) : (
+              <Icone nome={d.icone} />
+            )}
             <span className={ativoNaBarra === d.id ? 't-legenda-forte' : 't-legenda'}>{d.rotulo}</span>
           </button>
         ),
       )}
     </nav>
+    </>
   )
 }
