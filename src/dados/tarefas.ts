@@ -74,11 +74,25 @@ export interface EstadoTarefas {
    * Ausente nos dados de antes desta versão.
    */
   diaDoHoje?: string
+  /** As vistas salvas de Tarefas: a aba e os filtros, com um nome, para abrir de novo com um clique. */
+  vistas?: VistaSalva[]
+}
+
+/** Uma vista salva de Tarefas: a aba (Kanban, Lista…) e os filtros como estão no endereço ("projeto=…&prazo=semana"). */
+export interface VistaSalva {
+  id: string
+  nome: string
+  vista: 'hoje' | 'kanban' | 'calendario' | 'lista'
+  filtros: string
 }
 
 export type AcaoTarefas =
   | { tipo: 'tarefas/criar'; tarefa: Tarefa }
   | { tipo: 'tarefas/atualizar'; id: string; patch: Partial<Tarefa> }
+  /** Guarda (ou troca, pelo id) uma vista salva; `posicao` a põe de volta no lugar (o Desfazer de excluir). */
+  | { tipo: 'tarefas/salvarVista'; vista: VistaSalva; posicao?: number }
+  | { tipo: 'tarefas/renomearVista'; id: string; nome: string }
+  | { tipo: 'tarefas/excluirVista'; id: string }
   /** Conclui. Se era a tarefa do agora, a próxima da ordem do Hoje assume o cartão, pausada. */
   | { tipo: 'tarefas/concluir'; id: string; em: string }
   | { tipo: 'tarefas/reabrir'; id: string }
@@ -215,9 +229,40 @@ export function virarDia(s: EstadoTarefas, hoje: string, em: string): Virada {
 }
 
 export function reduzirTarefas(s: EstadoTarefas, a: Acao): EstadoTarefas {
+  const vistas = reduzirVistas(s.vistas, a)
+  if (vistas !== s.vistas) return vistas?.length ? { ...s, vistas } : semVistas(s)
   const r = reduzirItens(s, a)
-  // Os casos abaixo devolvem só { itens }: o dia do Hoje passa adiante.
-  return r !== s && r.diaDoHoje === undefined && s.diaDoHoje !== undefined ? { ...r, diaDoHoje: s.diaDoHoje } : r
+  if (r === s) return r
+  // Os casos abaixo devolvem só { itens }: o dia do Hoje e as vistas salvas passam adiante.
+  let fim = r
+  if (r.diaDoHoje === undefined && s.diaDoHoje !== undefined) fim = { ...fim, diaDoHoje: s.diaDoHoje }
+  if (!('vistas' in r) && s.vistas) fim = { ...fim, vistas: s.vistas }
+  return fim
+}
+
+function semVistas(s: EstadoTarefas): EstadoTarefas {
+  const { vistas: _fora, ...resto } = s
+  return resto
+}
+
+function reduzirVistas(vistas: VistaSalva[] | undefined, a: Acao): VistaSalva[] | undefined {
+  const atuais = vistas ?? []
+  switch (a.tipo) {
+    case 'tarefas/salvarVista': {
+      const sem = atuais.filter((v) => v.id !== a.vista.id)
+      const i = a.posicao === undefined ? sem.length : Math.max(0, Math.min(sem.length, a.posicao))
+      return [...sem.slice(0, i), a.vista, ...sem.slice(i)]
+    }
+    case 'tarefas/renomearVista': {
+      const nome = a.nome.trim()
+      if (!nome || !atuais.some((v) => v.id === a.id)) return vistas
+      return atuais.map((v) => (v.id === a.id ? { ...v, nome } : v))
+    }
+    case 'tarefas/excluirVista':
+      return atuais.some((v) => v.id === a.id) ? atuais.filter((v) => v.id !== a.id) : vistas
+    default:
+      return vistas
+  }
 }
 
 function reduzirItens(s: EstadoTarefas, a: Acao): EstadoTarefas {

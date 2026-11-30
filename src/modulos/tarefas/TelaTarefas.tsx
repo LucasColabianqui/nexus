@@ -5,10 +5,10 @@ import { CabecalhoPagina } from '../../componentes/CabecalhoPagina'
 import { EstadoVazio, Esqueleto } from '../../componentes/Estados'
 import { Icone } from '../../componentes/Icone'
 import { plataformaDe } from '../../componentes/plataforma'
-import { agora as relogioAgora, isoData, momento, novoId } from '../../dados/formato'
+import { agora as relogioAgora, isoData, momento } from '../../dados/formato'
 import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
-import type { EtapaTarefa, Tarefa } from '../../dados/tarefas'
+import type { EtapaTarefa, Tarefa, VistaSalva } from '../../dados/tarefas'
 import type { Ponto } from '../../ponto'
 import { useRota } from '../../rotas'
 import { lerHoje } from '../../telas/hojeDados'
@@ -19,6 +19,7 @@ import { Kanban } from './Kanban'
 import { AbaHoje, AbaLista, GrupoDeTarefas } from './Listas'
 import { Menu } from './Menu'
 import { Calendario } from './Calendario'
+import { VistasSalvas } from './VistasSalvas'
 import { useAcoesTarefas } from './usarAcoes'
 import { AREA_PADRAO } from '../../captura/rascunho'
 import './tarefas.css'
@@ -77,8 +78,12 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
   const comFiltros = temFiltro(filtros)
   const folio = folioTarefas(todas, hoje)
 
-  const vistasSalvas = () =>
-    despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: 'neutro', mensagem: 'Vistas salvas chegam na v1.1. Por enquanto, os filtros ficam guardados no endereço da página.' } })
+  // Abrir uma vista salva: os filtros dela e a aba dela (o endereço leva os dois).
+  const abrirVista = (v: VistaSalva) => {
+    setFiltros(filtrosDaUrl(v.filtros))
+    ir(`tarefas/${v.vista}${v.filtros ? `?${v.filtros}` : ''}`)
+  }
+  const vistaDoMenu: Vista = vista ?? (ehVista(ultimaVista.current.split('?')[0]) ? (ultimaVista.current.split('?')[0] as Vista) : 'kanban')
   const capturar = () => despachar({ tipo: 'ui/abrirCaptura', modo: 'digitar' })
 
   const acoesDoCabecalho = (novaPrimaria: boolean) =>
@@ -86,9 +91,7 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
       <BotaoIcone icone="busca" rotulo="Buscar tarefas" onClick={() => despachar({ tipo: 'ui/abrirCaptura', modo: 'busca' })} />
     ) : (
       <>
-        <Botao tipo="secundario" icone="chevron-baixo" onClick={vistasSalvas}>
-          Vistas salvas
-        </Botao>
+        <VistasSalvas vista={vistaDoMenu} filtros={filtros} aoAbrir={abrirVista} />
         <Botao tipo={novaPrimaria ? 'primario' : 'secundario'} icone="mais" onClick={capturar}>
           Nova tarefa
         </Botao>
@@ -106,11 +109,7 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
           folio={celular ? '0 abertas' : folio}
           plataforma={plataforma}
           acoes={
-            celular ? undefined : (
-              <Botao tipo="secundario" icone="chevron-baixo" onClick={vistasSalvas}>
-                Vistas salvas
-              </Botao>
-            )
+            celular ? undefined : <VistasSalvas vista={vistaDoMenu} filtros={filtros} aoAbrir={abrirVista} />
           }
         />
         <EstadoVazio

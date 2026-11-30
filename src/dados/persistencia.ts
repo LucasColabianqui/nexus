@@ -24,7 +24,7 @@ import type { Atributo, CriterioMissao, EstadoJogador, Missao, MissaoFechada, Se
 import type { Estado } from './loja'
 import { estadoInicial } from './loja'
 import type { EstadoConfig, Habito, Nota } from './pequenas'
-import type { Bloco, Subtarefa, Tarefa } from './tarefas'
+import type { Bloco, Subtarefa, Tarefa, VistaSalva } from './tarefas'
 import type { Ref } from './tipos'
 
 export const CHAVE_DADOS = 'nexus.dados'
@@ -307,7 +307,11 @@ const mensagem = objeto<Mensagem>({
 
 /** O formato de cada fatia guardada, campo a campo (o primeiro nível de cada fatia é conferido por `conferirFatia`). */
 const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
-  tarefas: { itens: lista(tarefa), diaDoHoje: opc(texto) },
+  tarefas: {
+    itens: lista(tarefa),
+    diaDoHoje: opc(texto),
+    vistas: opc(lista(objeto<VistaSalva>({ id: texto, nome: texto, vista: um('hoje', 'kanban', 'calendario', 'lista'), filtros: texto }))),
+  },
   agenda: {
     eventos: lista(evento),
     sincronizacao: objeto<EstadoAgenda['sincronizacao']>({ estado: um('ok', 'sem-resposta', 'desconectado'), salvoAs: opc(texto), real: opc(logico) }),
