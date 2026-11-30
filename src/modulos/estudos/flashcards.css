@@ -1,16 +1,19 @@
 /*
- * Flashcards e simulado (Estudos, v1.1). As caixas do método são 5 nós (cheios até a caixa do cartão); o cartão da
- * revisão vira em 3D, frente e verso; o caminho da revisão é um fio de nós (cheio = acertou, tracejado = errou).
+ * Flashcards e simulado (Estudos, v1.1). As caixas do método são 5 nós ligados por um fio (cheios até a caixa do
+ * cartão); o cartão da revisão fica pendurado num fio de cobre, por um furo, e vira em 3D, frente e verso; o caminho da
+ * revisão é um fio de nós (cheio = acertou, tracejado = errou). O movimento é o do fio: ele se desenha, balança, puxa,
+ * solta e, no fim, dá o nó.
  */
 
 /* ---------------------------------------------------------------- as caixas em nós */
 .caixa-nos {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   vertical-align: middle;
 }
 .caixa-nos__no {
+  position: relative;
   width: 7px;
   height: 7px;
   border: 1.5px solid var(--borda-forte);
@@ -23,6 +26,21 @@
 .caixa-nos__no--cheio:nth-child(5) {
   border-color: var(--marca-acento);
   background: var(--marca-acento);
+}
+/* O fio entre um nó e o seguinte: em tinta onde já está cheio. */
+.caixa-nos__no + .caixa-nos__no::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1.5px);
+  width: 5px;
+  height: 1.5px;
+  background: var(--borda-forte);
+  translate: 0 -50%;
+  transform-origin: left center;
+}
+.caixa-nos__no--cheio + .caixa-nos__no--cheio::before {
+  background: var(--texto-2);
 }
 
 /* ---------------------------------------------------------------- a aba */
@@ -85,6 +103,7 @@
   border-bottom: var(--traco-fino) solid var(--borda-sutil);
 }
 .flashcards__abrir {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -95,10 +114,59 @@
   color: var(--texto-1);
   text-align: left;
 }
+/* Uma costura de cobre à esquerda, como a frente do cartão da revisão: aparece de cima para baixo ao passar o mouse. */
+.flashcards__abrir::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--marca-acento);
+  scale: 1 0;
+  transform-origin: center top;
+}
 @media (hover: hover) {
   .flashcards__abrir:hover {
     background: var(--fundo-superficie-2);
   }
+  .flashcards__abrir:hover::before {
+    scale: 1 1;
+  }
+}
+.flashcards__abrir:focus-visible::before {
+  scale: 1 1;
+}
+
+/* O fio de hoje: um nó por cartão, costurados; o primeiro em cobre. Sem nada para hoje, o fio todo em tinta. */
+.fio-de-hoje {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: var(--espaco-8);
+  overflow: visible;
+}
+.fio-de-hoje__linha {
+  fill: none;
+  stroke: var(--marca-acento);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fio-de-hoje--costurado .fio-de-hoje__linha {
+  stroke: var(--texto-2);
+}
+.fio-de-hoje__no {
+  fill: var(--fundo-superficie);
+  stroke: var(--texto-2);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fio-de-hoje__no--proximo {
+  fill: var(--marca-acento);
+  stroke: var(--marca-acento);
 }
 .flashcards__abrir:focus-visible {
   outline: none;
@@ -164,13 +232,24 @@
 }
 .revisao-cartoes__fio > li + li::before {
   content: '';
-  width: 8px;
+  width: 14px;
   height: var(--traco-fio);
   margin-right: var(--espaco-8);
   margin-left: calc(-1 * var(--espaco-8));
   background: var(--borda-forte);
+  transform-origin: left center;
+}
+/* O trecho que chega a um nó: costurado em tinta se o anterior acertou; tracejado se errou. */
+.revisao-cartoes__fio > .revisao-cartoes__elo--andado::before {
+  background: var(--texto-2);
+}
+.revisao-cartoes__fio > .revisao-cartoes__elo--errado::before {
+  background: repeating-linear-gradient(to right, var(--texto-2) 0 3px, transparent 3px 6px);
 }
 .revisao-cartoes__palco {
+  position: relative;
+  /* O cartão que cai de lado não abre rolagem na horizontal. */
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -208,13 +287,58 @@
 .simulado__inicio > p {
   max-width: 52ch;
 }
+.revisao-cartoes__arremate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 240px;
+  height: 64px;
+}
+.revisao-cartoes__arremate > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.revisao-cartoes__arremate path {
+  fill: none;
+  stroke: var(--marca-acento);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.revisao-cartoes__arremate > .no {
+  position: relative;
+}
 
 /* ---------------------------------------------------------------- o cartão que vira */
 .cartao-virando {
+  position: relative;
   width: min(100%, 560px);
   aspect-ratio: 16 / 9;
   min-height: 220px;
+  margin-top: 44px;
   perspective: 1200px;
+  /* O ponto onde o fio está preso, acima do cartão: é dali que ele balança. */
+  transform-origin: 50% -44px;
+}
+.cartao-virando__fio {
+  position: absolute;
+  z-index: 2;
+  top: -44px;
+  left: 50%;
+  width: 24px;
+  height: 64px;
+  overflow: visible;
+  translate: -50% 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 50%);
+}
+.cartao-virando__fio path {
+  fill: none;
+  stroke: var(--marca-acento);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .cartao-virando__interno {
   position: relative;
@@ -247,6 +371,22 @@
     inset 4px 0 0 var(--marca-acento),
     var(--elevacao-flutuante);
 }
+/* O furo por onde o fio entra, nas duas faces (o mesmo dos cartões das Provas). */
+.cartao-virando__face::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--texto-1) 75%, #000), color-mix(in srgb, var(--texto-1) 95%, #000) 70%);
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 0 2px var(--fundo-superficie-2),
+    0 1px 0 2px color-mix(in srgb, #fff 10%, transparent);
+  translate: -50% 0;
+}
 .cartao-virando__verso {
   rotate: y 180deg;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 6%, transparent), transparent 50%), var(--fundo-superficie);
@@ -257,9 +397,154 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.revisao-cartoes__saindo {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* O cartão chega descendo pelo fio e balança até parar; o fio se desenha de cima para baixo até o furo. */
   .cartao-virando {
-    animation: mov-entra 320ms var(--mov-saida, ease-out) backwards;
+    animation: flash-pendura 1100ms var(--mov-saida, ease-out) 280ms backwards;
+  }
+  .cartao-virando__fio path {
+    stroke-dasharray: 1;
+    animation: flash-desenha 420ms var(--mov-saida, ease-out) backwards;
+  }
+
+  /* O cartão respondido sai por cima do próximo: acertou, o fio o puxa para cima; errou, ele se solta e cai de lado. */
+  .revisao-cartoes__saindo {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .revisao-cartoes__saindo .cartao-virando__fio path {
+    animation: none;
+  }
+  .revisao-cartoes__saindo--acertou .cartao-virando {
+    animation: flash-puxa 560ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  }
+  .revisao-cartoes__saindo--errou .cartao-virando {
+    animation: flash-solta 620ms cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+  }
+  .revisao-cartoes__saindo--errou .cartao-virando__fio {
+    animation: mov-desce 160ms ease-in forwards;
+  }
+
+  /* As caixas enchem em fila, nó por nó, e o fio entre eles se estica. */
+  .caixa-nos__no--cheio {
+    animation: flash-no 420ms var(--mov-mola, ease-out) calc(var(--i, 1) * 80ms + 120ms) backwards;
+  }
+  .caixa-nos__no--cheio + .caixa-nos__no--cheio::before {
+    animation: flash-estica 240ms var(--mov-saida, ease-out) calc(var(--i, 1) * 80ms + 60ms) backwards;
+  }
+
+  /* A aba: o fio de hoje se desenha e os nós aparecem em fila; as listas entram em fila; a costura do mouse corre. */
+  .fio-de-hoje__linha {
+    stroke-dasharray: 1;
+    animation: flash-desenha 1400ms var(--mov-saida, ease-out) 200ms backwards;
+  }
+  .fio-de-hoje__no {
+    animation: flash-no 480ms var(--mov-mola, ease-out) calc(var(--i, 0) * 70ms + 320ms) backwards;
+  }
+  .flashcards__materias > li,
+  .flashcards__lista > li {
+    animation: mov-entra var(--mov-medio) var(--mov-saida) calc(var(--i, 0) * 40ms + 80ms) backwards;
+  }
+  .flashcards__abrir::before {
+    transition: scale var(--mov-medio) var(--mov-saida);
+  }
+
+  /* A revisão: o trecho de fio que chega ao nó se estica quando você responde; o nó da vez respira. */
+  .revisao-cartoes__fio > :is(.revisao-cartoes__elo--andado, .revisao-cartoes__elo--errado)::before {
+    animation: flash-estica 360ms var(--mov-saida, ease-out) backwards;
+  }
+  .revisao-cartoes__fio .no--agora {
+    animation: mov-respira 2.8s ease-in-out infinite;
+  }
+
+  /* O fim: o fio chega, dá a voltinha e fecha no nó; o resto aparece depois. */
+  .revisao-cartoes__arremate path {
+    stroke-dasharray: 1;
+    animation: flash-desenha 1300ms var(--mov-saida, ease-out) 100ms backwards;
+  }
+  .revisao-cartoes__arremate > .no {
+    animation: flash-no 560ms var(--mov-mola, ease-out) 760ms backwards;
+  }
+  .revisao-cartoes__fim > :not(.revisao-cartoes__arremate) {
+    animation: mov-entra 420ms var(--mov-saida, ease-out) 1000ms backwards;
+  }
+}
+@keyframes flash-desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes flash-pendura {
+  0% {
+    opacity: 0;
+    translate: 0 -22px;
+    rotate: 5deg;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -3.2deg;
+  }
+  52% {
+    rotate: 1.8deg;
+  }
+  72% {
+    rotate: -0.8deg;
+  }
+  88% {
+    rotate: 0.3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes flash-puxa {
+  70% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -56px;
+    scale: 0.94;
+  }
+}
+@keyframes flash-solta {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -5deg;
+    translate: 0 0;
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    rotate: 16deg;
+    translate: 60px 90px;
+    opacity: 0;
+  }
+}
+@keyframes flash-no {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes flash-estica {
+  from {
+    scale: 0 1;
   }
 }
 

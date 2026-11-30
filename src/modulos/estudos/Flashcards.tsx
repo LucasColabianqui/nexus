@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Botao, BotaoIcone } from '../../componentes/Botao'
 import { CampoSelect, CampoTexto } from '../../componentes/Campos'
 import { EstadoVazio } from '../../componentes/Estados'
@@ -22,9 +22,43 @@ export function NosDaCaixa({ caixa }: { caixa: number }) {
   return (
     <span className="caixa-nos" role="img" aria-label={`caixa ${caixa} de 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={`caixa-nos__no${i <= caixa ? ' caixa-nos__no--cheio' : ''}`} />
+        <span key={i} className={`caixa-nos__no${i <= caixa ? ' caixa-nos__no--cheio' : ''}`} style={{ '--i': i } as CSSProperties} />
       ))}
     </span>
+  )
+}
+
+/**
+ * O fio de hoje: um nó por cartão a revisar (até 12), costurados por um fio que se desenha da esquerda para a direita ao
+ * abrir a aba, bojando para cima e para baixo como os elos das Provas, e termina numa voltinha. O primeiro nó é cobre
+ * (o próximo a revisar). Sem nada para hoje, o fio está todo costurado: um traço em tinta que fecha num nó.
+ */
+export function FioDeHoje({ quantos }: { quantos: number }) {
+  const n = Math.min(quantos, 12)
+  const y = 18
+  const x0 = 6
+  const passo = 22
+  const pontos = Array.from({ length: n }, (_, i) => ({ x: x0 + 14 + i * passo, y }))
+  const partes = [`M ${x0} ${y}`]
+  let ultimo = { x: x0, y }
+  pontos.forEach((pt, i) => {
+    const bojo = i % 2 ? 7 : -7
+    partes.push(`C ${ultimo.x + 7} ${y + bojo}, ${pt.x - 7} ${y + bojo}, ${pt.x} ${pt.y}`)
+    ultimo = pt
+  })
+  // A ponta: uma voltinha em gota, alongada e meio torta, e o fio segue um pouco.
+  const vx = ultimo.x + 20
+  partes.push(`C ${ultimo.x + 8} ${y + 6}, ${vx - 6} ${y + 6}, ${vx} ${y}`)
+  partes.push(`C ${vx + 14} ${y - 10}, ${vx + 2} ${y - 16}, ${vx - 3} ${y - 9}`)
+  partes.push(`C ${vx - 7} ${y - 3}, ${vx + 4} ${y + 6}, ${vx + 24} ${y + 2}`)
+  const largura = vx + 30
+  return (
+    <svg className={`fio-de-hoje${n ? '' : ' fio-de-hoje--costurado'}`} viewBox={`0 0 ${largura} 36`} width={largura} height={36} aria-hidden="true">
+      <path className="fio-de-hoje__linha" d={partes.join(' ')} pathLength={1} />
+      {pontos.map((pt, i) => (
+        <circle key={i} className={`fio-de-hoje__no${i === 0 ? ' fio-de-hoje__no--proximo' : ''}`} cx={pt.x} cy={pt.y} r={i === 0 ? 5 : 4} style={{ '--i': i } as CSSProperties} />
+      ))}
+    </svg>
   )
 }
 
@@ -88,6 +122,7 @@ export function AbaFlashcards({ plataforma }: { plataforma: Plataforma }) {
           <p className="t-corpo-pequeno texto-2">
             {paraHoje.length ? `+${REGRAS.cartao} XP por cartão, até ${REGRAS.cartoesPorDia} por dia.` : proximoDia(cartoes, hoje)}
           </p>
+          <FioDeHoje quantos={paraHoje.length} />
         </div>
         <div className="flashcards__hoje-acoes">
           <Botao tipo="primario" icone="tocar" disabled={!paraHoje.length} onClick={() => ir('estudos/flashcards/revisar')}>
@@ -102,11 +137,11 @@ export function AbaFlashcards({ plataforma }: { plataforma: Plataforma }) {
       <section className="estudos__secao" aria-labelledby="secao-por-materia">
         <Secao id="secao-por-materia" titulo="Por matéria" contagem={String(materiasComCartao.length)} />
         <ul className="flashcards__materias">
-          {materiasComCartao.map((m) => {
+          {materiasComCartao.map((m, i) => {
             const total = cartoes.filter((c) => c.materiaId === m.id).length
             const hojeM = paraHoje.filter((c) => c.materiaId === m.id).length
             return (
-              <li key={m.id} className="flashcards__materia">
+              <li key={m.id} className="flashcards__materia" style={{ '--i': Math.min(i, 8) } as CSSProperties}>
                 <span className="flashcards__materia-texto">
                   <span className="t-corpo-forte">{m.nome}</span>
                   <span className="t-corpo-pequeno texto-2">
@@ -138,8 +173,8 @@ export function AbaFlashcards({ plataforma }: { plataforma: Plataforma }) {
           className="flashcards__filtro"
         />
         <ul className="flashcards__lista">
-          {visiveis.map((c) => (
-            <li key={c.id} className="flashcards__cartao">
+          {visiveis.map((c, i) => (
+            <li key={c.id} className="flashcards__cartao" style={{ '--i': Math.min(i, 10) } as CSSProperties}>
               <button type="button" className="flashcards__abrir" onClick={() => setForm({ cartao: c })} aria-label={`Editar o cartão “${c.frente}”`}>
                 <span className="flashcards__frente t-corpo">{c.frente}</span>
                 <span className="flashcards__verso t-corpo-pequeno texto-2">{c.verso}</span>
@@ -217,10 +252,16 @@ function FormCartao({ cartao, plataforma, materiaInicial, aoFechar }: { cartao?:
   )
 }
 
-/** O cartão que vira: a frente com a pergunta; virado, o verso com a resposta. */
+/**
+ * O cartão que vira: a frente com a pergunta; virado, o verso com a resposta. Ele fica pendurado num fio de cobre que
+ * entra por um furo no alto (o mesmo furo dos cartões das Provas): chega descendo pelo fio e balança até parar.
+ */
 export function CartaoVirando({ materia, cartao, virado }: { materia: string; cartao: Pick<Cartao, 'frente' | 'verso'>; virado: boolean }) {
   return (
     <div className={`cartao-virando${virado ? ' cartao-virando--virado' : ''}`}>
+      <svg className="cartao-virando__fio" viewBox="0 0 24 64" aria-hidden="true">
+        <path d="M 12 0 C 5 18, 19 34, 12 64" pathLength={1} />
+      </svg>
       <div className="cartao-virando__interno">
         <div className="cartao-virando__face cartao-virando__frente" aria-hidden={virado}>
           <span className="t-legenda texto-2">{materia} · pergunta</span>
@@ -248,6 +289,8 @@ export function RevisaoCartoes({ materiaId }: { materiaId?: string }) {
   const [respondidos, setRespondidos] = useState<Record<string, boolean>>({})
   const [i, setI] = useState(0)
   const [virado, setVirado] = useState(false)
+  // O cartão que acabou de ser respondido, desenhado por cima um instante para sair com movimento (o próximo já entrou).
+  const [saindo, setSaindo] = useState<{ cartao: Cartao; acertou: boolean; vez: number }>()
   const total = new Set(fila).size
   const id = fila[i]
   const cartao = (estado.estudos.cartoes ?? []).find((c) => c.id === id)
@@ -263,9 +306,16 @@ export function RevisaoCartoes({ materiaId }: { materiaId?: string }) {
       // O errado volta no fim da fila uma vez, para treinar.
       if (!acertou) setFila((f) => [...f, cartao.id])
     }
+    setSaindo({ cartao, acertou, vez: i })
     setVirado(false)
     setI((x) => x + 1)
   }
+
+  useEffect(() => {
+    if (!saindo) return
+    const t = window.setTimeout(() => setSaindo(undefined), 700)
+    return () => window.clearTimeout(t)
+  }, [saindo])
 
   const atalhos = useRef({ virar: () => setVirado(true), responder, virado, fim })
   atalhos.current = { virar: () => setVirado(true), responder, virado, fim }
@@ -300,10 +350,13 @@ export function RevisaoCartoes({ materiaId }: { materiaId?: string }) {
 
       {total > 0 && (
         <ol className="revisao-cartoes__fio" aria-label="Progresso da revisão">
-          {[...new Set(fila)].map((cid) => {
+          {[...new Set(fila)].map((cid, k, ids) => {
             const r = respondidos[cid]
+            // O trecho de fio que chega a este nó: costurado (em tinta) se o anterior acertou, tracejado se errou.
+            const antes = k > 0 ? respondidos[ids[k - 1]] : undefined
+            const elo = antes === undefined ? '' : antes ? ' revisao-cartoes__elo--andado' : ' revisao-cartoes__elo--errado'
             return (
-              <li key={cid} aria-label={r === undefined ? 'a responder' : r ? 'acertou' : 'errou'}>
+              <li key={cid} className={`revisao-cartoes__elo${elo}`} aria-label={r === undefined ? 'a responder' : r ? 'acertou' : 'errou'}>
                 <No estado={cid === id && !fim ? 'agora' : r === undefined ? 'proximo' : r ? 'feito' : 'pendente'} pequeno />
               </li>
             )
@@ -315,7 +368,13 @@ export function RevisaoCartoes({ materiaId }: { materiaId?: string }) {
         <EstadoVazio tipo="vazio" titulo="Nada para revisar agora" descricao="Os cartões de hoje já foram revisados. Volte amanhã ou crie novos cartões." acao="Voltar para Flashcards" aoAgir={voltar} />
       ) : fim ? (
         <section className="revisao-cartoes__fim" aria-live="polite">
-          <No estado="feito" />
+          {/* O fio chega, dá uma voltinha e fecha no nó: a revisão de hoje está costurada. */}
+          <span className="revisao-cartoes__arremate" aria-hidden="true">
+            <svg viewBox="0 0 240 64">
+              <path d="M 2 40 C 30 40, 52 26, 80 32 C 98 4, 64 6, 80 32 C 88 40, 106 32, 120 32 C 150 32, 170 46, 200 38 C 220 33, 228 28, 238 30" pathLength={1} />
+            </svg>
+            <No estado="feito" />
+          </span>
           <h2 className="t-titulo">Revisão concluída</h2>
           <p className="t-corpo">
             {acertos} de {Object.keys(respondidos).length} na primeira tentativa.{' '}
@@ -327,6 +386,11 @@ export function RevisaoCartoes({ materiaId }: { materiaId?: string }) {
         </section>
       ) : cartao ? (
         <section className="revisao-cartoes__palco" aria-live="polite">
+          {saindo && (
+            <div key={saindo.vez} className={`revisao-cartoes__saindo revisao-cartoes__saindo--${saindo.acertou ? 'acertou' : 'errou'}`} aria-hidden="true">
+              <CartaoVirando materia={nomeDa(saindo.cartao.materiaId)} cartao={saindo.cartao} virado />
+            </div>
+          )}
           <CartaoVirando key={`${cartao.id}-${i}`} materia={nomeDa(cartao.materiaId)} cartao={cartao} virado={virado} />
           <p className="t-legenda texto-2 revisao-cartoes__caixa">
             <NosDaCaixa caixa={cartao.caixa} /> {cartao.id in respondidos ? 'treino (a resposta já contou)' : `caixa ${cartao.caixa}: acertando, volta em ${DIAS_DA_CAIXA[Math.min(5, cartao.caixa + 1) as 1]} dias`}
