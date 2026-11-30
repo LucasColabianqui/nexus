@@ -187,11 +187,11 @@ describe('celular e estados', () => {
     expect(screen.getByRole('button', { name: 'Capturar tarefa' })).toBeTruthy()
   })
 
-  it('Calendário avisa que chega na v1.1, com um Primário só (o do estado vazio)', () => {
+  it('Calendário: o mês com as tarefas por prazo; "Nova tarefa" do cabeçalho é o Primário', () => {
     abrir('#/tarefas/calendario')
-    expect(screen.getByRole('heading', { name: 'O calendário do mês chega na v1.1' })).toBeTruthy()
-    expect([...document.querySelectorAll('.botao--primario')].map((b) => b.textContent?.trim())).toEqual(['Abrir a Agenda'])
-    expect(screen.getByRole('button', { name: 'Nova tarefa' }).className).toContain('botao--secundario')
+    expect(screen.getByRole('heading', { name: 'novembro de 2026' })).toBeTruthy()
+    expect(screen.getByRole('grid', { name: 'novembro de 2026' })).toBeTruthy()
+    expect([...document.querySelectorAll('.botao--primario')].map((b) => b.textContent?.trim())).toEqual(['Nova tarefa'])
   })
 
   it('Kanban: "Nova tarefa" é o Primário; Hoje sem nada: o Primário é o "Abrir o Hoje" do estado vazio', () => {

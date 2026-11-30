@@ -640,3 +640,261 @@ input:focus-visible + .tarefas-passo__caixa {
 .tarefas-reagendar__aviso .icone {
   margin-top: 2px;
 }
+
+/* ---------------------------------------------------------------- Calendário do mês */
+.calendario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.calendario__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+.calendario__mes {
+  min-width: 11ch;
+  text-align: center;
+}
+.calendario__mes::first-letter {
+  text-transform: uppercase;
+}
+.calendario__conta {
+  margin-left: auto;
+}
+.calendario__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: var(--espaco-24);
+  align-items: start;
+}
+
+/* A grade: 7 colunas; as linhas do mês com a mesma altura. */
+.calendario__grade {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.calendario__semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calendario__semana + .calendario__semana {
+  border-top: var(--traco-fino) solid var(--borda-sutil);
+}
+.calendario__semana--nomes {
+  background: var(--fundo-app);
+}
+.calendario__nome-dia {
+  padding: var(--espaco-8);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.calendario__dia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+  min-height: 104px;
+  padding: var(--espaco-4);
+  transition: background-color var(--mov-rapido, 160ms) var(--mov-saida, ease-out);
+}
+.calendario__dia + .calendario__dia {
+  border-left: var(--traco-fino) solid var(--borda-sutil);
+}
+.calendario__dia--fora {
+  background: var(--fundo-app);
+}
+.calendario__dia--fora .calendario__numero,
+.calendario__dia--fora .calendario__chips {
+  opacity: 0.5;
+}
+.calendario__dia--escolhido {
+  box-shadow: inset 0 0 0 var(--traco-fio) var(--texto-1);
+}
+.calendario__dia--alvo {
+  background: color-mix(in srgb, var(--marca-acento) 10%, var(--fundo-superficie));
+  box-shadow: inset 0 0 0 var(--traco-fio) var(--marca-acento);
+}
+
+/* O número do dia; o botão cobre a célula toda (o alvo de clique), por baixo dos cartões. */
+.calendario__escolher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-sm);
+  color: var(--texto-1);
+  text-align: left;
+}
+.calendario__escolher::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.calendario__escolher:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+@media (hover: hover) {
+  .calendario__dia:hover:not(.calendario__dia--escolhido) {
+    background: var(--fundo-superficie-2);
+  }
+}
+.calendario__numero {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+/* Hoje: o nó cobre (o único ponto cobre da grade). */
+.calendario__dia--hoje .calendario__numero {
+  background: var(--marca-acento);
+  color: var(--marca-sobre-acento);
+}
+/* Dia com tarefa atrasada: um ponto de perigo ao lado do número (forma + cor). */
+.calendario__dia--atrasado .calendario__escolher::before {
+  content: '';
+  order: 2;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--estado-perigo);
+  border-radius: 50%;
+}
+
+/* As tarefas do dia, por cima do botão (podem ser arrastadas). */
+.calendario__chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.calendario__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: 2px var(--espaco-4);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-xs);
+  background: var(--fundo-app);
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: auto;
+}
+.calendario__chip[draggable='true'] {
+  cursor: grab;
+}
+.calendario__chip--alta {
+  border-left: 3px solid var(--marca-acento);
+}
+.calendario__chip--feita {
+  border-color: var(--borda-sutil);
+  color: var(--texto-3);
+  text-decoration: line-through;
+}
+.calendario__hora {
+  flex: none;
+  color: var(--texto-2);
+  font-size: 11px;
+}
+.calendario__titulo {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendario__mais {
+  padding: 0 var(--espaco-4);
+}
+
+/* O painel do dia escolhido. */
+.calendario__painel {
+  position: sticky;
+  top: var(--espaco-16);
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.calendario__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+.calendario__nada {
+  padding: var(--espaco-8) 0;
+}
+.calendario__nova {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-8);
+}
+.calendario__nova > .botao {
+  align-self: flex-start;
+}
+
+/* Celular: a grade compacta (número e pontos) e o painel embaixo. */
+.calendario--celular .calendario__corpo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.calendario--celular .calendario__conta {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+.calendario--celular .calendario__dia {
+  align-items: center;
+  min-height: 48px;
+  padding: 2px;
+}
+.calendario--celular .calendario__escolher {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+}
+.calendario--celular .calendario__dia--atrasado .calendario__escolher::before {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+}
+.calendario__pontos {
+  display: flex;
+  gap: 2px;
+}
+.calendario__ponto {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--texto-2);
+}
+.calendario__ponto--feita {
+  background: var(--borda-forte);
+}
+.calendario--celular .calendario__painel {
+  position: static;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calendario__chip {
+    animation: mov-entra 240ms var(--mov-saida, ease-out) backwards;
+  }
+}

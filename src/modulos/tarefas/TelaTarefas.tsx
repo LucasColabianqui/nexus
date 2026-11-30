@@ -18,6 +18,7 @@ import { FiltrosTarefas } from './Filtros'
 import { Kanban } from './Kanban'
 import { AbaHoje, AbaLista, GrupoDeTarefas } from './Listas'
 import { Menu } from './Menu'
+import { Calendario } from './Calendario'
 import { useAcoesTarefas } from './usarAcoes'
 import { AREA_PADRAO } from '../../captura/rascunho'
 import './tarefas.css'
@@ -36,7 +37,7 @@ const ESQUELETO_MS = 300
 const DEMOROU_MS = 10_000
 
 /**
- * Tarefas (#/tarefas): Hoje, Kanban (padrão), Calendário (v1.1) e Lista; o Detalhe em #/tarefas/<id>.
+ * Tarefas (#/tarefas): Hoje, Kanban (padrão), Calendário e Lista; o Detalhe em #/tarefas/<id>.
  * Os filtros ficam no endereço (#/tarefas/kanban?projeto=Site%20da%20padaria&prazo=semana) e duram enquanto a pessoa
  * anda entre as vistas e o Detalhe. Demonstração: ?estado=vazio mostra Sem tarefas; ?estado=carregando, o esqueleto.
  */
@@ -65,7 +66,7 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
 
   // Os filtros vão para o endereço (sem criar histórico), para a página voltar igual.
   useEffect(() => {
-    if (!vista || vista === 'calendario') return
+    if (!vista) return
     const q = filtrosParaUrl(filtros)
     const alvo = `#/tarefas/${vista}${q ? `?${q}` : ''}`
     if (window.location.hash !== alvo && (sub || q)) window.history.replaceState(null, '', alvo)
@@ -217,8 +218,8 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
 
   // ------------------------------------------------------------ vistas
   const atual = vista ?? 'kanban'
-  // Um Primário por contexto: no Calendário (v1.1) e no Hoje sem nada, o estado vazio já traz o Primário dele.
-  const vistaVazia = atual === 'calendario' || (atual === 'hoje' && !lerHoje(estado, agora).doDia.length)
+  // Um Primário por contexto: no Hoje sem nada, o estado vazio já traz o Primário dele.
+  const vistaVazia = atual === 'hoje' && !lerHoje(estado, agora).doDia.length
   const filtrosUi = <FiltrosTarefas filtros={filtros} aoMudar={setFiltros} tarefas={todas} hoje={hoje} resultado={filtradas.length} celular={celular} />
   return (
     <div className="tarefas">
@@ -249,13 +250,16 @@ export function TelaTarefas({ ponto }: { ponto: Ponto }) {
         )}
         {atual === 'hoje' && <AbaHoje estado={estado} agora={agora} aoAlternar={(t) => acoes.mover(t, t.etapa === 'concluida' ? 'pendente' : 'concluida')} aoAbrirHoje={() => ir('hoje')} />}
         {atual === 'calendario' && (
-          <EstadoVazio
-            tipo="vazio"
-            titulo="O calendário do mês chega na v1.1"
-            descricao="Por enquanto, as tarefas com horário aparecem na Agenda, ao lado dos compromissos, e os prazos ficam no Kanban e na Lista."
-            acao="Abrir a Agenda"
-            aoAgir={() => ir('agenda')}
-          />
+          <>
+            {filtrosUi}
+            <Calendario
+              tarefas={filtradas}
+              hoje={hoje}
+              celular={celular}
+              aoReagendar={(t, dia) => acoes.reagendar(t, dia)}
+              aoCriar={(titulo, dia) => acoes.criar({ ...dadosDaNova(titulo, filtros, todas), prazo: dia }, 'pendente')}
+            />
+          </>
         )}
       </Abas>
     </div>
