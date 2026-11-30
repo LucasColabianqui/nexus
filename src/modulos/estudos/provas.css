@@ -1,0 +1,507 @@
+/*
+ * Estudos > Provas: "o fio que enlaça". As provas são cartões em fila, costurados por um fio (SVG, por baixo deles) que
+ * entra pelo furo de cima de cada um, sai pelo de baixo e dá a volta por fora até o próximo. O que falta é cobre, com um
+ * brilho leve; o que já foi, tinta. O nó "hoje" fica na entrada da próxima prova.
+ */
+.provas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+.provas__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+}
+.provas__progresso {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 240px;
+  max-width: 560px;
+}
+/* A barra do caminho: tinta até onde já foi, a ponta em cobre. */
+.provas__barra {
+  position: relative;
+  height: 8px;
+  border-radius: var(--raio-total);
+  background: var(--fundo-superficie-2);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--texto-1) 12%, transparent);
+}
+.provas__barra-cheia {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--percorrido, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--texto-2), var(--marca-acento));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--marca-acento) 22%, transparent);
+}
+.provas__barra-cheia::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--fundo-app);
+  border-radius: 50%;
+  background: var(--marca-acento);
+  box-shadow: 0 0 0 1px var(--marca-acento), 0 0 8px color-mix(in srgb, var(--marca-acento) 28%, transparent);
+  translate: 0 -50%;
+}
+
+/* ---------------------------------------------------------------- a costura */
+.costura {
+  position: relative;
+  padding: 88px 0 64px;
+}
+.costura__fio {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.costura__linha {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.costura__linha--halo {
+  stroke: var(--marca-acento);
+  stroke-width: 8;
+  opacity: 0.1;
+}
+.costura__linha--falta {
+  stroke-width: 3.5;
+}
+.costura__linha--luz {
+  stroke: color-mix(in srgb, var(--marca-acento) 30%, #fff4e6);
+  stroke-width: 4;
+  stroke-dasharray: 0.03 1.03;
+  stroke-dashoffset: 0.03;
+  opacity: 0;
+}
+.costura__linha--andada {
+  stroke: var(--texto-2);
+  stroke-width: 3.5;
+}
+.costura__hoje {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  translate: 12px -50%;
+  padding: 3px var(--espaco-12) 3px 3px;
+  border: var(--traco-fino) solid color-mix(in srgb, var(--marca-acento) 30%, transparent);
+  border-radius: var(--raio-total);
+  background: color-mix(in srgb, var(--marca-acento) 6%, var(--fundo-app));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--marca-acento) 10%, transparent);
+  pointer-events: none;
+}
+.costura__cartoes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 52px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O cartão de uma prova, com os furos por onde o fio passa. */
+.fio-cartao {
+  position: relative;
+  width: min(100%, 520px);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--texto-1) 4%, transparent), transparent 40%),
+    var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+  transition:
+    border-color var(--mov-medio, 260ms) var(--mov-saida, ease-out),
+    box-shadow var(--mov-medio, 260ms) var(--mov-saida, ease-out);
+}
+.fio-cartao--proxima {
+  border-color: var(--marca-acento);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 5%, transparent), transparent 55%),
+    var(--fundo-superficie);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--marca-acento) 7%, transparent),
+    0 10px 30px color-mix(in srgb, var(--marca-acento) 6%, transparent),
+    var(--elevacao-flutuante);
+}
+.fio-cartao--passou {
+  width: min(100%, 420px);
+  background: var(--fundo-app);
+  box-shadow: none;
+  opacity: 0.75;
+}
+.fio-cartao__furo {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--texto-1) 75%, #000), color-mix(in srgb, var(--texto-1) 95%, #000) 70%);
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 0 2px var(--fundo-superficie-2),
+    0 1px 0 2px color-mix(in srgb, #fff 10%, transparent);
+  translate: -50% 0;
+}
+.fio-cartao__furo--cima {
+  top: 7px;
+}
+.fio-cartao__furo--baixo {
+  bottom: 7px;
+}
+.fio-cartao__cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-16);
+  width: 100%;
+  padding: var(--espaco-24) var(--espaco-20, 20px) var(--espaco-20, 20px);
+  border-radius: var(--raio-lg);
+  color: var(--texto-1);
+  text-align: left;
+}
+.fio-cartao__cabeca:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+.fio-cartao__contagem {
+  flex: none;
+  min-width: 6ch;
+  padding: var(--espaco-4) var(--espaco-8);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+  text-align: center;
+}
+.fio-cartao--proxima .fio-cartao__contagem {
+  background: color-mix(in srgb, var(--marca-acento) 10%, var(--fundo-superficie));
+  color: var(--marca-acento);
+}
+.fio-cartao--passou .fio-cartao__contagem {
+  color: var(--texto-3);
+}
+.fio-cartao__titulo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fio-cartao__seta {
+  flex: none;
+  color: var(--texto-3);
+  transition: rotate var(--mov-medio, 260ms) var(--mov-saida, ease-out);
+}
+.fio-cartao--aberta .fio-cartao__seta {
+  rotate: 180deg;
+}
+.fio-cartao__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  padding: 0 var(--espaco-20, 20px) var(--espaco-24);
+}
+
+/* ---------------------------------------------------------------- a jornada (um nó por dia) */
+.jornada {
+  position: relative;
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: var(--espaco-4) 0 var(--espaco-8);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+.jornada__dia {
+  position: relative;
+  flex: 1 0 44px;
+  scroll-snap-align: start;
+}
+/* O fio entre os dias: tracejado (ainda não aconteceu). */
+.jornada__dia + .jornada__dia::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  right: 50%;
+  left: -50%;
+  height: var(--traco-fio);
+  background: repeating-linear-gradient(to right, var(--marca-acento) 0 4px, transparent 4px 8px);
+  opacity: 0.6;
+}
+.jornada__no {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--espaco-12) 0 0;
+  border-radius: var(--raio-sm);
+  color: var(--texto-2);
+}
+.jornada__ponto {
+  width: 10px;
+  height: 10px;
+  border: var(--traco-fio) solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--fundo-superficie);
+  transition: scale var(--mov-rapido, 160ms) var(--mov-mola, ease-out);
+}
+.jornada__no--com-passo .jornada__ponto {
+  border-color: var(--texto-1);
+  background: var(--texto-1);
+}
+.jornada__no--hoje .jornada__ponto {
+  width: 14px;
+  height: 14px;
+  border-color: var(--marca-acento);
+  background: radial-gradient(circle, var(--marca-acento) 0 3px, var(--fundo-superficie) 3.5px);
+}
+/* A prova: o nó final, maior, em cobre. */
+.jornada__no--prova .jornada__ponto {
+  width: 18px;
+  height: 18px;
+  border-color: var(--marca-acento);
+  background: var(--marca-acento);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--marca-acento) 20%, transparent);
+}
+.jornada__no--aberto {
+  color: var(--texto-1);
+}
+.jornada__no--aberto .jornada__ponto {
+  scale: 1.3;
+}
+.jornada__no:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+@media (hover: hover) {
+  .jornada__no:hover .jornada__ponto {
+    scale: 1.3;
+  }
+}
+.jornada__aberto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  padding: var(--espaco-12);
+  border-radius: var(--raio-md);
+  background: var(--fundo-app);
+}
+.jornada__passos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jornada__passo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: 36px;
+}
+.jornada__passo > .botao {
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------------- Marcar prova */
+.provas__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.provas__form-horas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-12);
+}
+.provas__form-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+
+/* ---------------------------------------------------------------- movimento (calmo: tudo devagar) */
+@media (prefers-reduced-motion: no-preference) {
+  /* A barra enche devagar ao abrir. */
+  .provas__barra-cheia {
+    animation: costura-barra 1.8s var(--mov-saida, ease-out) 300ms backwards;
+  }
+  /*
+   * O fio se desenha de cima para baixo, trecho a trecho (a chegada, cada elo, a ponta), em velocidade constante,
+   * um trecho começando quando o anterior acaba; a parte andada vem logo atrás; o halo acende junto.
+   */
+  .costura__linha {
+    --trecho-tempo: 480ms;
+    --trecho-inicio: calc(500ms + var(--trecho, 0) * var(--trecho-tempo));
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: costura-desenha var(--trecho-tempo) linear var(--trecho-inicio) backwards;
+  }
+  .costura__linha--andada {
+    animation-delay: calc(var(--trecho-inicio) + 350ms);
+  }
+  .costura__linha--halo {
+    animation:
+      costura-desenha var(--trecho-tempo) linear var(--trecho-inicio) backwards,
+      costura-halo 5s ease-in-out calc(var(--trecho-inicio) + 2s) infinite;
+  }
+  /* A luz que corre pelo fio: depois do desenho, desce trecho a trecho, de novo a cada 8 s (6% de 8 s = um trecho). */
+  .costura__linha--luz {
+    stroke-dasharray: 0.03 1.03;
+    animation: costura-luz 8s linear calc(var(--trecho-inicio) + 3s) infinite;
+  }
+  /* Os cartões entram em fila, como contas num fio. */
+  .fio-cartao {
+    animation: costura-cartao 900ms var(--mov-mola, ease-out) calc(var(--ordem, 0) * 220ms + 200ms) backwards;
+  }
+  .costura__cartoes > .fio-cartao:nth-child(2) {
+    --ordem: 1;
+  }
+  .costura__cartoes > .fio-cartao:nth-child(3) {
+    --ordem: 2;
+  }
+  .costura__cartoes > .fio-cartao:nth-child(n + 4) {
+    --ordem: 3;
+  }
+  .fio-cartao__furo {
+    animation: costura-furo 700ms var(--mov-mola, ease-out) calc(var(--ordem, 0) * 220ms + 700ms) backwards;
+  }
+  .costura__hoje {
+    animation: costura-hoje 900ms var(--mov-mola, ease-out) 2s backwards;
+  }
+  .costura__hoje .no {
+    animation: mov-respira 3.6s ease-in-out 3s infinite;
+  }
+  .fio-cartao__seta {
+    transition-duration: 420ms;
+  }
+  /* A jornada: os nós aparecem dia a dia, devagar. */
+  .jornada__dia {
+    animation: costura-no 600ms var(--mov-mola, ease-out) calc(var(--i, 0) * 90ms + 150ms) backwards;
+  }
+  .jornada__dia + .jornada__dia::before {
+    transform-origin: left center;
+    animation: costura-trecho 500ms var(--mov-saida, ease-out) calc(var(--i, 0) * 90ms + 100ms) backwards;
+  }
+  .jornada__ponto {
+    transition-duration: 320ms;
+  }
+  .fio-cartao__corpo {
+    animation: costura-abre 520ms var(--mov-saida, ease-out) backwards;
+  }
+  .jornada__aberto {
+    animation: mov-entra 420ms var(--mov-saida, ease-out) backwards;
+  }
+}
+@keyframes costura-desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes costura-barra {
+  from {
+    width: 0;
+  }
+}
+@keyframes costura-halo {
+  50% {
+    opacity: 0.18;
+  }
+}
+@keyframes costura-luz {
+  0% {
+    stroke-dashoffset: 0.03;
+    opacity: 0.55;
+  }
+  6% {
+    stroke-dashoffset: -1;
+    opacity: 0.55;
+  }
+  6.01%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes costura-cartao {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.95;
+  }
+}
+@keyframes costura-furo {
+  from {
+    scale: 0;
+  }
+}
+@keyframes costura-hoje {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes costura-no {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.6;
+  }
+}
+@keyframes costura-trecho {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes costura-abre {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* Celular: a volta por fora fica mais curta (o cartão ocupa quase a largura toda). */
+@media (max-width: 767px) {
+  .fio-cartao {
+    width: calc(100% - 32px);
+  }
+  .fio-cartao--passou {
+    width: calc(100% - 48px);
+  }
+}
+
+
+/* O fio fino: os elos de furo a furo, por cima dos cartões (com halo suave e a luz que corre). */
+.costura__fio--frente {
+  z-index: 2;
+}
+.costura__linha--elo.costura__linha--falta,
+.costura__linha--elo.costura__linha--andada {
+  stroke-width: 3.5;
+}
+.costura__linha--elo.costura__linha--halo {
+  stroke-width: 10;
+}
+.costura__linha--elo.costura__linha--luz {
+  stroke-width: 4;
+}

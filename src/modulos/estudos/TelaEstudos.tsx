@@ -6,20 +6,21 @@ import { CabecalhoPagina } from '../../componentes/CabecalhoPagina'
 import { Toggle } from '../../componentes/Escolha'
 import { EstadoVazio, Esqueleto } from '../../componentes/Estados'
 import { Icone } from '../../componentes/Icone'
-import { LinhaLista, Secao } from '../../componentes/Lista'
+import { Secao } from '../../componentes/Lista'
 import { plataformaDe, type Plataforma } from '../../componentes/plataforma'
 import { proximasRevisoes } from '../../dados/estudos'
 import { useLoja, type Estado } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
 import type { Ponto } from '../../ponto'
 import { useRota } from '../../rotas'
-import { contagemProva, contextoRevisao, filaDepois, lerEstudos, quandoProva, vistaDoPomodoro, type LeituraEstudos } from './leitura'
+import { contextoRevisao, filaDepois, lerEstudos, vistaDoPomodoro, type LeituraEstudos } from './leitura'
 import { CartaoPomodoro, CartaoProva, FilaDepois, FormMateria, LinhaRevisao, ListaMaterias, SeletorMateria } from './Partes'
 import { modoRapido, useAcoesEstudos, useDemonstracaoPomodoro } from './pomodoro'
 import { AbaMateriais } from './materiais/AbaMateriais'
-import { AbaFlashcards, MINIMO_SIMULADO, RevisaoCartoes } from './Flashcards'
+import { AbaFlashcards, RevisaoCartoes } from './Flashcards'
 import { PaginaSimulado } from './Simulado'
 import { DialogoExcluirMateria } from './ExcluirMateria'
+import { AbaProvas } from './AbaProvas'
 import { contagemPorMateria } from '../../dados/materiais'
 import './estudos.css'
 
@@ -291,23 +292,7 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
   } else if (aba === 'materiais') {
     principal = <AbaMateriais plataforma={plataforma} materiaInicial={caminho[2]} />
   } else if (aba === 'provas') {
-    principal = (
-      <section className="estudos__secao" aria-labelledby="secao-provas">
-        <Secao id="secao-provas" titulo="Provas marcadas" contagem={String(l.provas.length)} />
-        {l.provas.length ? (
-          <ul>
-            {l.provas.map((p) => (
-              <LinhaLista key={p.evento.id} icone="livro" titulo={p.evento.titulo} descricao={quandoProva(p)} valor={contagemProva(p.dias)} />
-            ))}
-          </ul>
-        ) : (
-          <p className="estudos__nota t-corpo-pequeno texto-2">Nenhuma prova marcada. Marque na Agenda um evento como “Prova de Cálculo II”.</p>
-        )}
-        <p className="estudos__nota t-corpo-pequeno texto-2">
-          <Icone nome="info" tamanho={16} />O simulado cronometrado usa os flashcards da matéria (pelo menos {MINIMO_SIMULADO}). O calendário de provas chega na v1.1.
-        </p>
-      </section>
-    )
+    principal = <AbaProvas plataforma={plataforma} />
   } else {
     principal = <AbaFlashcards plataforma={plataforma} />
   }
