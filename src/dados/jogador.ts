@@ -40,6 +40,10 @@ export const REGRAS = {
   tarefaForaDoPrazo: 5,
   blocoPomodoro: 5,
   revisao: 5,
+  /** Flashcard respondido na revisão: 1 XP, até 15 por dia. */
+  cartao: 1,
+  cartoesPorDia: 15,
+  simulado: 10,
   gastoNoDia: 2,
   /** 5 gastos × 2 XP: até 10 XP por dia. */
   gastosPorDia: 5,
@@ -187,7 +191,7 @@ export function reduzirJogador(s: EstadoJogador, a: Acao): EstadoJogador {
 /** O que o Jogador lê da loja. */
 export type FontesJogador = Pick<Estado, 'tarefas' | 'financas' | 'habitos' | 'estudos' | 'jogador'>
 
-export type FonteXp = 'base' | 'tarefa' | 'gasto' | 'pomodoro' | 'foco' | 'revisao' | 'missao' | 'penalidade'
+export type FonteXp = 'base' | 'tarefa' | 'gasto' | 'pomodoro' | 'foco' | 'revisao' | 'cartao' | 'simulado' | 'missao' | 'penalidade'
 
 export interface EventoXp {
   /** Instante (ms). A base fica antes de tudo. */
@@ -392,6 +396,22 @@ export function eventosDeXp(f: FontesJogador, agora: Date): EventoXp[] {
     }
   }
 
+  // Flashcards respondidos: +1 cada, até 15 por dia (a resposta mais cedo primeiro). Simulado feito: +10.
+  const respostasPorDia = new Map<string, { em: number; ref: string }[]>()
+  for (const c of f.estudos.cartoes ?? []) {
+    ;(c.respostas ?? []).forEach((r, i) => {
+      const em = Date.parse(r.em)
+      respostasPorDia.set(dataDe(em), [...(respostasPorDia.get(dataDe(em)) ?? []), { em, ref: `${c.id}#${i}` }])
+    })
+  }
+  for (const respostas of respostasPorDia.values()) {
+    respostas
+      .sort((a, b) => a.em - b.em || a.ref.localeCompare(b.ref))
+      .slice(0, REGRAS.cartoesPorDia)
+      .forEach((r) => eventos.push({ em: r.em, xp: REGRAS.cartao, fonte: 'cartao', ref: r.ref }))
+  }
+  for (const sim of f.estudos.simulados ?? []) eventos.push({ em: Date.parse(sim.feitoEm), xp: REGRAS.simulado, fonte: 'simulado', ref: sim.id })
+
   for (const m of j.missoesAnteriores) eventos.push({ em: Date.parse(m.em), xp: m.xp, fonte: 'missao', ref: m.ref })
   // A semana guardada que acabou e ainda não virou conta como a virada vai guardar (mesma ref).
   if (j.semana && semanaEncerrada(j, hoje)) {
@@ -454,7 +474,7 @@ export interface LeituraJogador {
   eventos: EventoXp[]
 }
 
-const FEITOS: FonteXp[] = ['tarefa', 'gasto', 'pomodoro', 'foco', 'revisao']
+const FEITOS: FonteXp[] = ['tarefa', 'gasto', 'pomodoro', 'foco', 'revisao', 'cartao', 'simulado']
 
 const porInstante = (a: EventoXp, b: EventoXp) => (a.em === b.em ? b.xp - a.xp : a.em < b.em ? -1 : 1)
 

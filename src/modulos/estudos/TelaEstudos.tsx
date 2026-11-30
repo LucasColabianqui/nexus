@@ -17,6 +17,8 @@ import { contagemProva, contextoRevisao, filaDepois, lerEstudos, quandoProva, vi
 import { CartaoPomodoro, CartaoProva, FilaDepois, FormMateria, LinhaRevisao, ListaMaterias, SeletorMateria } from './Partes'
 import { modoRapido, useAcoesEstudos, useDemonstracaoPomodoro } from './pomodoro'
 import { AbaMateriais } from './materiais/AbaMateriais'
+import { AbaFlashcards, MINIMO_SIMULADO, RevisaoCartoes } from './Flashcards'
+import { PaginaSimulado } from './Simulado'
 import { contagemPorMateria } from '../../dados/materiais'
 import './estudos.css'
 
@@ -33,8 +35,9 @@ const ABAS: readonly Aba<IdAba>[] = [
 const DESCRICAO_VAZIO = 'Cadastre uma disciplina, curso ou livro com a meta de horas da semana. O Pomodoro, as revisões e as provas se organizam a partir dela.'
 
 /**
- * Estudos (Figma, página 05, e o fluxo C da 07): #/estudos (Matérias), #/estudos/revisao, #/estudos/flashcards,
- * #/estudos/provas, #/estudos/materiais (/<matéria> abre filtrado) e #/estudos/pomodoro. Sem matérias com ?estado=vazio.
+ * Estudos (Figma, página 05, e o fluxo C da 07): #/estudos (Matérias), #/estudos/revisao, #/estudos/flashcards
+ * (/revisar[/<matéria>] abre a revisão), #/estudos/provas, #/estudos/materiais (/<matéria> abre filtrado),
+ * #/estudos/simulado/<matéria> e #/estudos/pomodoro. Sem matérias com ?estado=vazio.
  */
 export function TelaEstudos({ ponto }: { ponto: Ponto }) {
   const { caminho } = useRota()
@@ -42,7 +45,10 @@ export function TelaEstudos({ ponto }: { ponto: Ponto }) {
   const sub = caminho[1]
   const aba: IdAba = sub === 'revisao' || sub === 'flashcards' || sub === 'provas' || sub === 'materiais' ? sub : 'materias'
   // A VigiaPomodoro (fim do foco e da pausa) fica no App: vale em qualquer tela, e é uma só.
-  return sub === 'pomodoro' ? <PaginaPomodoro ponto={ponto} /> : <VisaoGeral ponto={ponto} aba={aba} />
+  if (sub === 'pomodoro') return <PaginaPomodoro ponto={ponto} />
+  if (sub === 'simulado') return <PaginaSimulado key={caminho[2]} materiaId={caminho[2]} />
+  if (sub === 'flashcards' && caminho[2] === 'revisar') return <RevisaoCartoes key={caminho[3] ?? 'todas'} materiaId={caminho[3]} />
+  return <VisaoGeral ponto={ponto} aba={aba} />
 }
 
 /** O "agora" do Pomodoro: 4 vezes por segundo com o timer andando, senão a cada 30 s (a contagem da prova é por dia). */
@@ -215,6 +221,8 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
       avisoAgenda={indicadorAgenda(estado)}
       materiais={l.proxima ? (contagemPorMateria(s.materiais ?? []).get(l.proxima.materia.id) ?? 0) : 0}
       aoVerMateriais={l.proxima ? () => ir(`estudos/materiais/${l.proxima!.materia.id}`) : undefined}
+      cartoes={l.proxima ? (s.cartoes ?? []).filter((c) => c.materiaId === l.proxima!.materia.id).length : 0}
+      aoSimulado={l.proxima ? () => ir(`estudos/simulado/${l.proxima!.materia.id}`) : undefined}
     />
   )
   const vista = vistaDoPomodoro(s, agoraMs, modoRapido())
@@ -293,18 +301,12 @@ function VisaoGeral({ ponto, aba }: { ponto: Ponto; aba: IdAba }) {
           <p className="estudos__nota t-corpo-pequeno texto-2">Nenhuma prova marcada. Marque na Agenda um evento como “Prova de Cálculo II”.</p>
         )}
         <p className="estudos__nota t-corpo-pequeno texto-2">
-          <Icone nome="info" tamanho={16} />O calendário de provas e o simulado cronometrado chegam na v1.1.
+          <Icone nome="info" tamanho={16} />O simulado cronometrado usa os flashcards da matéria (pelo menos {MINIMO_SIMULADO}). O calendário de provas chega na v1.1.
         </p>
       </section>
     )
   } else {
-    principal = (
-      <EstadoVazio
-        tipo="vazio"
-        titulo="Flashcards chegam na v1.1"
-        descricao="Cartões de pergunta e resposta, com caixas de repetição. Por enquanto, as revisões espaçadas lembram cada assunto em 1, 7 e 30 dias."
-      />
-    )
+    principal = <AbaFlashcards plataforma={plataforma} />
   }
 
   return (

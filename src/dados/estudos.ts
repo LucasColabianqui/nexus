@@ -1,6 +1,7 @@
 import type { Acao } from './acoes'
 import type { Evento } from './agenda'
 import { adicionarDias, diaDaSemana, diasEntre, instante, isoData } from './formato'
+import { cartoesDeExemplo, reduzirCartoes, type AcaoCartoes, type Cartao, type Simulado } from './cartoes'
 import { materiaisDeExemplo, reduzirMateriais, type AcaoMateriais, type Material } from './materiais'
 import type { Demo } from './tipos'
 
@@ -108,6 +109,10 @@ export interface EstadoEstudos {
    * guardados antes desta versão não têm: ausente = nenhum material (nunca os de exemplo).
    */
   materiais?: Material[]
+  /** Flashcards (v1.1, ver cartoes.ts). Ausente nos dados de antes = nenhum cartão. */
+  cartoes?: Cartao[]
+  /** Simulados feitos (o último de cada matéria também fica em Materia.ultimoSimulado). */
+  simulados?: Simulado[]
 }
 
 export type AcaoEstudos =
@@ -139,6 +144,7 @@ export type AcaoEstudos =
   /** Só para a demonstração (?pomodoro=rodando|pausa, em desenvolvimento): põe a sessão num estado pronto. */
   | { tipo: 'estudos/definirPomodoro'; pomodoro: Pomodoro | null }
   | AcaoMateriais
+  | AcaoCartoes
 
 // ---------------------------------------------------------------- regras do Pomodoro
 
@@ -226,6 +232,7 @@ function fazerRevisao(r: Revisao, em: string): Revisao {
 // ---------------------------------------------------------------- redutor
 
 export function reduzirEstudos(s: EstadoEstudos, a: Acao): EstadoEstudos {
+  if (a.tipo.startsWith('estudos/') && /Cartao|Simulado/.test(a.tipo)) return reduzirCartoes(s, a)
   switch (a.tipo) {
     case 'estudos/escolherFoco':
       if (s.pomodoro || !s.materias.some((m) => m.id === a.materiaId)) return s
@@ -480,5 +487,14 @@ export function estudosDeExemplo(demo: Demo): EstadoEstudos {
     revisoes = revisoes.map((r, i) => (i < 3 ? fazerRevisao(r, em('2026-11-17', ['07:10', '07:30', '07:45'][i])) : r))
   }
 
-  return { materias, sessoes, revisoes, foco: { materiaId: 'm-calculo', assunto: 'lista 3' }, pomodoro: null, som: true, materiais: materiaisDeExemplo(demo) }
+  return {
+    materias,
+    sessoes,
+    revisoes,
+    foco: { materiaId: 'm-calculo', assunto: 'lista 3' },
+    pomodoro: null,
+    som: true,
+    materiais: materiaisDeExemplo(demo),
+    cartoes: cartoesDeExemplo('2026-11-17', em('2026-11-10', '20:00')),
+  }
 }

@@ -250,10 +250,13 @@ interface PropsCartaoProva {
   /** Materiais de estudo guardados da matéria da prova; com mais de zero, um atalho para a aba Materiais filtrada. */
   materiais?: number
   aoVerMateriais?: () => void
+  /** Flashcards da matéria da prova: com o mínimo, o "Fazer simulado cronometrado" funciona. */
+  cartoes?: number
+  aoSimulado?: () => void
 }
 
 /** Próxima prova (da Agenda), com a contagem regressiva em Número/G e o último simulado. Simulado cronometrado: v1.1. */
-export function CartaoProva({ prova, avisoAgenda, materiais = 0, aoVerMateriais }: PropsCartaoProva) {
+export function CartaoProva({ prova, avisoAgenda, materiais = 0, aoVerMateriais, cartoes = 0, aoSimulado }: PropsCartaoProva) {
   const idTitulo = useId()
   const idMotivo = useId()
   const sim = prova?.materia.ultimoSimulado
@@ -290,12 +293,14 @@ export function CartaoProva({ prova, avisoAgenda, materiais = 0, aoVerMateriais 
             </button>
           )}
           <div className="cartao-prova__acao">
-            <Botao tipo="secundario" icone="relogio" disabled aria-describedby={idMotivo}>
+            <Botao tipo="secundario" icone="relogio" disabled={!aoSimulado || cartoes < 3} aria-describedby={cartoes < 3 ? idMotivo : undefined} onClick={aoSimulado}>
               Fazer simulado cronometrado
             </Botao>
-            <span id={idMotivo} className="t-legenda texto-2">
-              chega na v1.1
-            </span>
+            {cartoes < 3 && (
+              <span id={idMotivo} className="t-legenda texto-2">
+                crie {cartoes ? `mais ${3 - cartoes}` : '3'} flashcards de {prova.materia.nome}
+              </span>
+            )}
           </div>
         </>
       ) : (

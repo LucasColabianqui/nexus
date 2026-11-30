@@ -1,0 +1,316 @@
+/*
+ * Flashcards e simulado (Estudos, v1.1). As caixas do método são 5 nós (cheios até a caixa do cartão); o cartão da
+ * revisão vira em 3D, frente e verso; o caminho da revisão é um fio de nós (cheio = acertou, tracejado = errou).
+ */
+
+/* ---------------------------------------------------------------- as caixas em nós */
+.caixa-nos {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+.caixa-nos__no {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--borda-forte);
+  border-radius: 50%;
+}
+.caixa-nos__no--cheio {
+  border-color: var(--texto-2);
+  background: var(--texto-2);
+}
+.caixa-nos__no--cheio:nth-child(5) {
+  border-color: var(--marca-acento);
+  background: var(--marca-acento);
+}
+
+/* ---------------------------------------------------------------- a aba */
+.flashcards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+}
+.flashcards__hoje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-16);
+  padding: var(--espaco-16) var(--espaco-20, 20px);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: linear-gradient(to right, color-mix(in srgb, var(--marca-acento) 7%, transparent), transparent 60%), var(--fundo-superficie);
+}
+.flashcards__hoje-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+}
+.flashcards__materias,
+.flashcards__lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flashcards__materia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+  min-height: 56px;
+  padding: var(--espaco-8) 0;
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.flashcards__materia-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flashcards__materia-acoes {
+  display: flex;
+  gap: var(--espaco-4);
+}
+.flashcards__filtro {
+  max-width: 280px;
+  margin: var(--espaco-8) 0;
+}
+.flashcards__cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  border-bottom: var(--traco-fino) solid var(--borda-sutil);
+}
+.flashcards__abrir {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--espaco-12) var(--espaco-8);
+  border-radius: var(--raio-sm);
+  color: var(--texto-1);
+  text-align: left;
+}
+@media (hover: hover) {
+  .flashcards__abrir:hover {
+    background: var(--fundo-superficie-2);
+  }
+}
+.flashcards__abrir:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+.flashcards__frente,
+.flashcards__verso {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flashcards__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-4);
+}
+.flashcards__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+.flashcards__form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-8);
+}
+
+/* ---------------------------------------------------------------- revisão e simulado: a página */
+.revisao-cartoes,
+.simulado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-24);
+  max-width: 720px;
+  margin: 0 auto;
+}
+.revisao-cartoes__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+}
+.revisao-cartoes__topo > h1 {
+  flex: 1;
+  min-width: 0;
+}
+/* O fio da revisão: um nó por cartão, ligados. */
+.revisao-cartoes__fio {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.revisao-cartoes__fio > li {
+  display: inline-flex;
+  align-items: center;
+}
+.revisao-cartoes__fio > li + li::before {
+  content: '';
+  width: 8px;
+  height: var(--traco-fio);
+  margin-right: var(--espaco-8);
+  margin-left: calc(-1 * var(--espaco-8));
+  background: var(--borda-forte);
+}
+.revisao-cartoes__palco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-16);
+}
+.revisao-cartoes__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+.revisao-cartoes__acoes > .botao {
+  min-width: 140px;
+}
+.revisao-cartoes__caixa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+@media (hover: none) {
+  .revisao-cartoes__dica {
+    display: none;
+  }
+}
+.revisao-cartoes__fim,
+.simulado__inicio,
+.simulado__fim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-12);
+  padding: var(--espaco-32) var(--espaco-16);
+  text-align: center;
+}
+.simulado__inicio > p {
+  max-width: 52ch;
+}
+
+/* ---------------------------------------------------------------- o cartão que vira */
+.cartao-virando {
+  width: min(100%, 560px);
+  aspect-ratio: 16 / 9;
+  min-height: 220px;
+  perspective: 1200px;
+}
+.cartao-virando__interno {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: rotate 520ms var(--mov-mola, ease-out);
+}
+.cartao-virando--virado .cartao-virando__interno {
+  rotate: y 180deg;
+}
+.cartao-virando__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espaco-12);
+  padding: var(--espaco-24) var(--espaco-32);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+  backface-visibility: hidden;
+  text-align: center;
+}
+.cartao-virando__frente {
+  /* A frente leva o fio cobre à esquerda: a pergunta. */
+  box-shadow:
+    inset 4px 0 0 var(--marca-acento),
+    var(--elevacao-flutuante);
+}
+.cartao-virando__verso {
+  rotate: y 180deg;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--marca-acento) 6%, transparent), transparent 50%), var(--fundo-superficie);
+}
+.cartao-virando__texto {
+  margin: 0;
+  font-size: clamp(18px, 2.6vw, 24px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cartao-virando {
+    animation: mov-entra 320ms var(--mov-saida, ease-out) backwards;
+  }
+}
+
+/* ---------------------------------------------------------------- o relógio do simulado */
+.simulado__relogio {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.simulado__relogio svg {
+  position: absolute;
+  inset: 0;
+}
+.simulado__trilho,
+.simulado__arco {
+  fill: none;
+  stroke-width: 3;
+}
+.simulado__trilho {
+  stroke: var(--borda-sutil);
+}
+.simulado__arco {
+  stroke: var(--marca-acento);
+  stroke-linecap: round;
+  transition: stroke-dasharray 250ms linear;
+}
+.simulado__relogio--fim .simulado__arco {
+  stroke: var(--estado-perigo);
+}
+.simulado__relogio .t-numero-p {
+  font-size: 12px;
+}
+.simulado__nota {
+  font-size: 64px;
+  line-height: 1;
+  color: var(--texto-1);
+}
+.simulado__erros {
+  align-self: stretch;
+  padding: var(--espaco-16);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+  text-align: left;
+}
+.simulado__erros ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin: var(--espaco-8) 0 0;
+  padding-left: var(--espaco-16);
+}

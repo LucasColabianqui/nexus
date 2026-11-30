@@ -25,6 +25,7 @@ import type { Estado } from './loja'
 import { estadoInicial } from './loja'
 import type { EstadoConfig, Habito, Nota } from './pequenas'
 import type { Bloco, Subtarefa, Tarefa, VistaSalva } from './tarefas'
+import type { Cartao, Simulado } from './cartoes'
 import type { Ref } from './tipos'
 
 export const CHAVE_DADOS = 'nexus.dados'
@@ -231,6 +232,17 @@ const material = objeto<Material>({
   sugestaoIA: opc(objeto<NonNullable<Material['sugestaoIA']>>({ materiaId: texto, assunto: opc(texto) })),
   exemplo: opc(logico),
 })
+const cartao = objeto<Cartao>({
+  id: texto,
+  materiaId: texto,
+  frente: texto,
+  verso: texto,
+  caixa: um(1, 2, 3, 4, 5),
+  proxima: texto,
+  criadoEm: texto,
+  respostas: opc(lista(objeto<NonNullable<Cartao['respostas']>[number]>({ em: texto, acertou: logico }))),
+})
+const simulado = objeto<Simulado>({ id: texto, materiaId: texto, feitoEm: texto, total: numero, acertos: numero, duracaoSeg: numero, tempoSeg: numero })
 const pomodoro = objeto<Pomodoro>({
   sessaoId: texto,
   materiaId: texto,
@@ -346,6 +358,8 @@ const ESQUEMA: { readonly [F in FatiaGuardada]: Campos<Estado[F]> } = {
     pomodoro: anulavel(pomodoro),
     som: logico,
     materiais: opc(lista(material)),
+    cartoes: opc(lista(cartao)),
+    simulados: opc(lista(simulado)),
   },
   jogador: {
     xpBase: numero,
