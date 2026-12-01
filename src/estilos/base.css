@@ -91,3 +91,12 @@ kbd {
     transition: none !important;
   }
 }
+
+/* Se o celular ainda transformar um número em link (iOS), ele fica com a cara do texto em volta. */
+a[x-apple-data-detectors],
+a[href^='tel:']:not([data-tel]) {
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+  pointer-events: none;
+}
