@@ -1,3 +1,4 @@
+import { diasDoFio, FioDoMes } from './FioDoMes'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Botao, BotaoIcone } from '../../componentes/Botao'
 import { CabecalhoPagina } from '../../componentes/CabecalhoPagina'
@@ -5,16 +6,17 @@ import { EstadoVazio, Esqueleto } from '../../componentes/Estados'
 import { plataformaDe, type Plataforma } from '../../componentes/plataforma'
 import { Sobreposicao } from '../../componentes/Sobreposicao'
 import type { Acao } from '../../dados/acoes'
-import { coberturaDaReserva, resumoDoMes, usoDosEnvelopes, type EstadoFinancas, type Lancamento } from '../../dados/financas'
+import { coberturaDaReserva, fimDoMes, resumoDoMes, usoDosEnvelopes, type EstadoFinancas, type Lancamento } from '../../dados/financas'
 import { dinheiro, horaMin, isoData, momento, novoId } from '../../dados/formato'
 import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
 import type { Ponto } from '../../ponto'
+import { useRota } from '../../rotas'
 import { lerArquivoDeExtrato } from './extrato'
 import { ConfirmarImportacao } from './ConfirmarImportacao'
 import { FormLancamento, type DadosLancamento, type TipoLancamento } from './FormLancamento'
 import { prepararImportacao, type PreviaImportacao } from './importar'
-import { AvisoImportacao, Envelopes, Reserva, ResumoDoMesCartoes, SecaoLancamentos, SemLancamentos } from './Partes'
+import { AvisoImportacao, Envelopes, Reserva, ResumoDoMesCartoes, SecaoLancamentos, SemLancamentos, TrocaMes } from './Partes'
 import { atualizadoEm, nomeDoMes, plural } from './textos'
 import './financas.css'
 
@@ -33,7 +35,7 @@ export function importacaoAnterior(atual: EstadoFinancas['importacao']): EstadoF
 }
 
 /**
- * Finanças (#/financas): o mês em números, os lançamentos (tabela a partir de 1024, lista abaixo), os envelopes,
+ * Finanças (#/financas; um mês que já fechou em #/financas/AAAA-MM): o mês em números, os lançamentos (tabela a partir de 1024, lista abaixo), os envelopes,
  * a reserva e a importação do extrato (OFX ou CSV, lido no navegador e confirmado antes de salvar).
  */
 export function TelaFinancas({ ponto }: { ponto: Ponto }) {
@@ -41,6 +43,15 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
   const agora = useAgora(60_000)
   const hoje = isoData(agora)
   const f = estado.financas
+  const { caminho, ir } = useRota()
+  const mesAtual = hoje.slice(0, 7)
+  // Um mês que já fechou (#/financas/AAAA-MM): a tela mostra tudo como estava no último dia dele.
+  const pedido = caminho[1] && /^\d{4}-(0[1-9]|1[0-2])$/.test(caminho[1]) && caminho[1] < mesAtual ? caminho[1] : undefined
+  const fechado = !!pedido
+  const referencia = pedido ? fimDoMes(`${pedido}-01`) : hoje
+  // Não volta antes do primeiro mês com dados (o saldo inicial ou o lançamento mais antigo).
+  const primeiroMes = [f.saldoInicial.data, ...f.lancamentos.map((l) => l.data)].reduce((a, b) => (b < a ? b : a), hoje).slice(0, 7)
+  const irMes = (m: string) => ir(m >= mesAtual ? 'financas' : `financas/${m}`)
   const celular = ponto === 'celular'
   const plataforma = plataformaDe(ponto)
   const tabela = ponto === 'notebook' || ponto === 'desktop'
@@ -67,7 +78,8 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
     devolverFoco()
   }
 
-  const resumo = resumoDoMes(f, hoje)
+  const resumo = resumoDoMes(f, referencia)
+  const serie = diasDoFio(resumo, referencia).map((d) => d.saldoCentavos)
   const mes = nomeDoMes(resumo.mes)
   const vazio = resumo.lancamentos.length === 0
 
@@ -187,12 +199,13 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
   const previstos = resumo.previstos.length > 0 && (
     <SecaoLancamentos titulo={`Previstos até ${resumo.fim.slice(8, 10)}/${resumo.fim.slice(5, 7)}`} tabela={tabela} lancamentos={resumo.previstos} rotulo="Lançamentos previstos" aoAbrir={abrir} />
   )
-  const envelopes = <Envelopes usos={usoDosEnvelopes(f, hoje)} />
+  const envelopes = <Envelopes usos={usoDosEnvelopes(f, referencia)} />
   const reserva = <Reserva cobertura={coberturaDaReserva(f, hoje)} />
 
   return (
     <div className={`financas financas--${ponto}`}>
       {cabecalho}
+      <TrocaMes mes={resumo.mes} atual={mesAtual} primeiro={primeiroMes} aoIr={irMes} />
       {f.importacao.estado === 'erro' && <AvisoImportacao mensagem={f.importacao.mensagem} aoImportar={escolherArquivo} />}
 
       {vazio ? (
@@ -200,7 +213,8 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
       ) : celular ? (
         // Celular, como no Figma: o saldo, os envelopes e depois os lançamentos.
         <>
-          <ResumoDoMesCartoes resumo={resumo} celular />
+          <ResumoDoMesCartoes resumo={resumo} celular fechado={fechado} serie={serie} />
+          <FioDoMes resumo={resumo} hoje={referencia} fechado={fechado} />
           {envelopes}
           {lancamentos}
           {previstos}
@@ -208,7 +222,8 @@ export function TelaFinancas({ ponto }: { ponto: Ponto }) {
         </>
       ) : (
         <>
-          <ResumoDoMesCartoes resumo={resumo} celular={false} />
+          <ResumoDoMesCartoes resumo={resumo} celular={false} fechado={fechado} serie={serie} />
+          <FioDoMes resumo={resumo} hoje={referencia} fechado={fechado} />
           <div className="financas__colunas">
             <div className="financas__principal">
               {lancamentos}

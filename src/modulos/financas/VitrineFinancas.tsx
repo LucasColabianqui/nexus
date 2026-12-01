@@ -99,7 +99,7 @@ export function VitrineFinancas({ ponto }: { ponto: Ponto }) {
         </p>
       </header>
 
-      <Secao titulo="Resumo do mês" nota="Saldo, Receitas, Despesas e Previsão saem da soma dos lançamentos. No celular, só o Saldo, com a previsão no detalhe.">
+      <Secao titulo="Resumo do mês" nota="Saldo, Receitas, Despesas e Previsão saem da soma dos lançamentos. No celular, os mesmos cartões num carrossel que gira sozinho e para quando a pessoa arrasta.">
         <Caso legenda="Computador">
           <ResumoDoMesCartoes resumo={resumo} celular={false} />
         </Caso>

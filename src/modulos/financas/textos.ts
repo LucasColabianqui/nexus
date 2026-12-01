@@ -14,6 +14,13 @@ export function nomeDoMesAnterior(mes: string): string {
   return MESES[(Number(mes.slice(5, 7)) + 10) % 12]
 }
 
+/** '2026-11', +1 → '2026-12'; '2026-01', −1 → '2025-12'. */
+export function mesVizinho(mes: string, passo: number): string {
+  const [a, m] = mes.split('-').map(Number)
+  const d = new Date(Date.UTC(a, m - 1 + passo, 1))
+  return d.toISOString().slice(0, 7)
+}
+
 export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 
 const umaCasa = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })

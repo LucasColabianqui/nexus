@@ -272,3 +272,601 @@ button.fin-lista__linha:hover {
 .vitrine-financas__celular {
   width: min(390px, 100%);
 }
+
+/* ---------------------------------------------------------------- o fio do mês */
+/*
+ * O saldo dia a dia como um fio de verdade: contínuo, num degradê do marrom-terra (o começo do mês) ao dourado (o
+ * fim), com halo suave e uma área clara por baixo. Os nós tomam a cor do trecho em que estão e brilham de leve
+ * (cheios quando entrou dinheiro). Hoje tem um brilho que pulsa; a previsão termina numa bandeirinha.
+ */
+.fio-mes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fio-mes__palco {
+  position: relative;
+  min-width: 0;
+}
+.fio-mes__svg {
+  display: block;
+  overflow: visible;
+}
+.fio-mes__linha,
+.fio-mes__halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fio-mes__linha {
+  stroke-width: 3.5;
+}
+.fio-mes__halo {
+  stroke-width: 10;
+  opacity: 0.3;
+}
+/* O previsto: pontilhado e mais claro, sem brilho. */
+.fio-mes__linha--previsto {
+  stroke-width: 3;
+  stroke-dasharray: 0.5 7;
+  opacity: 0.6;
+}
+.fio-mes__zero {
+  stroke: var(--borda-sutil);
+  stroke-dasharray: 4 4;
+}
+.fio-mes__mira {
+  stroke: var(--borda-forte);
+  stroke-width: 1;
+}
+.fio-mes__no {
+  fill: var(--fundo-app);
+  stroke: var(--cor, var(--marca-acento));
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cor, var(--marca-acento)) 70%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--mov-rapido, 160ms) var(--mov-saida, ease-out);
+}
+.fio-mes__no--entrou {
+  fill: var(--cor, var(--marca-acento));
+}
+/* Nó previsto: vazado e tracejado, sem brilho, mesmo quando é uma entrada (ela ainda não caiu). */
+.fio-mes__no--previsto {
+  fill: var(--fundo-app);
+  stroke-dasharray: 2 2;
+  filter: none;
+  opacity: 0.75;
+}
+.fio-mes__no--aberto {
+  scale: 1.35;
+}
+.fio-mes__hoje-brilho {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fio-mes__hoje {
+  fill: var(--fundo-app);
+  stroke: var(--cor, var(--marca-acento));
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fio-mes__hoje-centro {
+  fill: var(--cor, var(--marca-acento));
+}
+.fio-mes__ponta {
+  stroke: color-mix(in srgb, var(--marca-acento) 30%, #f2c46b);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 5;
+}
+.fio-mes__mastro {
+  stroke: color-mix(in srgb, var(--marca-acento) 50%, var(--texto-1));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.fio-mes__flamula {
+  fill: color-mix(in srgb, var(--marca-acento) 55%, #f2c46b);
+  stroke: color-mix(in srgb, var(--marca-acento) 50%, var(--texto-1));
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.fio-mes__pe {
+  fill: color-mix(in srgb, var(--marca-acento) 50%, var(--texto-1));
+}
+.fio-mes__rotulo {
+  fill: var(--texto-2);
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+}
+.fio-mes__rotulo--hoje {
+  fill: var(--texto-1);
+}
+.fio-mes__alvo {
+  fill: transparent;
+  cursor: default;
+  outline: none;
+}
+.fio-mes__alvo:focus-visible {
+  stroke: var(--marca-acento);
+  stroke-width: 2;
+}
+.fio-mes__dica {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  max-width: 240px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-md, 8px);
+  background: var(--fundo-superficie);
+  box-shadow: var(--elevacao-flutuante);
+  pointer-events: none;
+  translate: -50% 0;
+}
+.fio-mes__dica[data-acima] {
+  translate: -50% -100%;
+}
+.fio-mes__dica-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-12);
+}
+.fio-mes__dica-linha > :last-child,
+.fio-mes__dica > .t-numero-p {
+  flex: none;
+  white-space: nowrap;
+}
+.fio-mes__dica-linha > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* O fio se desenha do dia 1º ao fim (até hoje, depois o previsto); os nós aparecem na ordem dos dias; a bandeira por último. */
+  .fio-mes__linha,
+  .fio-mes__halo {
+    stroke-dasharray: 1;
+    animation: fio-mes-desenha 1600ms cubic-bezier(0.45, 0, 0.2, 1) 150ms backwards;
+  }
+  .fio-mes__linha--previsto {
+    stroke-dasharray: 0.5 7;
+    animation: mov-aparece 900ms var(--mov-saida, ease-out) 1300ms backwards;
+  }
+  .fio-mes__area {
+    animation: mov-aparece 900ms var(--mov-saida, ease-out) 600ms backwards;
+  }
+  .fio-mes__no {
+    animation: fio-mes-no 460ms var(--mov-mola, ease-out) calc(var(--i, 0) * 60ms + 400ms) backwards;
+  }
+  .fio-mes__hoje,
+  .fio-mes__hoje-centro {
+    animation: fio-mes-no 520ms var(--mov-mola, ease-out) 300ms backwards;
+  }
+  .fio-mes__hoje-brilho {
+    animation:
+      fio-mes-no 700ms var(--mov-saida, ease-out) 400ms backwards,
+      fio-mes-pulsa 2.8s ease-in-out 1.2s infinite;
+  }
+  .fio-mes__bandeira {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: fio-mes-no 520ms var(--mov-mola, ease-out) 2500ms backwards;
+  }
+  .fio-mes__flamula {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: fio-mes-tremula 3.2s ease-in-out 3.2s infinite;
+  }
+  .fio-mes__rotulo {
+    animation: mov-aparece 500ms var(--mov-saida, ease-out) 900ms backwards;
+  }
+  .fio-mes__dica {
+    animation: mov-aparece var(--mov-rapido, 160ms) var(--mov-saida, ease-out);
+  }
+}
+@keyframes fio-mes-desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fio-mes-no {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@keyframes fio-mes-pulsa {
+  50% {
+    scale: 1.25;
+    opacity: 0.7;
+  }
+}
+@keyframes fio-mes-tremula {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 0.86 1;
+  }
+}
+
+/* ---------------------------------------------------------------- a troca de mês */
+.fin-meses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-top: calc(-1 * var(--espaco-12));
+}
+.fin-meses__nome {
+  min-width: 9ch;
+  text-align: center;
+}
+.fin-meses__selo {
+  padding: 2px var(--espaco-8);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: 999px;
+  color: var(--texto-2);
+}
+.fin-meses__voltar {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fin-meses__nome {
+    animation: mov-entra var(--mov-medio, 260ms) var(--mov-saida, ease-out);
+  }
+}
+
+/* ---------------------------------------------------------------- o resumo: enfeites e sinais */
+/*
+ * Os cartões do resumo medem a própria largura: no cartão largo (o carrossel do celular, telas médias), o enfeite sai
+ * do canto e ocupa o lado direito, da altura do rótulo ao detalhe, em vez de deixar um vazio no meio.
+ */
+.financas .cartao-numero {
+  position: relative;
+  container-type: inline-size;
+}
+@container (min-width: 300px) {
+  .financas .cartao-numero:not(.fin-cartao--saldo) .cartao-numero__adorno {
+    position: absolute;
+    top: var(--espaco-16);
+    right: var(--espaco-16);
+    bottom: var(--espaco-16);
+    /* Até 42% do cartão, mas sem chegar no valor (que ocupa uns 215 px à esquerda). */
+    width: min(42%, calc(100% - 232px));
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+}
+/* Os enfeites no tamanho do cartão estreito; no largo, as setas e o tracejado crescem (a faísca do Saldo, não). */
+.fin-sinais {
+  display: block;
+  width: 40px;
+  height: 12px;
+}
+.fin-tracejado {
+  display: block;
+  width: 64px;
+  height: 6px;
+}
+@container (min-width: 300px) {
+  .fin-sinais {
+    width: 84px;
+    height: 26px;
+  }
+  .fin-tracejado {
+    width: 100%;
+    height: 8px;
+  }
+}
+.fin-faisca__linha {
+  fill: none;
+  stroke: var(--marca-acento);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fin-faisca__area {
+  fill: color-mix(in srgb, var(--marca-acento) 14%, transparent);
+}
+.fin-sinais {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fin-sinais--sobe {
+  stroke: var(--estado-sucesso);
+}
+.fin-sinais--desce {
+  stroke: var(--estado-perigo);
+}
+.fin-sinais__cheio {
+  fill: currentColor;
+  stroke: none;
+}
+.fin-sinais--sobe .fin-sinais__cheio {
+  fill: var(--estado-sucesso);
+}
+.fin-sinais--desce .fin-sinais__cheio {
+  fill: var(--estado-perigo);
+}
+.fin-tracejado line {
+  stroke: color-mix(in srgb, var(--marca-acento) 45%, #f2c46b);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+}
+/* A carteira do Saldo na cor da faísca ao lado. */
+.fin-cartao--saldo .cartao-numero__icone {
+  color: var(--marca-acento);
+}
+.fin-cartao--receitas .cartao-numero__icone {
+  color: var(--estado-sucesso);
+}
+.fin-cartao--despesas .cartao-numero__icone {
+  color: var(--estado-perigo);
+}
+/* O sinal do número (+ ou −) na cor: verde entrou, vermelho saiu. */
+.fin-cartao--receitas.fin-cartao--com-sinal .cartao-numero__valor::first-letter {
+  color: var(--estado-sucesso);
+}
+.fin-cartao--despesas.fin-cartao--com-sinal .cartao-numero__valor::first-letter {
+  color: var(--estado-perigo);
+}
+
+/* ---------------------------------------------------------------- lançamentos: etiquetas e a costura */
+.fin-etiqueta {
+  --etiqueta: var(--texto-3);
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--etiqueta) 22%, var(--fundo-superficie));
+  color: color-mix(in srgb, var(--etiqueta) 80%, var(--texto-1));
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.fin-etiqueta--transporte {
+  --etiqueta: #b8893f;
+}
+.fin-etiqueta--alimentacao {
+  --etiqueta: #c4553b;
+}
+.fin-etiqueta--renda {
+  --etiqueta: #6f8a2f;
+}
+.fin-etiqueta--moradia {
+  --etiqueta: #8a5a3c;
+}
+.fin-etiqueta--lazer {
+  --etiqueta: #c27a2c;
+}
+.fin-etiqueta--saude {
+  --etiqueta: #3f8a6a;
+}
+.fin-etiqueta--educacao {
+  --etiqueta: #6a5aa8;
+}
+.fin-etiqueta--cartao-de-credito {
+  --etiqueta: #9a6a4a;
+}
+
+/* A costura: um nó na data de cada lançamento e um arco de fio até o próximo, como um ponto de costura. */
+.fin-tabela td.fin-tabela__data {
+  position: relative;
+  padding-left: 26px;
+}
+.fin-tabela td.fin-tabela__data::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 7px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid color-mix(in srgb, var(--marca-acento) 70%, var(--texto-1));
+  border-radius: 50%;
+  background: var(--fundo-app);
+  translate: -50% -50%;
+}
+.fin-tabela tbody tr:not(:last-child) td.fin-tabela__data::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 26px;
+  height: 100%;
+  border: 2px solid transparent;
+  border-left-color: var(--marca-acento);
+  border-radius: 50%;
+}
+.fin-tabela tbody tr:nth-child(even):not(:last-child) td.fin-tabela__data::after {
+  left: -2px;
+  width: 18px;
+  border-left-color: color-mix(in srgb, var(--marca-acento) 60%, var(--texto-1));
+}
+.fin-tabela tfoot th,
+.fin-tabela tfoot td {
+  background: color-mix(in srgb, var(--texto-1) 8%, var(--fundo-app));
+}
+.fin-tabela tfoot th {
+  border-radius: var(--raio-md, 8px) 0 0 var(--raio-md, 8px);
+}
+.fin-tabela tfoot td {
+  border-radius: 0 var(--raio-md, 8px) var(--raio-md, 8px) 0;
+}
+
+/* ---------------------------------------------------------------- envelopes: fios de orçamento trançados */
+.fin-envelopes__item {
+  --corda: #c79a5b;
+}
+.fin-envelopes__item:nth-child(3n + 2) {
+  --corda: #c0654a;
+}
+.fin-envelopes__item:nth-child(3n + 3) {
+  --corda: #8f9a52;
+}
+.fin-envelopes__item.progresso-barra--perto {
+  --corda: var(--estado-alerta);
+}
+.fin-envelopes__item.progresso-barra--acima {
+  --corda: var(--estado-perigo);
+}
+.fin-envelopes__item .progresso-barra__trilho,
+.fin-reserva .progresso-barra__trilho {
+  position: relative;
+  height: 9px;
+  overflow: visible;
+  background: color-mix(in srgb, var(--texto-1) 9%, var(--fundo-app));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+}
+/* O nó da ponta: o começo do fio, mesmo com o envelope vazio. */
+.fin-envelopes__item .progresso-barra__trilho::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--corda) 60%, #3a2210);
+  border-radius: 50%;
+  background: var(--corda);
+  translate: 0 -50%;
+}
+.fin-envelopes__item .progresso-barra__cheio {
+  position: relative;
+  background: repeating-linear-gradient(
+    -55deg,
+    color-mix(in srgb, var(--corda) 78%, #fff) 0 2px,
+    var(--corda) 2px 4px,
+    color-mix(in srgb, var(--corda) 70%, #3a2210) 4px 6px
+  );
+  background-size: 7px 100%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 0 0 1px color-mix(in srgb, var(--corda) 55%, #3a2210);
+}
+
+/* A reserva: um cabo firme, verde e com brilho (a segurança que vai se formando). */
+.fin-reserva {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.fin-reserva .progresso-barra__cheio {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--estado-sucesso) 55%, #d8f0a8), var(--estado-sucesso) 60%, color-mix(in srgb, var(--estado-sucesso) 75%, #000));
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--marca-acento) 40%, #2b1a0c),
+    0 0 6px color-mix(in srgb, var(--estado-sucesso) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A trança corre um pouco ao encher, como um fio sendo puxado. */
+  .financas .fin-envelopes .fin-envelopes__item .progresso-barra__trilho > .progresso-barra__cheio {
+    animation:
+      mov-enche var(--mov-lento, 600ms) var(--mov-saida, ease-out) backwards,
+      fin-tranca 900ms var(--mov-saida, ease-out) backwards;
+  }
+  .fin-tabela td.fin-tabela__data::after {
+    animation: mov-aparece 500ms var(--mov-saida, ease-out) 300ms backwards;
+  }
+  .fin-faisca__linha {
+    stroke-dasharray: 200;
+    animation: fin-faisca 1200ms var(--mov-saida, ease-out) 200ms backwards;
+  }
+}
+@keyframes fin-tranca {
+  from {
+    background-position: -28px 0;
+  }
+}
+
+
+/* ---------------------------------------------------------------- o carrossel do resumo (celular) */
+.fin-carrossel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-width: 0;
+}
+.fin-carrossel__trilho {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fin-carrossel__trilho::-webkit-scrollbar {
+  display: none;
+}
+.fin-carrossel__item {
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.fin-carrossel__item > .cartao-numero {
+  flex: 1;
+}
+.fin-carrossel__pontos {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+/* O ponto é pequeno, mas o alvo de toque passa de 24 px. */
+.fin-carrossel__ponto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.fin-carrossel__ponto::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--borda-forte);
+  border-radius: 999px;
+  transition:
+    width var(--mov-medio, 260ms) var(--mov-saida, ease-out),
+    background var(--mov-medio, 260ms);
+}
+.fin-carrossel__ponto--atual::before {
+  width: 20px;
+  border-color: var(--marca-acento);
+  background: var(--marca-acento);
+}
+.fin-carrossel__ponto:focus-visible {
+  outline: none;
+}
+.fin-carrossel__ponto:focus-visible::before {
+  box-shadow: var(--anel-foco);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Enquanto gira, o ponto da vez enche como um fio, no tempo do giro. */
+  .fin-carrossel__ponto--girando::before {
+    background: linear-gradient(to right, var(--marca-acento) 50%, color-mix(in srgb, var(--marca-acento) 35%, var(--fundo-app)) 50%) right / 200% 100%;
+    animation: fin-carrossel-enche 4000ms linear forwards;
+  }
+}
+@keyframes fin-carrossel-enche {
+  to {
+    background-position: left;
+  }
+}
+@keyframes fin-faisca {
+  from {
+    stroke-dashoffset: 200;
+  }
+}

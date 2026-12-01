@@ -3,10 +3,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toasts } from '../../componentes/Toasts'
-import { definirRelogio } from '../../dados/formato'
-import { ProvedorLoja, useLoja, type Estado } from '../../dados/loja'
+import { definirRelogio, dinheiro } from '../../dados/formato'
+import { resumoDoMes } from '../../dados/financas'
+import { estadoInicial, ProvedorLoja, useLoja, type Estado } from '../../dados/loja'
 import type { Demo } from '../../dados/tipos'
 import type { Ponto } from '../../ponto'
+import { GIRO_MS, ResumoDoMesCartoes } from './Partes'
 import { TelaFinancas } from './TelaFinancas'
 
 let atual: Estado
@@ -73,12 +75,29 @@ describe('Finanças · mês', () => {
     expect(document.querySelectorAll('.botao--primario')).toHaveLength(1)
   })
 
-  it('celular: lista em vez de tabela, só o Saldo com a previsão no detalhe', () => {
+  it('celular: lista em vez de tabela; o resumo é um carrossel com os 4 cartões', () => {
     montar('cheio', 'celular')
     expect(screen.queryByRole('table')).toBeNull()
     expect(screen.getByRole('list', { name: 'Lançamentos de novembro' }).children).toHaveLength(22)
-    expect(screen.getByText('hoje · previsão de R$ 425,00 em 30/11')).toBeTruthy()
-    expect(screen.queryByText('Receitas')).toBeNull()
+    const carrossel = screen.getByRole('region', { name: 'Resumo do mês' })
+    for (const r of ['Saldo', 'Receitas', 'Despesas', 'Previsão em 30/11']) expect(within(carrossel).getByText(r)).toBeTruthy()
+    expect(within(carrossel).getAllByRole('button', { name: /Mostrar o cartão/ })).toHaveLength(4)
+  })
+
+  it('o carrossel gira sozinho e para de vez quando a pessoa arrasta', () => {
+    vi.useFakeTimers()
+    try {
+      montar('cheio', 'celular')
+      const atual = () => screen.getAllByRole('button', { name: /Mostrar o cartão/ }).findIndex((b) => b.getAttribute('aria-current') === 'true')
+      expect(atual()).toBe(0)
+      act(() => vi.advanceTimersByTime(GIRO_MS))
+      expect(atual()).toBe(1)
+      fireEvent.pointerDown(document.querySelector('.fin-carrossel__trilho')!)
+      act(() => vi.advanceTimersByTime(GIRO_MS * 3))
+      expect(atual()).toBe(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('o gasto do fluxo B chega ao mês: os números do Figma', async () => {
@@ -293,5 +312,39 @@ describe('Finanças · carregando', () => {
     expect(screen.getByRole('status', { name: 'Carregando Finanças' }).querySelector('.esqueleto')).toBeNull()
     act(() => vi.advanceTimersByTime(300))
     expect(document.querySelector('.esqueleto')).not.toBeNull()
+  })
+})
+
+describe('meses que já fecharam', () => {
+  afterEach(() => {
+    window.location.hash = ''
+  })
+
+  it('a seta volta ao mês anterior (fechado, aqui sem lançamentos) e "Voltar" traz o mês atual', async () => {
+    window.location.hash = '#/financas'
+    const { user } = montar()
+    expect(screen.getByRole('button', { name: 'Ver dezembro' })).toHaveProperty('disabled', true)
+    await user.click(screen.getByRole('button', { name: 'Ver outubro' }))
+    expect(window.location.hash).toBe('#/financas/2026-10')
+    expect(await screen.findByText('fechado')).toBeTruthy()
+    expect(screen.queryByText(/Previsão em/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Voltar para novembro' }))
+    expect(window.location.hash).toBe('#/financas')
+    expect(await screen.findByText('Previsão em 30/11')).toBeTruthy()
+  })
+
+  it('o resumo de um mês fechado: saldo do último dia e resultado do mês, sem previsão', () => {
+    const r = resumoDoMes(estadoInicial('cheio').financas, '2026-11-30')
+    render(<ResumoDoMesCartoes resumo={r} celular={false} fechado />)
+    expect(screen.getByText('Saldo no fim do mês')).toBeTruthy()
+    expect(screen.getByText('Resultado do mês')).toBeTruthy()
+    expect(screen.getByText(dinheiro(r.saldoDoMesCentavos, { sinal: true }))).toBeTruthy()
+    expect(screen.queryByText(/Previsão/)).toBeNull()
+  })
+
+  it('um mês no futuro pelo endereço mostra o mês atual', () => {
+    window.location.hash = '#/financas/2027-01'
+    montar()
+    expect(screen.getByText('Previsão em 30/11')).toBeTruthy()
   })
 })
