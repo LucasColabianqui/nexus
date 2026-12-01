@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Botao } from '../componentes/Botao'
+import { SemQuebrar } from '../componentes/SemQuebrar'
 import { semMovimento } from '../componentes/movimento'
 import { Sobreposicao } from '../componentes/Sobreposicao'
 import { lerJogador } from '../dados/jogador'
@@ -179,9 +180,11 @@ function SubiuDeNivel({ momento, aoFechar }: { momento: Momento; aoFechar: () =>
           <span className="nivel-novo__onda" />
           <span className="nivel-novo__no">
             {webgl ? (
-              <Suspense fallback={<ONo tamanho={120} />}>
-                <No3D progresso={1} nivel={momento.nivel ?? 1} tamanho={200} />
-              </Suspense>
+              <SemQuebrar reserva={<ONo tamanho={120} />}>
+                <Suspense fallback={<ONo tamanho={120} />}>
+                  <No3D progresso={1} nivel={momento.nivel ?? 1} tamanho={200} />
+                </Suspense>
+              </SemQuebrar>
             ) : (
               <ONo tamanho={120} />
             )}

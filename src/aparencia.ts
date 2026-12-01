@@ -23,6 +23,8 @@ function gravar(chave: string, valor: string) {
 }
 
 const TEMAS = ['light', 'dark', 'system'] as const
+/** O fundo do app em cada tema (tokens.css: --fundo-app), para a barra do sistema. */
+const COR_DA_BARRA = { light: '#F5F3EF', dark: '#14171C' } as const
 const DENSIDADES = ['comfortable', 'compact'] as const
 
 /** Tema e densidade da pessoa, aplicados em <html data-theme data-density> e guardados no aparelho. */
@@ -33,6 +35,12 @@ export function useAparencia() {
   useEffect(() => {
     document.documentElement.dataset.theme = tema
     gravar('nexus.tema', tema)
+    // A barra do sistema (app instalado, Chrome no Android) acompanha o tema escolhido aqui; em "system", cada meta
+    // segue o seu media (claro ou escuro), como no index.html.
+    for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const doMeta: 'light' | 'dark' = m.media.includes('dark') ? 'dark' : 'light'
+      m.content = COR_DA_BARRA[tema === 'system' ? doMeta : tema]
+    }
   }, [tema])
 
   useEffect(() => {

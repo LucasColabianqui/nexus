@@ -251,11 +251,29 @@ function concatenar(partes: Uint8Array[]): Uint8Array {
   return tudo
 }
 
+/**
+ * O app instalável abre sem internet: o build escreve casco.json com todos os arquivos de /assets/ (inclusive os que
+ * carregam depois, como o 3D do Jogador e o leitor de PDF), e o service worker (public/sw.js) guarda todos.
+ */
+function listaDoCasco(): Plugin {
+  return {
+    name: 'nexus-lista-do-casco',
+    apply: 'build',
+    generateBundle(_opcoes, pacote) {
+      const arquivos = Object.keys(pacote)
+        .filter((f) => f.startsWith('assets/'))
+        .map((f) => `/${f}`)
+        .sort()
+      this.emitFile({ type: 'asset', fileName: 'casco.json', source: JSON.stringify(arquivos) })
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   // '' = lê todas as variáveis do .env, não só as VITE_ (estas iriam para o app; a chave não pode ir).
   const env = loadEnv(mode, '.', '')
   return {
-    plugins: [react(), apiAssistente(env), apiGoogle(env)],
+    plugins: [react(), apiAssistente(env), apiGoogle(env), listaDoCasco()],
     server: {
       port: 5173,
       strictPort: true,

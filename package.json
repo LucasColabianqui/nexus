@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "celular": "npm run build && vite preview --host --port 4173 --strictPort",
     "test": "vitest run",
     "design": "node scripts/copiar-design.mjs"
   },

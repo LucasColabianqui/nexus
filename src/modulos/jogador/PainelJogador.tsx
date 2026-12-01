@@ -2,6 +2,7 @@ import { lazy, Suspense, useId, useRef, useState, type CSSProperties, type RefOb
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { CabecalhoPagina } from '../../componentes/CabecalhoPagina'
+import { SemQuebrar } from '../../componentes/SemQuebrar'
 import { CartaoNumero } from '../../componentes/CartaoNumero'
 import { EstadoVazio } from '../../componentes/Estados'
 import { Calha, No, type TipoFio } from '../../componentes/Fio'
@@ -112,9 +113,12 @@ function NoDaFicha({ leitura: l, celular }: { leitura: LeituraJogador; celular: 
   if (!webgl) return svg
   return (
     <span className="jogador__no jogador__no--3d" style={{ width: tamanho, height: tamanho }}>
-      <Suspense fallback={svg}>
-        <No3D progresso={l.custo ? l.xpNoNivel / l.custo : 0} nivel={l.nivel} xpTotal={l.xpTotal} tamanho={tamanho} />
-      </Suspense>
+      {/* Sem internet (o 3D não baixou) ou sem WebGL: fica o Nó desenhado, e o resto da tela segue. */}
+      <SemQuebrar reserva={svg}>
+        <Suspense fallback={svg}>
+          <No3D progresso={l.custo ? l.xpNoNivel / l.custo : 0} nivel={l.nivel} xpTotal={l.xpTotal} tamanho={tamanho} />
+        </Suspense>
+      </SemQuebrar>
     </span>
   )
 }
