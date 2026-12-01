@@ -299,6 +299,14 @@ html:has(.visor[open]) {
   flex: none;
   margin-top: 2px;
 }
+/* Estudar o material: a revisão espaçada e os flashcards, lado a lado (quebrando no celular). */
+.visor__estudar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-8) var(--espaco-16);
+}
 .visor__revisao {
   display: flex;
   flex-wrap: wrap;

@@ -2,8 +2,9 @@ import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { lerPedidoIa, ROTA_ESTADO_IA, ROTA_IA } from './src/assistente/ia/protocolo.ts'
-import { criarLimitador, MODELO_PADRAO, recusaDoPedido, responderComGroq, sugerirMaterialComGroq } from './src/assistente/ia/servidor.ts'
+import { cartoesDoMaterialComGroq, criarLimitador, MODELO_PADRAO, recusaDoPedido, responderComGroq, sugerirMaterialComGroq } from './src/assistente/ia/servidor.ts'
 import { lerPedidoMaterial, ROTA_MATERIAL_IA } from './src/assistente/ia/materiais.ts'
+import { lerPedidoCartoes, ROTA_CARTOES_IA } from './src/assistente/ia/cartoesMaterial.ts'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -43,7 +44,7 @@ function apiAssistente(env: Record<string, string>): Plugin {
       res.setHeader('Cache-Control', 'no-store')
       res.end(JSON.stringify(corpo))
     }
-    if (url !== ROTA_ESTADO_IA && url !== ROTA_IA && url !== ROTA_MATERIAL_IA) return next()
+    if (url !== ROTA_ESTADO_IA && url !== ROTA_IA && url !== ROTA_MATERIAL_IA && url !== ROTA_CARTOES_IA) return next()
     if (!daMaquina(req)) return json(403, { erro: 'pedido-invalido' })
     if (url === ROTA_ESTADO_IA && req.method === 'GET') return json(200, chave ? { ativa: true, modelo } : { ativa: false })
     if (req.method !== 'POST') return json(405, { erro: 'pedido-invalido' })
@@ -71,6 +72,17 @@ function apiAssistente(env: Record<string, string>): Plugin {
         if (!p) return json(400, { erro: 'pedido-invalido' })
         const r = await sugerirMaterialComGroq(p, { chave, modelo })
         return r.ok ? json(200, r.resposta) : json(r.status, { erro: r.erro })
+      }
+      if (url === ROTA_CARTOES_IA) {
+        let p = null
+        try {
+          p = lerPedidoCartoes(JSON.parse(new TextDecoder().decode(concatenar(partes))))
+        } catch {
+          p = null
+        }
+        if (!p) return json(400, { erro: 'pedido-invalido' })
+        const r = await cartoesDoMaterialComGroq(p, { chave, modelo })
+        return r.ok ? json(200, { cartoes: r.cartoes }) : json(r.status, { erro: r.erro })
       }
       let pedido = null
       try {

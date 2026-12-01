@@ -10,6 +10,7 @@ import type { Materia } from '../../../dados/estudos'
 import { adicionarDias, agora, dataCurta, dataMedia, isoData, novoId } from '../../../dados/formato'
 import { useLoja } from '../../../dados/loja'
 import { familiaDe, ICONE_FAMILIA, ordemDaLista, rotuloTipo, tamanhoLegivel, TIPOS_MATERIAL, type FamiliaArquivo, type Material, type TipoMaterial } from '../../../dados/materiais'
+import { CartoesDoMaterial } from './CartoesDoMaterial'
 import { cofre } from './cofre'
 import './visor.css'
 
@@ -98,6 +99,8 @@ export function VisorMaterial({ material, todos, materias, plataforma, aoIr, aoF
   const m = material ?? ultimo.current
   const aberto = !!material
   const [editando, setEditando] = useState(false)
+  const [criandoCartoes, setCriandoCartoes] = useState(false)
+  const botaoCartoes = useRef<HTMLButtonElement>(null)
   const [direcao, setDirecao] = useState<'proximo' | 'anterior' | null>(null)
   const lapis = useRef<HTMLButtonElement>(null)
   const idTitulo = useId()
@@ -110,6 +113,7 @@ export function VisorMaterial({ material, todos, materias, plataforma, aoIr, aoF
     if (!aberto && d.open) d.close()
     if (!aberto) {
       setEditando(false)
+      setCriandoCartoes(false)
       setDirecao(null)
     }
   }, [aberto])
@@ -211,11 +215,28 @@ export function VisorMaterial({ material, todos, materias, plataforma, aoIr, aoF
                   {m.notas}
                 </p>
               )}
-              <RevisaoDoMaterial material={m} aoDarAssunto={() => setEditando(true)} />
+              <div className="visor__estudar">
+                <RevisaoDoMaterial material={m} aoDarAssunto={() => setEditando(true)} />
+                {m.materiaId && familia !== 'imagem' && (
+                  <Botao ref={botaoCartoes} tipo="secundario" icone="assistente" onClick={() => setCriandoCartoes(true)}>
+                    Criar flashcards
+                  </Botao>
+                )}
+              </div>
             </footer>
           </>
         )}
       </dialog>
+      {criandoCartoes && m && (
+        <CartoesDoMaterial
+          material={m}
+          plataforma={plataforma}
+          aoFechar={() => {
+            setCriandoCartoes(false)
+            requestAnimationFrame(() => botaoCartoes.current?.focus())
+          }}
+        />
+      )}
       {editando && m && <EditarMaterial material={m} materias={materias} plataforma={plataforma} aoFechar={fecharEdicao} aoApagar={apagar} />}
     </>
   )

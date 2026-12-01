@@ -1,0 +1,134 @@
+/* Flashcards do material (CartoesDoMaterial.tsx): a proposta de cartões, editável antes de criar. */
+/* Quem rola é o corpo; o diálogo não (senão aparecem duas barras). */
+.sobreposicao.cartoes-material {
+  overflow: hidden;
+}
+.cartoes-material__de {
+  margin-top: calc(-1 * var(--espaco-8));
+  overflow-wrap: anywhere;
+}
+.cartoes-material__aviso {
+  padding: var(--espaco-8) var(--espaco-12);
+  border-left: var(--traco-fio) solid var(--marca-acento);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+  color: var(--texto-2);
+}
+
+/* Lendo: três cartões vazios, acendendo em sequência. */
+.cartoes-material__lendo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+.cartoes-material__lendo ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cartoes-material__esqueleto {
+  height: 72px;
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie-2);
+}
+
+.cartoes-material__vazio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+/* A lista: cada cartão com a pergunta em cima e a resposta embaixo, costurados por um fio à esquerda. */
+.cartoes-material__lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cartao-proposto {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-8);
+  padding: var(--espaco-8) var(--espaco-4) var(--espaco-8) var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-sutil);
+  border-radius: var(--raio-lg);
+  background: var(--fundo-superficie);
+}
+.cartao-proposto:focus-within {
+  border-color: var(--marca-acento);
+}
+.cartao-proposto__numero {
+  flex: none;
+  width: 16px;
+  padding-top: 10px;
+  text-align: center;
+}
+.cartao-proposto__faces {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.cartao-proposto__faces textarea {
+  width: 100%;
+  min-height: 0;
+  padding: var(--espaco-4) var(--espaco-8);
+  border: 0;
+  border-radius: var(--raio-sm, 6px);
+  background: none;
+  color: var(--texto-1);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.cartao-proposto__faces textarea:focus-visible {
+  outline: none;
+  background: var(--fundo-superficie-2);
+}
+/* A resposta fica abaixo de um tracejado, como o verso do cartão. */
+.cartao-proposto__verso {
+  border-top: var(--traco-fino) dashed var(--borda-forte) !important;
+  border-radius: 0 !important;
+  color: var(--texto-2) !important;
+}
+
+.cartoes-material__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-8);
+}
+.cartoes-material__cancelar {
+  margin-left: auto;
+}
+.moldura--celular .cartoes-material__acoes .botao--primario {
+  flex: 1 1 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartoes-material__esqueleto {
+    animation: cartoes-material-pulsa 1200ms ease-in-out infinite both;
+  }
+  .cartao-proposto {
+    animation: cartoes-material-chega 260ms var(--mov-saida, ease-out) backwards;
+  }
+}
+@keyframes cartoes-material-pulsa {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes cartoes-material-chega {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

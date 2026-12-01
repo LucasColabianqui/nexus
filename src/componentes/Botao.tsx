@@ -10,6 +10,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   icone?: string
   carregando?: boolean
   largo?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
 /** Botão do Fio do Dia: 44 px (36 no modo compacto com mouse). Desabilitado sempre vem com o motivo escrito ao lado. */

@@ -195,6 +195,42 @@ describe('aba Materiais', () => {
     expect(atual.estudos.materiais!.find((m) => m.id === 'mat-ex-lista3')!.ordem).toBe(0)
   })
 
+  it('criar flashcards do material: propõe pelo texto, dá para editar e tirar, cria na matéria (com Desfazer)', async () => {
+    montar()
+    const md = ['# Complexidade', '', '- Theta (Θ): limite justo do crescimento.', '- Ômega: limite inferior do crescimento.', '- Big O: limite superior.'].join('\n')
+    await enviar(new File([md], 'complexidade.md', { type: 'text/markdown' }))
+    const item = screen.getByText('complexidade.md').closest('li')!
+    fireEvent.change(within(item).getByLabelText('Matéria'), { target: { value: 'm-algoritmos' } })
+    fireEvent.click(within(item).getByRole('button', { name: 'Organizar' }))
+    const novo = atual.estudos.materiais!.find((m) => m.nome === 'complexidade.md')!
+    expect(novo.materiaId).toBe('m-algoritmos')
+
+    fireEvent.click(screen.getByText('complexidade.md'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar flashcards' }))
+    const janela = () => document.querySelector<HTMLElement>('dialog.cartoes-material')!
+    await waitFor(() => expect(within(janela()).getByRole('button', { name: 'Criar 3 flashcards' })).toBeTruthy())
+    expect(within(janela()).getByText(/Sem a IA, estes saíram dos tópicos do texto/)).toBeTruthy()
+    fireEvent.change(within(janela()).getByLabelText('Resposta do flashcard 1'), { target: { value: 'Limite justo (por cima e por baixo).' } })
+    fireEvent.click(within(janela()).getByRole('button', { name: 'Tirar o flashcard 3' }))
+    const antes = atual.estudos.cartoes?.length ?? 0
+    fireEvent.click(within(janela()).getByRole('button', { name: 'Criar 2 flashcards' }))
+    const criados = atual.estudos.cartoes!.slice(antes)
+    expect(criados.map((c) => [c.frente, c.verso, c.materiaId, c.caixa, c.proxima])).toEqual([
+      ['Theta (Θ)', 'Limite justo (por cima e por baixo).', 'm-algoritmos', 1, '2026-11-17'],
+      ['Ômega', 'limite inferior do crescimento.', 'm-algoritmos', 1, '2026-11-17'],
+    ])
+    expect(document.querySelector('dialog.cartoes-material')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Desfazer' }).at(-1)!)
+    expect(atual.estudos.cartoes?.length ?? 0).toBe(antes)
+  })
+
+  it('material de exemplo (sem arquivo e sem texto) explica por que não dá', async () => {
+    montar()
+    fireEvent.click(screen.getByText('Integrais por partes'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar flashcards' }))
+    await waitFor(() => expect(screen.getByText('Sem texto para ler')).toBeTruthy())
+  })
+
   it('o link do Ctrl K (#/estudos/materiais/<material>) abre o detalhe', async () => {
     window.location.hash = '#/estudos/materiais/mat-ex-bigo'
     render(

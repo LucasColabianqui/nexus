@@ -1,10 +1,10 @@
-import { TAMANHO_TRECHO, familiaDe } from '../../../dados/materiais'
+import { TAMANHO_TRECHO, familiaDe, type FamiliaArquivo } from '../../../dados/materiais'
 import { dataDoExif } from './sugerir'
 
-type LeitorDePdf = (arquivo: Blob) => Promise<string>
+type LeitorDePdf = (arquivo: Blob, paginas?: number) => Promise<string>
 
 /** Quem lê o texto do PDF (o pdf.js, carregado sob demanda). Os testes trocam por um leitor falso. */
-let leitorDePdf: LeitorDePdf = async (arquivo) => (await import('./pdf')).textoDoPdf(arquivo)
+let leitorDePdf: LeitorDePdf = async (arquivo, paginas) => (await import('./pdf')).textoDoPdf(arquivo, paginas)
 export function definirLeitorDePdf(l: LeitorDePdf) {
   leitorDePdf = l
 }
@@ -56,4 +56,18 @@ export async function lerDetalhes(f: File): Promise<{ criadoEm?: string; trecho?
   }
   if (!r.criadoEm && f.lastModified) r.criadoEm = new Date(f.lastModified).toISOString()
   return r
+}
+
+/**
+ * O texto do arquivo para os flashcards: o .txt/.md inteiro (até 64 KB) e as primeiras 15 páginas do PDF (com 20 s
+ * para ler). Foto, PDF escaneado e os outros formatos não têm texto aqui: devolve ''.
+ */
+export async function textoParaCartoes(arquivo: Blob, familia: FamiliaArquivo): Promise<string> {
+  try {
+    if (familia === 'texto') return await arquivo.slice(0, 64 * 1024).text()
+    if (familia === 'pdf') return await Promise.race([leitorDePdf(arquivo, 15), new Promise<string>((ok) => setTimeout(() => ok(''), 20_000))])
+  } catch {
+    // Não abriu: sem texto.
+  }
+  return ''
 }

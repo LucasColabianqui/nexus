@@ -4,6 +4,7 @@
  */
 import { FERRAMENTAS, instrucoes, NOMES_FERRAMENTAS, type ErroIa, type NomeFerramenta, type PedidoIa, type RespostaIa } from './protocolo.ts'
 import { instrucoesMaterial, lerRespostaMaterial, mensagemDoPedido, type PedidoMaterialIa, type RespostaMaterialIa } from './materiais.ts'
+import { instrucoesCartoes, lerRespostaCartoes, mensagemDoPedidoCartoes, type CartaoProposto, type PedidoCartoesIa } from './cartoesMaterial.ts'
 
 export const URL_GROQ = 'https://api.groq.com/openai/v1/chat/completions'
 /**
@@ -105,6 +106,43 @@ export async function sugerirMaterialComGroq(p: PedidoMaterialIa, o: OpcoesGroq)
   const corpo = (await r.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null
   const resposta = lerRespostaMaterial(corpo?.choices?.[0]?.message?.content, p.materias)
   return resposta ? { ok: true, resposta } : { ok: false, erro: 'falha', status: 502 }
+}
+
+export type ResultadoCartoes = { ok: true; cartoes: CartaoProposto[] } | { ok: false; erro: ErroIa; status: number }
+
+/**
+ * Flashcards de um material: o texto (já extraído no navegador) vira cartões em JSON. Sem ferramentas; com espaço para
+ * o modelo pensar um pouco e ainda escrever até 12 cartões.
+ */
+export async function cartoesDoMaterialComGroq(p: PedidoCartoesIa, o: OpcoesGroq): Promise<ResultadoCartoes> {
+  if (!o.chave) return { ok: false, erro: 'sem-chave', status: 503 }
+  const modelo = o.modelo || MODELO_PADRAO
+  let r: Response
+  try {
+    r = await (o.buscar ?? fetch)(URL_GROQ, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${o.chave}` },
+      body: JSON.stringify({
+        model: modelo,
+        messages: [
+          { role: 'system', content: instrucoesCartoes() },
+          { role: 'user', content: mensagemDoPedidoCartoes(p) },
+        ],
+        temperature: 0.3,
+        max_tokens: 4000,
+        ...(modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+      }),
+      signal: AbortSignal.timeout(Math.max(o.prazoMs ?? PRAZO_MS, 45_000)),
+    })
+  } catch {
+    return { ok: false, erro: 'falha', status: 504 }
+  }
+  if (r.status === 401 || r.status === 403) return { ok: false, erro: 'chave-invalida', status: 502 }
+  if (r.status === 429) return { ok: false, erro: 'limite', status: 429 }
+  if (!r.ok) return { ok: false, erro: 'falha', status: 502 }
+  const corpo = (await r.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null
+  const cartoes = lerRespostaCartoes(corpo?.choices?.[0]?.message?.content, p.existentes)
+  return cartoes ? { ok: true, cartoes: cartoes.slice(0, p.quantos) } : { ok: false, erro: 'falha', status: 502 }
 }
 
 /** Lê a resposta da Groq (formato OpenAI). A primeira chamada de ferramenta conhecida vence; senão, o texto. */
