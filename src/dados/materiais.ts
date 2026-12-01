@@ -1,5 +1,6 @@
 import type { Acao } from './acoes'
 import type { Demo } from './tipos'
+import { isoData } from './formato'
 
 /**
  * Materiais de estudo (docs/PLANO-MATERIAIS.md): fotos do quadro, PDFs, slides, listas. Aqui ficam só os DADOS de cada
@@ -46,6 +47,11 @@ export interface Material {
   assunto?: string
   notas?: string
   favorito?: boolean
+  /**
+   * Posição escolhida pela pessoa dentro da matéria (arrastando na lista): 0, 1, 2… Sem ela, o material fica no topo,
+   * pela data (o recém-organizado aparece primeiro).
+   */
+  ordem?: number
   /** Começo do texto (PDF, txt, md), para sugerir a matéria e para a busca. Guardado curto. */
   trecho?: string
   /** O que a IA sugeriu (escolhe entre as matérias existentes). */
@@ -63,6 +69,11 @@ export type AcaoMateriais =
   | { tipo: 'estudos/editarMaterial'; id: string; mudancas: Partial<Omit<Material, 'id'>> }
   /** Organiza vários de uma vez ("Aceitar as sugestões"): cada um com a sua matéria, data da aula e tipo. */
   | { tipo: 'estudos/organizarMateriais'; itens: { id: string; materiaId: string; dataAula?: string; tipo?: TipoMaterial; assunto?: string }[] }
+  /**
+   * Arrastar na lista: o material vai para a matéria `materiaId`, logo antes de `antesDe` (sem ele, no fim). A matéria
+   * inteira ganha a ordem nova.
+   */
+  | { tipo: 'estudos/moverMaterial'; id: string; materiaId: string; antesDe?: string }
   /** Apaga os dados. O arquivo fica no navegador até a limpeza da abertura seguinte (o Desfazer o traz de volta). */
   | { tipo: 'estudos/removerMaterial'; id: string }
   /** Desfazer do apagar: devolve o material na mesma posição. */
@@ -77,6 +88,45 @@ function mudar(m: Material, mudancas: Partial<Omit<Material, 'id'>>): Material {
     else r[k] = v
   }
   return r as unknown as Material
+}
+
+/** O dia que organiza o material na linha do tempo: o da aula, senão o do envio. */
+export const diaDoMaterial = (m: Material) => m.dataAula ?? isoData(new Date(m.enviadoEm))
+
+/** Pela data: a aula mais nova primeiro; no mesmo dia, o enviado por último. */
+export const ordemPorData = (a: Material, b: Material) => {
+  const da = diaDoMaterial(a)
+  const db = diaDoMaterial(b)
+  return da < db ? 1 : da > db ? -1 : b.enviadoEm.localeCompare(a.enviadoEm)
+}
+
+/** A ordem da lista dentro da matéria: os sem posição primeiro (pela data), depois a ordem que a pessoa arrastou. */
+export const ordemDaLista = (a: Material, b: Material) => {
+  if (a.ordem === undefined && b.ordem === undefined) return ordemPorData(a, b)
+  if (a.ordem === undefined) return -1
+  if (b.ordem === undefined) return 1
+  return a.ordem - b.ordem || ordemPorData(a, b)
+}
+
+/**
+ * Leva o material para a matéria, antes de `antesDe` (ou no fim), renumerando a matéria de destino. Devolve a mesma
+ * lista quando nada muda (soltou no mesmo lugar). Só para os já organizados.
+ */
+export function moverNaLista(lista: Material[], id: string, materiaId: string, antesDe?: string): Material[] {
+  const m = lista.find((x) => x.id === id)
+  if (!m || !m.materiaId || antesDe === id) return lista
+  const grupo = lista.filter((x) => x.materiaId === materiaId && x.id !== id).sort(ordemDaLista)
+  const k = antesDe ? grupo.findIndex((x) => x.id === antesDe) : -1
+  grupo.splice(k < 0 ? grupo.length : k, 0, m)
+  const posicao = new Map(grupo.map((x, i) => [x.id, i]))
+  let mudou = false
+  const nova = lista.map((x) => {
+    const ordem = posicao.get(x.id)
+    if (ordem === undefined || (x.ordem === ordem && x.materiaId === materiaId)) return x
+    mudou = true
+    return { ...x, ordem, materiaId }
+  })
+  return mudou ? nova : lista
 }
 
 /** Redutor da lista de materiais (fica dentro da fatia de Estudos). Devolve a mesma lista se nada mudou. */
@@ -111,6 +161,8 @@ export function reduzirMateriais(lista: Material[], a: Acao, materiasIds: Readon
       })
       return mudou ? nova : lista
     }
+    case 'estudos/moverMaterial':
+      return materiasIds.has(a.materiaId) ? moverNaLista(lista, a.id, a.materiaId, a.antesDe) : lista
     case 'estudos/removerMaterial':
       return lista.some((m) => m.id === a.id) ? lista.filter((m) => m.id !== a.id) : lista
     case 'estudos/restaurarMaterial': {

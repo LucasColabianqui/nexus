@@ -4,7 +4,7 @@ import { estudosDeExemplo, reduzirEstudos } from '../../../dados/estudos'
 import { agendaDeExemplo } from '../../../dados/agenda'
 import { instante } from '../../../dados/formato'
 import { estadoInicial } from '../../../dados/loja'
-import { contagemPorMateria, familiaDe, paraOrganizar, tamanhoLegivel, type Material } from '../../../dados/materiais'
+import { contagemPorMateria, familiaDe, materiaisDeExemplo, moverNaLista, ordemDaLista, paraOrganizar, tamanhoLegivel, type Material } from '../../../dados/materiais'
 import { conferirGuardado, paraGuardar } from '../../../dados/persistencia'
 import { CHAVE_APAGAR, cofreNaMemoria, limparMarcados, UM_DIA_MS } from './cofre'
 import { aceito, encurtar } from './ler'
@@ -281,5 +281,51 @@ describe('revisão criada a partir de um material', () => {
     expect(reduzirEstudos(s, { tipo: 'estudos/removerRevisao', id: 'rev-novo' }).revisoes).toEqual(s0.revisoes)
     const feita = reduzirEstudos(s, { tipo: 'estudos/concluirRevisao', id: 'rev-novo', em: '2026-11-18T12:00:00.000Z', noDia: true })
     expect(reduzirEstudos(feita, { tipo: 'estudos/removerRevisao', id: 'rev-novo' })).toBe(feita)
+  })
+})
+
+describe('vizinhos do visor', () => {
+  it('os da mesma matéria na ordem da lista; sem matéria, a fila', async () => {
+    const { vizinhos } = await import('./Visor')
+    const todos = materiaisDeExemplo('cheio')
+    const p1 = todos.find((m) => m.id === 'mat-ex-p1')!
+    expect(vizinhos(p1, todos).map((m) => m.id)).toEqual(['mat-ex-p1', 'mat-ex-lista3'])
+    const quadro = todos.find((m) => m.id === 'mat-ex-quadro')!
+    expect(vizinhos(quadro, todos).map((m) => m.id)).toEqual(['mat-ex-quadro', 'mat-ex-reading'])
+  })
+})
+
+describe('arrastar materiais (ordem e matéria)', () => {
+  const ids = (l: Material[], materiaId: string) => l.filter((m) => m.materiaId === materiaId).sort(ordemDaLista).map((m) => m.id)
+  const todos = materiaisDeExemplo('cheio')
+
+  it('muda a posição dentro da matéria e renumera a matéria', () => {
+    expect(ids(todos, 'm-calculo')).toEqual(['mat-ex-p1', 'mat-ex-lista3'])
+    const l = moverNaLista(todos, 'mat-ex-lista3', 'm-calculo', 'mat-ex-p1')
+    expect(ids(l, 'm-calculo')).toEqual(['mat-ex-lista3', 'mat-ex-p1'])
+    expect(l.find((m) => m.id === 'mat-ex-lista3')!.ordem).toBe(0)
+  })
+
+  it('cair em outro grupo troca a matéria; sem lugar, vai para o fim', () => {
+    const l = moverNaLista(todos, 'mat-ex-newton', 'm-calculo', 'mat-ex-lista3')
+    expect(l.find((m) => m.id === 'mat-ex-newton')!.materiaId).toBe('m-calculo')
+    expect(ids(l, 'm-calculo')).toEqual(['mat-ex-p1', 'mat-ex-newton', 'mat-ex-lista3'])
+    expect(ids(moverNaLista(todos, 'mat-ex-newton', 'm-calculo'), 'm-calculo')).toEqual(['mat-ex-p1', 'mat-ex-lista3', 'mat-ex-newton'])
+  })
+
+  it('o recém-organizado (sem posição) fica no topo; soltar no mesmo lugar não muda nada', () => {
+    const l = moverNaLista(todos, 'mat-ex-lista3', 'm-calculo', 'mat-ex-p1')
+    const novo: Material = { ...todos.find((m) => m.id === 'mat-ex-quadro')!, materiaId: 'm-calculo' }
+    expect(ids([...l, novo], 'm-calculo')).toEqual(['mat-ex-quadro', 'mat-ex-lista3', 'mat-ex-p1'])
+    expect(moverNaLista(l, 'mat-ex-lista3', 'm-calculo', 'mat-ex-p1')).toBe(l)
+    // Na fila (sem matéria) não se arrasta.
+    expect(moverNaLista(todos, 'mat-ex-quadro', 'm-calculo')).toBe(todos)
+  })
+
+  it('o redutor ignora matéria que não existe; a ordem passa pela conferência do guardado', () => {
+    const s0 = { ...estudosDeExemplo('cheio'), materiais: todos }
+    expect(reduzirEstudos(s0, { tipo: 'estudos/moverMaterial', id: 'mat-ex-newton', materiaId: 'm-sumiu' })).toBe(s0)
+    const s1 = reduzirEstudos(s0, { tipo: 'estudos/moverMaterial', id: 'mat-ex-lista3', materiaId: 'm-calculo', antesDe: 'mat-ex-p1' })
+    expect(ids(s1.materiais!, 'm-calculo')).toEqual(['mat-ex-lista3', 'mat-ex-p1'])
   })
 })

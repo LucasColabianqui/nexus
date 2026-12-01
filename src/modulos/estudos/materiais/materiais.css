@@ -1,4 +1,4 @@
-/* Materiais de estudo (aba de Estudos): envio, fila "Para organizar", lista organizada e o detalhe. */
+/* Materiais de estudo (aba de Estudos): envio, fila "Para organizar" e lista organizada (o visor fica em visor.css). */
 .materiais {
   position: relative;
   display: flex;
@@ -202,6 +202,61 @@
   align-items: center;
   gap: var(--espaco-8) var(--espaco-12);
 }
+/* Celular: matéria, tipo e favoritos numa linha de pílulas, em vez de dois campos inteiros. */
+.materiais__pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-8);
+}
+.filtro-pilula {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  max-width: 100%;
+  min-height: 32px;
+  margin: 6px 0;
+  padding: 0 var(--espaco-8) 0 var(--espaco-12);
+  border: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-total);
+  color: var(--texto-1);
+  cursor: pointer;
+}
+.filtro-pilula__texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filtro-pilula .icone {
+  flex: none;
+  color: var(--texto-2);
+}
+.filtro-pilula--ativo {
+  border-color: var(--marca-acento);
+  background: color-mix(in srgb, var(--marca-acento) 12%, transparent);
+  color: var(--marca-acento);
+}
+.filtro-pilula--ativo .icone {
+  color: currentColor;
+}
+.filtro-pilula:has(.filtro-pilula__select:focus-visible) {
+  box-shadow: var(--anel-foco);
+}
+/* O select do aparelho, invisível por cima da pílula (16 px: o iPhone não aproxima a tela ao tocar). */
+.filtro-pilula__select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.materiais__limpar {
+  margin-left: auto;
+}
+
 .materiais__nada {
   display: flex;
   flex-wrap: wrap;
@@ -262,90 +317,123 @@
   fill: currentColor;
 }
 
-/* ---------------------------------------------------------------- detalhe */
-.detalhe-material__corpo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-16);
+/* ---------------------------------------------------------------- segurar e arrastar (ordem e matéria) */
+.linha-material {
+  position: relative;
 }
-.detalhe-material__previa {
-  display: flex;
-  justify-content: center;
-  min-width: 0;
+.linha-material--arrastavel {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.detalhe-material__imagem {
-  display: block;
-  max-width: 100%;
-  max-height: 60vh;
-  border-radius: var(--raio-md);
-  background: var(--fundo-superficie-2);
-  object-fit: contain;
-}
-.detalhe-material__pdf {
-  width: 100%;
-  height: 60vh;
-  border: var(--traco-fino) solid var(--borda-sutil);
-  border-radius: var(--raio-md);
-  background: var(--fundo-superficie-2);
-}
-.detalhe-material__previa > .aviso {
-  flex: 1;
-}
-.detalhe-material__sem-previa {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espaco-8);
-  padding: var(--espaco-24) var(--espaco-16);
-  border-radius: var(--raio-md);
-  background: var(--fundo-superficie-2);
-  color: var(--texto-2);
-  text-align: center;
-}
-.detalhe-material__arquivo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-8);
-}
-.detalhe-material__revisao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-8) var(--espaco-12);
-}
-.detalhe-material__campos {
+/* A alça: aparece ao passar o mouse (no celular, sempre); com ela o arraste começa na hora. */
+.linha-material__alca {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--espaco-12);
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: 20px;
+  margin-right: calc(-1 * var(--espaco-4));
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-sm, 6px);
+  background: none;
+  color: var(--texto-3);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 160ms;
 }
-.detalhe-material__notas,
-.detalhe-material__acoes {
-  grid-column: 1 / -1;
+.linha-material:hover .linha-material__alca,
+.linha-material:focus-within .linha-material__alca,
+.moldura--celular .linha-material__alca {
+  opacity: 1;
 }
-.detalhe-material__notas textarea {
-  height: auto;
-  min-height: 88px;
-  padding: var(--espaco-8) var(--espaco-12);
-  resize: vertical;
+.linha-material__alca:focus-visible {
+  outline: var(--traco-fio) solid var(--foco-anel);
+  outline-offset: -2px;
 }
-.detalhe-material__acoes {
+/* A linha pega fica como um vão tracejado no lugar de onde saiu. */
+.linha-material--segurada {
+  opacity: 0.4;
+}
+.linha-material--segurada .linha-material__abrir {
+  outline: var(--traco-fino) dashed var(--borda-forte);
+  outline-offset: -2px;
+}
+/* Onde vai cair: um fio de cobre com o nó na ponta, entre as linhas (ou no fim do grupo). */
+.linha-material--alvo::before,
+.materiais__grupo--alvo-fim > ul::after {
+  content: '';
+  position: absolute;
+  right: var(--espaco-8);
+  left: var(--espaco-4);
+  z-index: 1;
+  height: 10px;
+  background:
+    radial-gradient(circle at 5px 50%, var(--marca-acento) 4px, transparent 4.5px),
+    linear-gradient(var(--marca-acento), var(--marca-acento)) 5px 50% / 100% var(--traco-fio) no-repeat;
+  pointer-events: none;
+}
+.linha-material--alvo::before {
+  top: -5px;
+}
+.materiais__grupo > ul {
+  position: relative;
+}
+.materiais__grupo--alvo-fim > ul::after {
+  bottom: -5px;
+}
+/* O grupo de outra matéria que vai receber o material. */
+.materiais__grupo {
+  border-radius: var(--raio-lg);
+  transition: background 160ms;
+}
+.materiais__grupo--alvo {
+  background: color-mix(in srgb, var(--marca-acento) 8%, transparent);
+}
+.materiais__grupo--alvo .materiais__grupo-titulo {
+  color: var(--marca-acento);
+}
+/* O fantasma: a linha erguida, seguindo o dedo ou o mouse. */
+.material-fantasma {
+  position: fixed;
+  z-index: 1000;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--espaco-8);
+  gap: var(--espaco-12);
+  min-height: 56px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border: var(--traco-fino) solid var(--marca-acento);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie);
+  color: var(--texto-1);
+  box-shadow: var(--elevacao-modal);
+  pointer-events: none;
+  transform: rotate(-1.2deg) scale(1.02);
 }
-.detalhe-material__apagar {
-  margin-left: auto;
+html.arrastando-material,
+html.arrastando-material * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .materiais--arrastando::after {
     animation: materiais-solte 160ms ease-out;
   }
+  .material-fantasma {
+    animation: material-ergue 160ms ease-out;
+  }
 }
 @keyframes materiais-solte {
   from {
     opacity: 0;
+  }
+}
+@keyframes material-ergue {
+  from {
+    transform: none;
   }
 }

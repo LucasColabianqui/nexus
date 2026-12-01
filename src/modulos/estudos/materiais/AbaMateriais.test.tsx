@@ -110,10 +110,13 @@ describe('aba Materiais', () => {
     expect(within(lista).queryByText('Integrais por partes')).toBeNull()
   })
 
-  it('abrir um material de exemplo avisa que não há arquivo; apagar tem Desfazer', async () => {
+  it('abrir um material de exemplo avisa que não há arquivo; apagar (no lápis) tem Desfazer', async () => {
     montar()
     fireEvent.click(screen.getByText('Leis de Newton'))
     await waitFor(() => expect(screen.getByText('Material de exemplo')).toBeTruthy())
+    // A edição não fica à mostra: só no lápis.
+    expect(within(document.querySelector<HTMLElement>('dialog.visor')!).queryByLabelText('Assunto')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar material' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
     expect(atual.estudos.materiais!.some((m) => m.id === 'mat-ex-newton')).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
@@ -135,7 +138,7 @@ describe('aba Materiais', () => {
     fireEvent.click(screen.getByText('Integrais por partes'))
     // "Integrais por partes" já está nas revisões de Cálculo II.
     await waitFor(() => expect(screen.getByText(/Revisão de “Integrais por partes” marcada para 17\/11/)).toBeTruthy())
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
     fireEvent.click(screen.getByText('Prova do semestre passado'))
     const antes = atual.estudos.revisoes.length
     fireEvent.click(await screen.findByRole('button', { name: 'Criar revisão' }))
@@ -143,6 +146,53 @@ describe('aba Materiais', () => {
     expect(atual.estudos.revisoes.at(-1)).toMatchObject({ tema: 'Prova do semestre passado', materiaId: 'm-calculo', intervalo: 1, data: '2026-11-18' })
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(atual.estudos.revisoes).toHaveLength(antes)
+  })
+
+  it('o visor passa ao lado pelos materiais da mesma matéria (setas, teclado e os nós do fio)', async () => {
+    montar()
+    fireEvent.click(screen.getByText('Integrais por partes'))
+    const visor = () => document.querySelector<HTMLDialogElement>('dialog.visor[open]')!
+    const titulo = () => within(visor()).getByRole('heading', { level: 2 }).textContent
+    await waitFor(() => expect(titulo()).toBe('Integrais por partes'))
+    // Cálculo II: a prova (enviada 15/11) vem antes da lista (aula 13/11), como na lista.
+    expect(within(visor()).getByText('2 de 2 em Cálculo II')).toBeTruthy()
+    expect(within(visor()).queryByRole('button', { name: 'Próximo material' })).toBeNull()
+
+    fireEvent.click(within(visor()).getByRole('button', { name: 'Material anterior' }))
+    expect(titulo()).toBe('Prova do semestre passado')
+    expect(within(visor()).getByText('1 de 2 em Cálculo II')).toBeTruthy()
+
+    fireEvent.keyDown(visor(), { key: 'ArrowRight' })
+    expect(titulo()).toBe('Integrais por partes')
+    fireEvent.keyDown(visor(), { key: 'ArrowRight' })
+    expect(titulo()).toBe('Integrais por partes')
+
+    fireEvent.click(within(visor()).getByRole('button', { name: 'Prova do semestre passado (1 de 2)' }))
+    expect(titulo()).toBe('Prova do semestre passado')
+  })
+
+  it('o lápis abre a edição; salvar muda o material e o visor continua aberto', async () => {
+    montar()
+    fireEvent.click(screen.getByText('Integrais por partes'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar material' }))
+    const edicao = document.querySelector<HTMLElement>('dialog.editar-material')!
+    fireEvent.change(within(edicao).getByLabelText('Assunto'), { target: { value: 'Integração por partes' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(atual.estudos.materiais!.find((m) => m.id === 'mat-ex-lista3')!.assunto).toBe('Integração por partes')
+    expect(document.querySelector('dialog.editar-material')).toBeNull()
+    const visor = document.querySelector<HTMLDialogElement>('dialog.visor[open]')!
+    expect(within(visor).getByRole('heading', { level: 2 }).textContent).toBe('Integração por partes')
+  })
+
+  it('a alça move o material pela lista com as setas (e a ordem vale no visor)', () => {
+    montar()
+    const lista = screen.getByRole('region', { name: /^materiais/i })
+    const calculo = () => within(lista).getByRole('heading', { level: 3, name: /Cálculo II/ }).parentElement!
+    const titulos = () => within(calculo()).getAllByRole('listitem').map((li) => li.querySelector('.t-corpo-forte')!.textContent)
+    expect(titulos()).toEqual(['Prova do semestre passado', 'Integrais por partes'])
+    fireEvent.keyDown(within(lista).getByRole('button', { name: 'Mover Integrais por partes' }), { key: 'ArrowUp' })
+    expect(titulos()).toEqual(['Integrais por partes', 'Prova do semestre passado'])
+    expect(atual.estudos.materiais!.find((m) => m.id === 'mat-ex-lista3')!.ordem).toBe(0)
   })
 
   it('o link do Ctrl K (#/estudos/materiais/<material>) abre o detalhe', async () => {

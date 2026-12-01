@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Aviso } from '../../../componentes/Aviso'
 import { Botao, BotaoIcone } from '../../../componentes/Botao'
 import { CampoSelect, CampoTexto } from '../../../componentes/Campos'
@@ -8,14 +9,17 @@ import { Icone } from '../../../componentes/Icone'
 import { Secao } from '../../../componentes/Lista'
 import type { Plataforma } from '../../../componentes/plataforma'
 import { Segmentado } from '../../../componentes/Segmentado'
-import { Sobreposicao } from '../../../componentes/Sobreposicao'
 import type { Acao } from '../../../dados/acoes'
 import type { Materia } from '../../../dados/estudos'
-import { adicionarDias, agora, dataCurta, dataMedia, isoData, momento, novoId } from '../../../dados/formato'
+import { dataCurta, dataMedia, isoData, momento, novoId } from '../../../dados/formato'
 import { useLoja } from '../../../dados/loja'
 import {
+  diaDoMaterial,
   familiaDe,
   ICONE_FAMILIA,
+  moverNaLista,
+  ordemDaLista,
+  ordemPorData,
   organizados,
   paraOrganizar,
   rotuloTipo,
@@ -30,6 +34,8 @@ import { aulaNoInstante, palavras, sugerirMaterias, tipoProvavel, vocabulario, t
 import { consultarEstadoIa, iaPermitida } from '../../../assistente/ia/cliente'
 import { pedirSugestaoMaterial } from '../../../assistente/ia/materiais'
 import { estalo, sairAntes } from '../../../componentes/movimento'
+import { useArrastarMateriais, type Alvo } from './arrastar'
+import { VisorMaterial } from './Visor'
 import './materiais.css'
 
 type Agrupar = 'materia' | 'data'
@@ -48,8 +54,7 @@ const toast = (despachar: (a: Acao) => void, mensagem: string, desfazer?: Acao, 
 
 const plural = (n: number, um: string, varios: string) => (n === 1 ? `1 ${um}` : `${n} ${varios}`)
 
-/** O dia que organiza o material na linha do tempo: o da aula, senão o do envio. */
-const diaDo = (m: Material) => m.dataAula ?? isoData(new Date(m.enviadoEm))
+const diaDo = diaDoMaterial
 
 /**
  * Aba Materiais de Estudos (docs/PLANO-MATERIAIS.md): enviar (botão, arrastar e soltar, colar), a fila "Para
@@ -255,7 +260,7 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
         backup de “Exportar tudo”, que leva só os dados de cada material.
       </p>
 
-      <DetalheMaterial material={materialAberto} materias={s.materias} plataforma={plataforma} aoFechar={() => setAberto(null)} aoApagar={apagar} />
+      <VisorMaterial material={materialAberto} todos={materiais} materias={s.materias} plataforma={plataforma} aoIr={setAberto} aoFechar={() => setAberto(null)} aoApagar={apagar} />
     </div>
   )
 }
@@ -498,6 +503,7 @@ function bate(m: Material, termo: string, nomeMateria: string): boolean {
 
 function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir }: PropsLista) {
   const { despachar } = useLoja()
+  const raiz = useRef<HTMLElement>(null)
   const [busca, setBusca] = useState('')
   const [agrupar, setAgrupar] = useState<Agrupar>('materia')
   const [materiaId, setMateriaId] = useState(materiaInicial && materias.some((m) => m.id === materiaInicial) ? materiaInicial : 'todas')
@@ -511,7 +517,7 @@ function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir 
 
   const filtrada = lista
     .filter((m) => (materiaId === 'todas' || m.materiaId === materiaId) && (tipo === 'todos' || m.tipo === tipo) && (!favoritos || m.favorito) && (!busca.trim() || bate(m, busca, nomeDe(m.materiaId))))
-    .sort((a, b) => (diaDo(a) < diaDo(b) ? 1 : diaDo(a) > diaDo(b) ? -1 : b.enviadoEm.localeCompare(a.enviadoEm)))
+    .sort(agrupar === 'materia' ? ordemDaLista : ordemPorData)
 
   const grupos: { chave: string; titulo: string; itens: Material[] }[] = []
   if (agrupar === 'materia') {
@@ -540,20 +546,66 @@ function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir 
 
   const favoritar = (m: Material) => despachar({ tipo: 'estudos/editarMaterial', id: m.id, mudancas: { favorito: m.favorito ? undefined : true } })
 
+  /**
+   * Leva o material para a posição escolhida (e para outra matéria, se caiu em outro grupo). O Desfazer devolve a
+   * matéria e a posição de cada um que mudou.
+   */
+  const mover = (id: string, alvo: Alvo) => {
+    const nova = moverNaLista(lista, id, alvo.materiaId, alvo.antesDe ?? undefined)
+    if (nova === lista) return
+    const antes = new Map(lista.map((x) => [x.id, x]))
+    const voltar: Acao = {
+      tipo: 'sistema/lote',
+      acoes: nova
+        .filter((x) => antes.get(x.id) !== x)
+        .map((x) => {
+          const v = antes.get(x.id)!
+          return { tipo: 'estudos/editarMaterial', id: x.id, mudancas: { materiaId: v.materiaId, ordem: v.ordem } }
+        }),
+    }
+    const m = antes.get(id)!
+    despachar({ tipo: 'estudos/moverMaterial', id, materiaId: alvo.materiaId, antesDe: alvo.antesDe ?? undefined })
+    if (m.materiaId !== alvo.materiaId) toast(despachar, `“${m.assunto || m.nome}” foi para ${nomeDe(alvo.materiaId)}.`, voltar)
+  }
+  /** Pelo teclado (setas na alça): um lugar para cima ou para baixo dentro da matéria. */
+  const moverUm = (m: Material, passo: 1 | -1) => {
+    const grupo = lista.filter((x) => x.materiaId === m.materiaId).sort(ordemDaLista)
+    const k = grupo.findIndex((x) => x.id === m.id)
+    if (!m.materiaId || (passo < 0 && k <= 0) || (passo > 0 && k >= grupo.length - 1)) return
+    mover(m.id, { materiaId: m.materiaId, antesDe: passo < 0 ? grupo[k - 1].id : (grupo[k + 2]?.id ?? null) })
+    requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>(`[data-material="${m.id}"] .linha-material__alca`)?.focus())
+  }
+
+  const celular = plataforma === 'celular'
+  const opcoesMateria = [{ valor: 'todas', rotulo: 'Todas' }, ...materias.map((m) => ({ valor: m.id, rotulo: m.nome }))]
+  const opcoesTipo = [{ valor: 'todos' as const, rotulo: 'Todos' }, ...TIPOS_MATERIAL]
+
+  const podeArrastar = agrupar === 'materia'
+  const { arrasto, segurar, aoMenu, aoClicarCaptura } = useArrastarMateriais({ ativo: podeArrastar, raiz, aoSoltar: mover })
+  const segurado = arrasto ? lista.find((x) => x.id === arrasto.id) : undefined
+  const alvo = arrasto?.alvo
+
   return (
-    <section className="estudos__secao materiais__lista" aria-labelledby="secao-materiais">
+    <section ref={raiz} className="estudos__secao materiais__lista" aria-labelledby="secao-materiais" onClickCapture={aoClicarCaptura}>
       <Secao id="secao-materiais" titulo="Materiais" contagem={filtrando ? `${filtrada.length} de ${lista.length}` : String(lista.length)} />
       {lista.length > 0 && (
         <div className="materiais__filtros">
           <CampoTexto rotulo="Buscar" tipo="search" icone="busca" valor={busca} aoMudar={setBusca} exemplo="Nome, assunto, notas ou texto" plataforma={plataforma} className="materiais__busca" />
-          <CampoSelect
-            rotulo="Matéria"
-            valor={materiaId}
-            aoMudar={setMateriaId}
-            opcoes={[{ valor: 'todas', rotulo: 'Todas' }, ...materias.map((m) => ({ valor: m.id, rotulo: m.nome }))]}
-            plataforma={plataforma}
-          />
-          <CampoSelect rotulo="Tipo" valor={tipo} aoMudar={setTipo} opcoes={[{ valor: 'todos' as const, rotulo: 'Todos' }, ...TIPOS_MATERIAL]} plataforma={plataforma} />
+          {celular ? (
+            // No celular, matéria, tipo e favoritos cabem numa linha de pílulas (a pílula abre a lista do aparelho).
+            <div className="materiais__pilulas">
+              <FiltroPilula rotulo="Matéria" valor={materiaId} padrao="todas" aoMudar={setMateriaId} opcoes={opcoesMateria} />
+              <FiltroPilula rotulo="Tipo" valor={tipo} padrao="todos" aoMudar={setTipo} opcoes={opcoesTipo} />
+              <Chip selecionado={favoritos} aoAlternar={() => setFavoritos((f) => !f)} icone="estrela">
+                Favoritos
+              </Chip>
+            </div>
+          ) : (
+            <>
+              <CampoSelect rotulo="Matéria" valor={materiaId} aoMudar={setMateriaId} opcoes={opcoesMateria} plataforma={plataforma} />
+              <CampoSelect rotulo="Tipo" valor={tipo} aoMudar={setTipo} opcoes={opcoesTipo} plataforma={plataforma} />
+            </>
+          )}
           <div className="materiais__filtros-linha">
             <Segmentado
               rotulo="Agrupar materiais"
@@ -565,9 +617,16 @@ function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir 
               aoMudar={setAgrupar}
               plataforma={plataforma}
             />
-            <Chip selecionado={favoritos} aoAlternar={() => setFavoritos((f) => !f)} icone="estrela">
-              Favoritos
-            </Chip>
+            {!celular && (
+              <Chip selecionado={favoritos} aoAlternar={() => setFavoritos((f) => !f)} icone="estrela">
+                Favoritos
+              </Chip>
+            )}
+            {celular && (materiaId !== 'todas' || tipo !== 'todos' || favoritos) && (
+              <Botao tipo="texto" className="materiais__limpar" onClick={limpar}>
+                Limpar
+              </Botao>
+            )}
           </div>
         </div>
       )}
@@ -583,27 +642,116 @@ function ListaOrganizada({ lista, materias, plataforma, materiaInicial, aoAbrir 
         </div>
       ) : (
         grupos.map((g) => (
-          <div key={`${agrupar}-${materiaId}-${tipo}-${favoritos}-${g.chave}`} className="materiais__grupo">
+          <div
+            key={`${agrupar}-${materiaId}-${tipo}-${favoritos}-${g.chave}`}
+            className={`materiais__grupo${alvo?.materiaId === g.chave && segurado?.materiaId !== g.chave ? ' materiais__grupo--alvo' : ''}${alvo?.materiaId === g.chave && alvo.antesDe === null ? ' materiais__grupo--alvo-fim' : ''}`}
+            data-grupo-materia={podeArrastar && g.chave !== 'sem' ? g.chave : undefined}
+          >
             <h3 className="materiais__grupo-titulo t-rotulo texto-2">
               {g.titulo}
               <span className="t-numero-p texto-3">{g.itens.length}</span>
             </h3>
             <ul>
               {g.itens.map((m) => (
-                <LinhaMaterial key={m.id} material={m} contexto={agrupar === 'materia' ? undefined : nomeDe(m.materiaId)} aoAbrir={() => aoAbrir(m.id)} aoFavoritar={() => favoritar(m)} />
+                <LinhaMaterial
+                  key={m.id}
+                  material={m}
+                  contexto={agrupar === 'materia' ? undefined : nomeDe(m.materiaId)}
+                  arrastavel={podeArrastar && g.chave !== 'sem'}
+                  segurada={arrasto?.id === m.id}
+                  alvoAntes={alvo?.materiaId === g.chave && alvo.antesDe === m.id}
+                  aoAbrir={() => aoAbrir(m.id)}
+                  aoFavoritar={() => favoritar(m)}
+                  aoSegurar={(ev, imediato) => segurar(ev, m.id, imediato)}
+                  aoMenu={aoMenu}
+                  aoMoverUm={(passo) => moverUm(m, passo)}
+                />
               ))}
             </ul>
           </div>
         ))
       )}
+      {arrasto &&
+        segurado &&
+        createPortal(
+          <div className="material-fantasma" style={{ left: arrasto.x - arrasto.offX, top: arrasto.y - arrasto.offY, width: arrasto.largura }} aria-hidden="true">
+            <span className="materiais__icone">
+              <Icone nome={ICONE_FAMILIA[familiaDe(segurado)]} />
+            </span>
+            <span className="linha-lista__texto">
+              <span className="t-corpo-forte">{segurado.assunto || segurado.nome}</span>
+              <span className="t-corpo-pequeno texto-2">{alvo ? (alvo.materiaId === segurado.materiaId ? 'Solte para pôr aqui' : `Solte para mover para ${nomeDe(alvo.materiaId)}`) : ''}</span>
+            </span>
+          </div>,
+          document.body,
+        )}
+      <p className="visualmente-oculto" aria-live="polite">
+        {arrasto && alvo && segurado ? (alvo.materiaId === segurado.materiaId ? 'Arrastando: solte para mudar a posição.' : `Arrastando: solte para mover para ${nomeDe(alvo.materiaId)}.`) : ''}
+      </p>
     </section>
   )
 }
 
-function LinhaMaterial({ material: m, contexto, aoAbrir, aoFavoritar }: { material: Material; contexto?: string; aoAbrir: () => void; aoFavoritar: () => void }) {
+/**
+ * Filtro em pílula (celular): mostra o nome do filtro ("Matéria") ou, escolhido, o valor ("Cálculo II") em cobre.
+ * Por cima vai o <select> do próprio aparelho, invisível: tocar abre a lista nativa.
+ */
+function FiltroPilula<T extends string>({ rotulo, valor, padrao, opcoes, aoMudar }: { rotulo: string; valor: T; padrao: T; opcoes: readonly { valor: T; rotulo: string }[]; aoMudar: (v: T) => void }) {
+  const ativo = valor !== padrao
+  return (
+    <label className={`filtro-pilula${ativo ? ' filtro-pilula--ativo' : ''}`}>
+      <span className="filtro-pilula__texto t-rotulo-medio">{ativo ? (opcoes.find((o) => o.valor === valor)?.rotulo ?? rotulo) : rotulo}</span>
+      <Icone nome="chevron-baixo" tamanho={16} />
+      <select className="filtro-pilula__select" aria-label={rotulo} value={valor} onChange={(ev) => aoMudar(ev.target.value as T)}>
+        {opcoes.map((o) => (
+          <option key={o.valor} value={o.valor}>
+            {o.rotulo}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+interface PropsLinha {
+  material: Material
+  contexto?: string
+  arrastavel: boolean
+  segurada: boolean
+  /** O material cai logo antes desta linha (mostra o fio do lugar). */
+  alvoAntes: boolean
+  aoAbrir: () => void
+  aoFavoritar: () => void
+  aoSegurar: (ev: ReactPointerEvent<HTMLElement>, imediato: boolean) => void
+  aoMenu: (ev: ReactMouseEvent) => void
+  aoMoverUm: (passo: 1 | -1) => void
+}
+
+function LinhaMaterial({ material: m, contexto, arrastavel, segurada, alvoAntes, aoAbrir, aoFavoritar, aoSegurar, aoMenu, aoMoverUm }: PropsLinha) {
   const partes = [contexto, rotuloTipo(m.tipo), m.dataAula ? `aula ${dataCurta(m.dataAula)}` : `enviado ${dataCurta(isoData(new Date(m.enviadoEm)))}`, tamanhoLegivel(m.tamanho)].filter(Boolean)
   return (
-    <li className="linha-lista linha-material">
+    <li
+      className={`linha-lista linha-material${arrastavel ? ' linha-material--arrastavel' : ''}${segurada ? ' linha-material--segurada' : ''}${alvoAntes ? ' linha-material--alvo' : ''}`}
+      data-material={m.id}
+      onPointerDown={arrastavel ? (ev) => aoSegurar(ev, false) : undefined}
+      onContextMenu={arrastavel ? aoMenu : undefined}
+    >
+      {arrastavel && (
+        <button
+          type="button"
+          className="linha-material__alca"
+          aria-label={`Mover ${m.assunto || m.nome}`}
+          title="Arraste para mudar a posição ou a matéria (ou use as setas)"
+          onPointerDown={(ev) => aoSegurar(ev, true)}
+          onKeyDown={(ev) => {
+            if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return
+            ev.preventDefault()
+            aoMoverUm(ev.key === 'ArrowUp' ? -1 : 1)
+          }}
+        >
+          <Icone nome="arrastar" tamanho={16} />
+        </button>
+      )}
       <button type="button" className="linha-material__abrir" onClick={aoAbrir}>
         <span className="materiais__icone" aria-hidden="true">
           <Icone nome={ICONE_FAMILIA[familiaDe(m)]} />
@@ -624,210 +772,5 @@ function LinhaMaterial({ material: m, contexto, aoAbrir, aoFavoritar }: { materi
         }}
       />
     </li>
-  )
-}
-
-// ---------------------------------------------------------------- detalhe (ver, baixar, editar, apagar)
-
-type Arquivo = { estado: 'carregando' } | { estado: 'ok'; url: string } | { estado: 'faltando' }
-
-/** O arquivo do material como URL local (revogada ao fechar). */
-function useArquivo(m: Material | undefined): Arquivo {
-  const [r, setR] = useState<Arquivo>({ estado: 'carregando' })
-  const id = m?.id
-  const exemplo = m?.exemplo
-  useEffect(() => {
-    if (!id) return
-    if (exemplo) {
-      setR({ estado: 'faltando' })
-      return
-    }
-    let vivo = true
-    let url: string | null = null
-    setR({ estado: 'carregando' })
-    cofre()
-      .ler(id)
-      .then((blob) => {
-        if (!vivo) return
-        if (!blob) return setR({ estado: 'faltando' })
-        url = URL.createObjectURL(blob)
-        setR({ estado: 'ok', url })
-      })
-      .catch(() => vivo && setR({ estado: 'faltando' }))
-    return () => {
-      vivo = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [id, exemplo])
-  return r
-}
-
-function baixar(url: string, nome: string) {
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nome
-  document.body.append(a)
-  a.click()
-  a.remove()
-}
-
-interface PropsDetalhe {
-  material?: Material
-  materias: Materia[]
-  plataforma: Plataforma
-  aoFechar: () => void
-  aoApagar: (m: Material) => void
-}
-
-function DetalheMaterial({ material, materias, plataforma, aoFechar, aoApagar }: PropsDetalhe) {
-  // O último material aberto continua desenhado enquanto o diálogo fecha.
-  const ultimo = useRef<Material | undefined>(material)
-  if (material) ultimo.current = material
-  const m = material ?? ultimo.current
-  return (
-    <Sobreposicao aberto={!!material} aoFechar={aoFechar} titulo={m?.nome ?? 'Material'} variante={plataforma === 'celular' ? 'folha' : 'modal'} largura={760} className="detalhe-material">
-      {m && <CorpoDetalhe key={m.id} material={m} materias={materias} plataforma={plataforma} aoFechar={aoFechar} aoApagar={aoApagar} />}
-    </Sobreposicao>
-  )
-}
-
-function CorpoDetalhe({ material: m, materias, plataforma, aoFechar, aoApagar }: Required<Pick<PropsDetalhe, 'materias' | 'plataforma' | 'aoFechar' | 'aoApagar'>> & { material: Material }) {
-  const { despachar } = useLoja()
-  const arquivo = useArquivo(m)
-  const familia = familiaDe(m)
-  const [materiaId, setMateriaId] = useState(m.materiaId ?? '')
-  const [dataAula, setDataAula] = useState(m.dataAula ?? '')
-  const [tipo, setTipo] = useState<TipoMaterial>(m.tipo)
-  const [assunto, setAssunto] = useState(m.assunto ?? '')
-  const [notas, setNotas] = useState(m.notas ?? '')
-  const idNotas = useId()
-
-  const salvar = () => {
-    despachar({
-      tipo: 'estudos/editarMaterial',
-      id: m.id,
-      mudancas: { materiaId: materiaId || undefined, dataAula: dataAula || undefined, tipo, assunto: assunto.trim() || undefined, notas: notas.trim() || undefined },
-    })
-    toast(despachar, 'Material salvo.')
-    aoFechar()
-  }
-
-  let previa: ReactNode
-  if (arquivo.estado === 'carregando') previa = <p className="t-corpo-pequeno texto-2">Abrindo o arquivo…</p>
-  else if (arquivo.estado === 'faltando')
-    previa = (
-      <Aviso
-        tom="info"
-        titulo={m.exemplo ? 'Material de exemplo' : 'O arquivo não está neste navegador'}
-        descricao={
-          m.exemplo
-            ? 'Os materiais de exemplo têm só os dados, sem arquivo para abrir. Envie os seus para ver aqui.'
-            : 'Os dados vieram de um backup ou de outro navegador, mas o arquivo fica só onde foi enviado. Envie de novo para ter o arquivo aqui.'
-        }
-      />
-    )
-  else if (familia === 'imagem') previa = <img className="detalhe-material__imagem" src={arquivo.url} alt={m.assunto ? `${m.assunto} (${m.nome})` : m.nome} />
-  else if (familia === 'pdf' && plataforma !== 'celular') previa = <iframe className="detalhe-material__pdf" src={arquivo.url} title={`PDF: ${m.nome}`} />
-  else
-    previa = (
-      <div className="detalhe-material__sem-previa">
-        <Icone nome={ICONE_FAMILIA[familia]} tamanho={24} />
-        <p className="t-corpo-pequeno texto-2">{familia === 'pdf' ? 'Abra o PDF no leitor do aparelho.' : 'Este formato abre no programa do computador: baixe para abrir.'}</p>
-      </div>
-    )
-
-  return (
-    <div className="detalhe-material__corpo">
-      <div className="detalhe-material__previa">{previa}</div>
-      <p className="t-corpo-pequeno texto-2">
-        {tamanhoLegivel(m.tamanho)} · enviado em {dataMedia(isoData(new Date(m.enviadoEm)))}
-      </p>
-      {arquivo.estado === 'ok' && (
-        <div className="detalhe-material__arquivo">
-          <Botao tipo="secundario" icone="seta-direita" onClick={() => baixar(arquivo.url, m.nome)}>
-            Baixar
-          </Botao>
-          {(familia === 'pdf' || familia === 'imagem') && (
-            <Botao tipo="texto" icone="externo" onClick={() => window.open(arquivo.url, '_blank', 'noopener')}>
-              Abrir em outra aba
-            </Botao>
-          )}
-        </div>
-      )}
-      <RevisaoDoMaterial material={m} />
-      <form
-        className="detalhe-material__campos"
-        noValidate
-        onSubmit={(ev) => {
-          ev.preventDefault()
-          salvar()
-        }}
-      >
-        <CampoSelect rotulo="Matéria" valor={materiaId} aoMudar={setMateriaId} opcoes={materias.map((x) => ({ valor: x.id, rotulo: x.nome }))} exemplo="Para organizar" plataforma={plataforma} />
-        <CampoTexto rotulo="Data da aula" tipo="date" valor={dataAula} aoMudar={setDataAula} plataforma={plataforma} />
-        <CampoSelect rotulo="Tipo" valor={tipo} aoMudar={setTipo} opcoes={TIPOS_MATERIAL} plataforma={plataforma} />
-        <CampoTexto rotulo="Assunto" valor={assunto} aoMudar={setAssunto} plataforma={plataforma} autoComplete="off" />
-        <div className="campo-form detalhe-material__notas">
-          <label htmlFor={idNotas} className="campo-form__rotulo t-rotulo-medio">
-            Notas
-          </label>
-          <textarea id={idNotas} className="campo-form__entrada t-corpo" rows={3} value={notas} onChange={(ev) => setNotas(ev.target.value)} placeholder="O que lembrar deste material" />
-        </div>
-        <div className="detalhe-material__acoes">
-          <Botao tipo="primario" type="submit">
-            Salvar
-          </Botao>
-          <Botao tipo="texto" onClick={aoFechar}>
-            Cancelar
-          </Botao>
-          <Botao
-            tipo="perigo"
-            icone="lixeira"
-            className="detalhe-material__apagar"
-            onClick={() => {
-              aoFechar()
-              aoApagar(m)
-            }}
-          >
-            Apagar
-          </Botao>
-        </div>
-      </form>
-    </div>
-  )
-}
-
-/**
- * "Criar revisão": o assunto do material entra nas revisões espaçadas da matéria (amanhã, depois 7 e 30 dias). Usa os
- * dados já salvos do material; se já houver revisão em andamento do mesmo assunto, só mostra quando ela volta.
- */
-function RevisaoDoMaterial({ material: m }: { material: Material }) {
-  const { estado, despachar } = useLoja()
-  if (!m.materiaId) return null
-  if (!m.assunto) return <p className="t-corpo-pequeno texto-2">Dê um assunto ao material (e salve) para criar uma revisão espaçada dele.</p>
-  const tema = m.assunto
-  const igual = (t: string) => t.trim().toLocaleLowerCase('pt-BR') === tema.trim().toLocaleLowerCase('pt-BR')
-  const existente = estado.estudos.revisoes.find((r) => r.materiaId === m.materiaId && !r.concluidaEm && igual(r.tema))
-  if (existente) {
-    return (
-      <p className="detalhe-material__revisao t-corpo-pequeno texto-2">
-        <Icone nome="repetir" tamanho={16} />
-        Revisão de “{existente.tema}” marcada para {dataCurta(existente.data)}.
-      </p>
-    )
-  }
-  const criar = () => {
-    const id = novoId('rev')
-    const amanha = adicionarDias(isoData(agora()), 1)
-    despachar({ tipo: 'estudos/adicionarRevisao', revisao: { id, materiaId: m.materiaId!, tema, intervalo: 1, data: amanha, duracaoMin: 15, feitas: [] } })
-    toast(despachar, `Revisão de “${tema}” marcada para amanhã; depois volta em 7 e 30 dias.`, { tipo: 'estudos/removerRevisao', id })
-  }
-  return (
-    <div className="detalhe-material__revisao">
-      <Botao tipo="secundario" icone="repetir" onClick={criar}>
-        Criar revisão
-      </Botao>
-      <span className="t-corpo-pequeno texto-2">Revisa “{tema}” amanhã, em 7 e em 30 dias.</span>
-    </div>
   )
 }

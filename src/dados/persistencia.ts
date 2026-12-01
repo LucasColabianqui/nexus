@@ -228,6 +228,7 @@ const material = objeto<Material>({
   assunto: opc(texto),
   notas: opc(texto),
   favorito: opc(logico),
+  ordem: opc(numero),
   trecho: opc(texto),
   sugestaoIA: opc(objeto<NonNullable<Material['sugestaoIA']>>({ materiaId: texto, assunto: opc(texto) })),
   exemplo: opc(logico),
