@@ -56,8 +56,9 @@ export function habitosDeExemplo(demo: Demo): EstadoHabitos {
   const nenhum = demo === 'vazio'
   return {
     itens: [
-      { id: 'h-agua', versao: 1, nome: 'Beber 2 L de água', sequencia: 6, feitoHoje: !nenhum },
-      { id: 'h-ler', versao: 1, nome: 'Ler 20 min', sequencia: todos ? 3 : 2, feitoHoje: todos },
+      // Na conta que acabou de começar, nenhuma sequência ainda.
+      { id: 'h-agua', versao: 1, nome: 'Beber 2 L de água', sequencia: nenhum ? 0 : 6, feitoHoje: !nenhum },
+      { id: 'h-ler', versao: 1, nome: 'Ler 20 min', sequencia: nenhum ? 0 : todos ? 3 : 2, feitoHoje: todos },
       { id: 'h-alongar', versao: 1, nome: 'Alongar 5 min', sequencia: todos ? 1 : 0, feitoHoje: todos },
     ],
   }

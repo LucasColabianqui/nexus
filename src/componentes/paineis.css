@@ -56,3 +56,12 @@ input:focus-visible + .caixa {
 .habito__rotulo:hover .caixa {
   border-color: var(--texto-1);
 }
+
+/* Agenda do dia: na coluna estreita, o título do compromisso ocupa até duas linhas em vez de cortar. */
+.agenda-do-dia .linha-lista__texto > .t-corpo-forte {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}

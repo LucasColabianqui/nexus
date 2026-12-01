@@ -26,7 +26,7 @@ export function ResumoAssistente({ texto, aoAbrir }: { texto: string; aoAbrir?: 
 export function AgendaDoDia({ itens, agora, contagem }: { itens: ItemAgenda[]; agora?: string; contagem: string }) {
   const ultimoQueComecou = agora ? itens.map((i) => i.comecou).lastIndexOf(true) : -1
   return (
-    <section aria-labelledby="secao-agenda">
+    <section className="agenda-do-dia" aria-labelledby="secao-agenda">
       <Secao id="secao-agenda" titulo="Agenda" contagem={contagem} />
       <ul>
         {agora && ultimoQueComecou === -1 && itens.length > 0 && <MarcadorAgora hora={agora} />}

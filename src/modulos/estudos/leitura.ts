@@ -41,10 +41,10 @@ export function contagemProva(dias: number): string {
   return `${dias} dias`
 }
 
-/** "sex 20/11 · 08:00 · sala C3" */
+/** "sex 20/11 · 08:00 · Sala C3" (o local como foi escrito, igual na aba Provas). */
 export function quandoProva(p: ProvaMarcada): string {
   const { data, inicio, local } = p.evento
-  return [`${diaAbrev(data)} ${dataCurta(data)}`, inicio, local ? minuscula(local) : null].filter(Boolean).join(' · ')
+  return [`${diaAbrev(data)} ${dataCurta(data)}`, inicio, local ?? null].filter(Boolean).join(' · ')
 }
 
 /** "6,5 de 10" */

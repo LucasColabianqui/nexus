@@ -232,7 +232,7 @@ interface PropsLinhaRevisao {
   aoFazer?: (r: Revisao) => void
 }
 
-/** Linha de revisão espaçada: ícone de repetir, tema, matéria e intervalo; duração em mono e "Feita". */
+/** Linha de revisão espaçada: ícone de repetir, tema, matéria e intervalo; duração em mono e "Marcar feita". */
 export function LinhaRevisao({ revisao: r, contexto, hoje, aoFazer }: PropsLinhaRevisao) {
   const atrasada = r.data < hoje ? diasEntre(r.data, hoje) : 0
   return (
@@ -250,8 +250,8 @@ export function LinhaRevisao({ revisao: r, contexto, hoje, aoFazer }: PropsLinha
       </span>
       <span className="t-numero-p texto-2">{aoFazer ? duracao(r.duracaoMin) : `${diaAbrev(r.data)} ${dataCurta(r.data)}`}</span>
       {aoFazer && (
-        <Botao tipo="texto" icone="visto" className="linha-revisao__feita" aria-label={`Feita: revisão de ${r.tema}`} onClick={() => aoFazer(r)}>
-          Feita
+        <Botao tipo="texto" icone="visto" className="linha-revisao__feita" aria-label={`Marcar feita: revisão de ${r.tema}`} onClick={() => aoFazer(r)}>
+          Marcar feita
         </Botao>
       )}
     </li>

@@ -63,6 +63,14 @@ describe('CampoTexto', () => {
 })
 
 describe('CampoSelect', () => {
+  it('com uma opção vazia de verdade ("Todas"), mostra ela e não o aviso de nada escolhido', () => {
+    render(<CampoSelect rotulo="Matéria" valor="" aoMudar={() => {}} opcoes={[{ valor: '', rotulo: 'Todas as matérias' }, { valor: 'm1', rotulo: 'Cálculo II' }]} />)
+    const campo = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Matéria' })
+    expect(campo.selectedOptions[0].textContent).toBe('Todas as matérias')
+    expect(screen.queryByText('Escolha uma opção')).toBeNull()
+    expect(campo.className).not.toContain('campo-form__entrada--vazio')
+  })
+
   it('tem rótulo, opções e erro com aria-invalid + aria-describedby', async () => {
     const u = userEvent.setup()
     function Teste() {

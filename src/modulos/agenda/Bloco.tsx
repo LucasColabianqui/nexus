@@ -15,11 +15,21 @@ interface Props {
 /** Altura (px) a partir da qual o bloco vira "alto": o fio com o nó do começo e o do fim (≈ 2 h na escala). */
 export const ALTURA_DO_ALTO = 96
 
-/** Linhas de título que cabem no desenho (cheio): o resto vai para o horário, a origem e o respiro. */
-function linhasDoTitulo(m: Medidas, alto: boolean): number {
+/**
+ * Linhas de título que cabem no desenho (cheio): o resto vai para o horário, a origem e o respiro. `estreito`: no
+ * bloco estreito (ver agenda.css) saem a linha da origem e, no bloco que não é alto, a do horário (a hora já está na
+ * posição dentro da grade e no cartão do hover): o título fica com o espaço delas.
+ */
+function linhasDoTitulo(m: Medidas, alto: boolean, estreito = false): number {
+  // Estreito, o título também aperta a linha (16 px em vez de 20): num bloco de 1 h cabem duas.
+  if (estreito) return Math.max(1, Math.min(alto ? 5 : 3, Math.floor((m.altura - 16 - (alto ? 44 : 0)) / 16)))
   const livre = m.altura - 12 - (alto ? 44 : m.mostraHorario ? 18 : 0) - 16
   return Math.max(1, Math.min(alto ? 4 : 3, Math.floor(livre / 20)))
 }
+
+/** As linhas do título nos dois tamanhos (o CSS escolhe pela largura do bloco). */
+const linhasEmCss = (m: Medidas, alto: boolean) =>
+  ({ '--linhas': linhasDoTitulo(m, alto), '--linhas-estreito': linhasDoTitulo(m, alto, true) }) as CSSProperties
 
 /** Estado dos nós do fio: proposta ainda não confirmada é tracejada (como no resto do app). */
 const noDoItem = (i: ItemDaAgenda) => (i.tipo === 'proposta' ? 'pendente' : 'proximo')
@@ -137,7 +147,7 @@ export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
                 {paraHhmm(item.inicio)}
               </span>
               <span className="bloco__titulo t-rotulo">
-                <span className="bloco__texto" style={{ WebkitLineClamp: linhasDoTitulo(m, true) }}>
+                <span className="bloco__texto" style={linhasEmCss(m, true)}>
                   {item.titulo}
                 </span>
               </span>
@@ -159,7 +169,7 @@ export function Bloco({ item, medidas: m, estilo, aoAbrir }: Props) {
               )}
               <span className="bloco__titulo t-rotulo">
                 {item.tipo === 'tarefa' && <No estado="proximo" />}
-                <span className="bloco__texto" style={{ WebkitLineClamp: linhasDoTitulo(m, false) }}>
+                <span className="bloco__texto" style={linhasEmCss(m, false)}>
                   {item.titulo}
                 </span>
               </span>

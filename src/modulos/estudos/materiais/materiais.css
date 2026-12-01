@@ -332,8 +332,8 @@
   flex: none;
   place-items: center;
   align-self: stretch;
-  width: 20px;
-  margin-right: calc(-1 * var(--espaco-4));
+  width: 24px;
+  margin-right: calc(-1 * var(--espaco-8));
   padding: 0;
   border: 0;
   border-radius: var(--raio-sm, 6px);

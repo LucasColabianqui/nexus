@@ -126,11 +126,11 @@ describe('fluxo C: Estudos → Pomodoro → fim do bloco → pausa → sessão r
   it('revisão feita: some de hoje, mostra a próxima data e o Desfazer devolve', () => {
     window.history.replaceState(null, '', '/#/estudos')
     montar('notebook')
-    fireEvent.click(botao('Feita: revisão de Leis de Newton'))
+    fireEvent.click(botao('Marcar feita: revisão de Leis de Newton'))
     expect(screen.getByText('Revisão feita: Leis de Newton. A próxima é em 30 dias, 17/12.')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Feita: revisão de Leis de Newton' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Marcar feita: revisão de Leis de Newton' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
-    expect(botao('Feita: revisão de Leis de Newton')).toBeTruthy()
+    expect(botao('Marcar feita: revisão de Leis de Newton')).toBeTruthy()
   })
 
   it('sem matérias (?estado=vazio): o estado vazio com "Adicionar matéria", que cria e desfaz', () => {
@@ -227,11 +227,11 @@ describe('foco do teclado nas trocas de fase', () => {
   it('"Feita" leva o foco ao "Feita" da linha seguinte e, sem nenhuma, ao título da seção', () => {
     window.history.replaceState(null, '', '/#/estudos')
     montar('notebook')
-    apertar('Feita: revisão de Leis de Newton')
-    expect(document.activeElement).toBe(botao('Feita: revisão de Integrais por partes'))
-    apertar('Feita: revisão de Notação Big O')
-    expect(document.activeElement).toBe(botao('Feita: revisão de Integrais por partes'))
-    apertar('Feita: revisão de Integrais por partes')
+    apertar('Marcar feita: revisão de Leis de Newton')
+    expect(document.activeElement).toBe(botao('Marcar feita: revisão de Integrais por partes'))
+    apertar('Marcar feita: revisão de Notação Big O')
+    expect(document.activeElement).toBe(botao('Marcar feita: revisão de Integrais por partes'))
+    apertar('Marcar feita: revisão de Integrais por partes')
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: /^Revisões de hoje/ }))
   })
 })

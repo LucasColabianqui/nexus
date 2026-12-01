@@ -271,7 +271,22 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--linhas, 1);
   overflow-wrap: anywhere;
+}
+/*
+ * Estreito (semana, ou lado a lado): "Google C…" não diz nada e a hora já está na posição dentro da grade; essas
+ * linhas saem e o título usa o espaço delas (o cartão do hover mostra tudo).
+ */
+@container (max-width: 120px) {
+  .bloco--cheio .bloco__origem,
+  .bloco--cheio:not(.bloco--alto) .bloco__horario {
+    display: none;
+  }
+  .bloco__texto {
+    line-height: 16px;
+    -webkit-line-clamp: var(--linhas-estreito, var(--linhas, 1));
+  }
 }
 .bloco__origem,
 .bloco__linha {

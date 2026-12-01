@@ -103,7 +103,9 @@ export function resumoDoDia(e: Estado, agora: Date): string {
       : comHora.length
         ? 'Os compromissos de hoje já passaram'
         : 'Você não tem compromissos hoje'
-    return `Nada planejado ainda. ${compromissos} e cerca de ${duracao(livre)} livres; posso montar o dia com as tarefas da semana.`
+    const abertas = e.tarefas.itens.some((t) => t.etapa !== 'concluida' && !t.removidaEm)
+    const convite = abertas ? 'posso montar o dia com as tarefas da semana' : 'capture o que precisa fazer e eu organizo o dia'
+    return `Nada planejado ainda. ${compromissos} e cerca de ${duracao(livre)} livres; ${convite}.`
   }
   if (feitas.length === doDia.length) return `Você fechou as ${doDia.length} tarefas de ${dataCurta(hoje)}. Quer que eu monte o dia de amanhã?`
   const atrasada = pendentes.find((t) => t.prazo && diasEntre(t.prazo, hoje) > 0)

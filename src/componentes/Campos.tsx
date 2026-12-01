@@ -120,20 +120,22 @@ interface PropsCampoSelect<T extends string> extends PropsComuns, NativosSelect 
 export function CampoSelect<T extends string>({ rotulo, ajuda, erro, desabilitado, plataforma, className, valor, aoMudar, opcoes, exemplo, id, ref, ...resto }: PropsCampoSelect<T>) {
   const gerado = useId()
   const idCampo = id ?? gerado
+  // Uma opção com valor '' ("Todas") é escolha de verdade: aí não entra o aviso de nada escolhido.
+  const temVazia = opcoes.some((o) => o.valor === '')
   return (
     <Moldura id={idCampo} rotulo={rotulo} ajuda={ajuda} erro={erro} desabilitado={desabilitado} plataforma={plataforma} className={className}>
       <select
         {...resto}
         ref={ref}
         id={idCampo}
-        className={`campo-form__entrada campo-form__entrada--select t-corpo${valor === '' ? ' campo-form__entrada--vazio' : ''}`}
+        className={`campo-form__entrada campo-form__entrada--select t-corpo${valor === '' && !temVazia ? ' campo-form__entrada--vazio' : ''}`}
         value={valor}
         onChange={(ev) => aoMudar(ev.target.value as T)}
         disabled={desabilitado}
         aria-invalid={erro ? true : undefined}
         aria-describedby={descricoes(idCampo, erro, ajuda, resto['aria-describedby'])}
       >
-        {(valor === '' || exemplo) && (
+        {!temVazia && (valor === '' || exemplo) && (
           <option value="" disabled hidden>
             {exemplo ?? 'Escolha uma opção'}
           </option>
