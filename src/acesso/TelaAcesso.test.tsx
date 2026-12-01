@@ -31,6 +31,12 @@ function montar(acesso: Partial<EstadoAcesso>, rota: string, ponto: Ponto = 'des
 }
 
 const campo = () => screen.getByLabelText('Chave de acesso') as HTMLInputElement
+
+/** No pedido de nova chave: digita o e-mail da conta e reenvia. */
+async function pedirPara(user: ReturnType<typeof userEvent.setup>, email: string) {
+  await user.type(screen.getByLabelText('E-mail da sua conta'), email)
+  await user.click(screen.getByRole('button', { name: 'Reenviar a chave' }))
+}
 const hash = () => window.location.hash
 
 beforeEach(() => {
@@ -109,8 +115,9 @@ describe('Entrar', () => {
     expect(screen.getByRole('button', { name: 'Pedir nova chave' }).className).toContain('botao--primario')
     expect(screen.queryByRole('button', { name: 'Não recebi a chave' })).toBeNull()
 
-    // Pedir nova chave: envio simulado, aviso de reenvio e entrada liberada.
+    // Pedir nova chave: o e-mail da conta, envio simulado, aviso de reenvio e entrada liberada.
     await user.click(screen.getByRole('button', { name: 'Pedir nova chave' }))
+    await pedirPara(user, 'bia@exemplo.com')
     expect(await screen.findByText('Chave reenviada', {}, { timeout: 2000 })).toBeTruthy()
     expect(campo().disabled).toBe(false)
     expect(atual.acesso.bloqueadoAte).toBeNull()
@@ -125,18 +132,31 @@ describe('Entrar', () => {
     expect(screen.getByRole('button', { name: 'Não recebi a chave' })).toBeTruthy()
   })
 
-  it('"Não recebi a chave" simula o reenvio', async () => {
+  it('"Não recebi a chave" pede o e-mail da conta, confere o formato e simula o reenvio para ele', async () => {
     const user = montar({ sessao: 'fora' }, 'entrar')
     await user.click(screen.getByRole('button', { name: 'Não recebi a chave' }))
+    await user.click(screen.getByRole('button', { name: 'Reenviar a chave' }))
+    expect(screen.getByText('Digite o e-mail em que você recebe o Nexus.')).toBeTruthy()
+    await pedirPara(user, 'bia-sem-arroba')
+    expect(screen.getByText(/Confira o e-mail: falta o @/)).toBeTruthy()
+    expect(atual.acesso.chaveReenviadaEm).toBeNull()
+    await user.clear(screen.getByLabelText('E-mail da sua conta'))
+    await pedirPara(user, 'bia@exemplo.com')
     expect(await screen.findByText('Chave reenviada', {}, { timeout: 2000 })).toBeTruthy()
+    expect(screen.getByText(/Se bia@exemplo\.com tiver uma conta no Nexus, a chave chega em alguns minutos/)).toBeTruthy()
     expect(atual.acesso.chaveReenviadaEm).toBe(T0)
+    // O e-mail não é guardado: fica só na tela.
+    expect(JSON.stringify(atual)).not.toContain('bia@exemplo.com')
   })
 
   it('o reenvio fora do bloqueio não devolve tentativas, e o erro seguinte tira o aviso de reenvio', async () => {
     const user = montar({ sessao: 'fora', tentativas: 3 }, 'entrar')
     await user.click(screen.getByRole('button', { name: 'Não recebi a chave' }))
+    await pedirPara(user, 'bia@exemplo.com')
     expect(await screen.findByText('Chave reenviada', {}, { timeout: 2000 })).toBeTruthy()
     expect(atual.acesso.tentativas).toBe(3)
+    // O erro da tentativa anterior sai da tela depois do reenvio (volta na próxima tentativa errada).
+    expect(screen.queryByText(/Chave não encontrada/)).toBeNull()
     await user.type(campo(), 'errada{Enter}')
     expect(atual.acesso.tentativas).toBe(4)
     expect(screen.queryByText('Chave reenviada')).toBeNull()
@@ -211,7 +231,7 @@ describe('Onboarding', () => {
     expect(screen.getByText('Passo 2 de 4 · Módulos')).toBeTruthy()
     expect(screen.getAllByRole('switch')).toHaveLength(5)
     expect(screen.getByText('Clientes')).toBeTruthy()
-    expect(screen.getAllByText('em breve')).toHaveLength(3)
+    expect(screen.getAllByText('em breve')).toHaveLength(2)
     expect(screen.getByText('4 de 5 ligados')).toBeTruthy()
     await user.click(screen.getByRole('switch', { name: 'Jogador' }))
     expect(moduloLigado(atual.config, 'jogador')).toBe(false)

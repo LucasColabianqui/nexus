@@ -14,13 +14,15 @@ export function Elo({ children }: { children: ReactNode }) {
 }
 
 /** Cabeçalho de seção: nó vazado na calha, rótulo em caixa normal, contagem em mono e o fio horizontal até o fim. */
-export function Secao({ titulo, contagem, id }: { titulo: string; contagem?: string; id?: string }) {
+export function Secao({ titulo, contagem, id, idTitulo }: { titulo: string; contagem?: string; id?: string; /** Id só do texto do título (sem a contagem): para dar nome a um grupo. */ idTitulo?: string }) {
   return (
     <h2 className="secao" id={id}>
       <Calha fio="nenhum">
         <No estado="proximo" pequeno />
       </Calha>
-      <span className="t-rotulo">{titulo}</span>
+      <span className="t-rotulo" id={idTitulo}>
+        {titulo}
+      </span>
       {contagem && <span className="t-numero-p texto-3">{contagem}</span>}
       <span className="secao__fio" aria-hidden="true" />
     </h2>

@@ -318,19 +318,21 @@ function PassoModulos({ config, perfil, aoAlternar }: { config: EstadoConfig; pe
           {contarLigados(config)} de {MODULOS_V1.length} ligados
         </p>
       </fieldset>
-      <div className="onboarding__grupo">
-        <Secao titulo="Chegam depois" />
-        <ul className="onboarding__em-breve">
-          {emBreve(perfil).map((nome) => (
-            <li key={nome}>
-              <span className="t-corpo texto-2">{nome}</span>
-              <Tag tom="neutro" icone="relogio">
-                em breve
-              </Tag>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {emBreve(perfil).length > 0 && (
+        <div className="onboarding__grupo">
+          <Secao titulo="Chegam depois" />
+          <ul className="onboarding__em-breve">
+            {emBreve(perfil).map((nome) => (
+              <li key={nome}>
+                <span className="t-corpo texto-2">{nome}</span>
+                <Tag tom="neutro" icone="relogio">
+                  em breve
+                </Tag>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   )
 }
@@ -346,7 +348,7 @@ function PassoAssistente({ config, aoMudar }: { config: EstadoConfig; aoMudar: (
           <Icone nome="assistente" className="texto-2" />
           <div>
             <p className="t-corpo-pequeno texto-2">Assistente</p>
-            <p className="t-corpo">Encontrei 3 mudanças para a sua terça. Revise antes de confirmar: nada muda até lá.</p>
+            <p className="t-corpo">Encontrei 2 mudanças para a sua terça. Revise antes de confirmar: nada muda até lá.</p>
           </div>
         </div>
         <ul className="onboarding__proposta" aria-label="Exemplo de proposta">
@@ -356,9 +358,7 @@ function PassoAssistente({ config, aoMudar }: { config: EstadoConfig; aoMudar: (
         <figcaption className="t-legenda texto-3">Exemplo: nada disso foi aplicado.</figcaption>
       </figure>
 
-      <fieldset className="onboarding__grupo">
-        <legend className="visualmente-oculto">O que o assistente pode ler</legend>
-        <Secao titulo="O que o assistente pode ler" />
+      <GrupoComTitulo titulo="O que o assistente pode ler">
         <Toggle rotulo="Agenda e tarefas" ligado={a.lerAgendaTarefas} aoAlternar={(v) => aoMudar({ lerAgendaTarefas: v })} />
         <Toggle rotulo="Notas e estudos" ligado={a.lerNotasEstudos} aoAlternar={(v) => aoMudar({ lerNotasEstudos: v })} />
         <Toggle
@@ -367,21 +367,28 @@ function PassoAssistente({ config, aoMudar }: { config: EstadoConfig; aoMudar: (
           aoAlternar={(v) => aoMudar({ lerValoresFinancas: v })}
           ajuda="Desligado: o assistente vê só que existe um gasto e a categoria, nunca o valor, a menos que você peça na hora."
         />
-      </fieldset>
-      <fieldset className="onboarding__grupo">
-        <legend className="visualmente-oculto">Voz</legend>
-        <Secao titulo="Voz" />
+      </GrupoComTitulo>
+      <GrupoComTitulo titulo="Voz">
         <Radio nome={nome} valor="aparelho" atual={a.transcricao} rotulo="Transcrever no aparelho (mais privado)" aoEscolher={(v) => aoMudar({ transcricao: v })} />
         <Radio nome={nome} valor="nuvem" atual={a.transcricao} rotulo="Transcrever na nuvem (mais preciso)" aoEscolher={(v) => aoMudar({ transcricao: v })} />
         <p className="t-corpo-pequeno texto-2">O áudio nunca é guardado; só o texto transcrito.</p>
-      </fieldset>
-      <fieldset className="onboarding__grupo">
-        <legend className="visualmente-oculto">Histórico</legend>
-        <Secao titulo="Histórico" />
+      </GrupoComTitulo>
+      <GrupoComTitulo titulo="Histórico">
         <Toggle rotulo="Guardar conversas por 30 dias" ligado={a.guardarConversas} aoAlternar={(v) => aoMudar({ guardarConversas: v })} />
-      </fieldset>
+      </GrupoComTitulo>
       <p className="t-corpo-pequeno texto-2">Tudo isso fica em Configurações &gt; Assistente.</p>
     </>
+  )
+}
+
+/** Grupo de opções com o título visível dando nome ao grupo (o leitor de tela anuncia uma vez só). */
+function GrupoComTitulo({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <fieldset className="onboarding__grupo" aria-labelledby={id}>
+      <Secao idTitulo={id} titulo={titulo} />
+      {children}
+    </fieldset>
   )
 }
 

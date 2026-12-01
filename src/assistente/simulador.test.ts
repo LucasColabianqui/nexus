@@ -607,3 +607,27 @@ describe('remarcar sem dizer o horário', () => {
     expect(r.mensagens[0].texto).toMatch(/^“Teste” já está .+15:00\. Horários livres hoje em que ela cabe: 14:45, 15:45 e 16:45\. Me diga o novo horário/)
   })
 })
+
+describe('valores no modo simples: categorias e envelopes da pessoa', () => {
+  const liberado = () => {
+    const e = estadoInicial('cheio')
+    return { ...e, config: { ...e.config, assistente: { ...e.config.assistente, lerValoresFinancas: true } } }
+  }
+  const texto = (e: Estado, pergunta: string) => responder(e, pergunta, AGORA).mensagens.map((m) => m.texto).join(' ')
+
+  it('"quanto gastei com lazer este mês?" soma o envelope Lazer, não o mês inteiro', () => {
+    const e = liberado()
+    const lazer = e.financas.envelopes.find((x) => x.nome === 'Lazer')!
+    const doMes = e.financas.lancamentos.filter((l) => l.data >= '2026-11-01' && l.data <= '2026-11-17' && l.valorCentavos < 0)
+    const esperado = doMes.filter((l) => l.envelopeId === lazer.id || /lazer/i.test(l.categoria)).reduce((t, l) => t - l.valorCentavos, 0)
+    expect(esperado).toBeGreaterThan(0)
+    expect(texto(e, 'quanto já gastei com lazer este mês?')).toBe(`Em novembro, você gastou ${dinheiro(esperado)} em Lazer (${doMes.filter((l) => l.envelopeId === lazer.id || /lazer/i.test(l.categoria)).length} lançamentos).`)
+  })
+
+  it('a categoria só vale como palavra inteira, e sem categoria citada continua o total', () => {
+    const e = liberado()
+    expect(texto(e, 'quanto gastei este mês?')).toMatch(/^Em novembro, você gastou R\$ [\d.,]+ \(\d+ lançamentos\)\.$/)
+    // "lazeres" não é "Lazer".
+    expect(texto(e, 'quanto gastei com lazeres este mês?')).not.toContain('em Lazer')
+  })
+})

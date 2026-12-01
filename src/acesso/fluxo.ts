@@ -29,10 +29,13 @@ export const PERFIS: readonly OpcaoPerfil[] = [
 /** Os módulos da v1, na ordem do menu (Tarefas, Agenda, Estudos, Finanças, Jogador). */
 export const MODULOS_V1 = gruposDeModulos.flatMap((g) => g.modulos.map((m) => ({ id: m.id, rotulo: m.rotulo, icone: m.icone })))
 
-/** Módulos desenhados que chegam na v1.1: aparecem como "em breve", sem toggle (ESPECIFICACAO-V1, tópico 1). */
+/**
+ * Módulos desenhados que chegam na v1.1: aparecem como "em breve", sem toggle (ESPECIFICACAO-V1, tópico 1). Hábitos
+ * não entra: o Hoje já tem o painel de hábitos.
+ */
 export function emBreve(perfil: Perfil | null): string[] {
   const trabalho = perfil === 'autonomo' || perfil === 'os-dois'
-  return trabalho ? ['Clientes', 'Projetos', 'Hábitos'] : ['Hábitos']
+  return trabalho ? ['Clientes', 'Projetos'] : []
 }
 
 /** O autônomo ainda não tem Clientes e Projetos: o perfil avisa já no passo 1. */

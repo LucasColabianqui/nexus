@@ -190,8 +190,8 @@ describe('onboarding e config', () => {
     expect(sugestaoDoPerfil('autonomo')).toEqual({ tarefas: true, agenda: true, estudos: false, financas: true, jogador: true })
     expect(descricaoDosModulos('estudante')).toBe('Para estudante, sugerimos 4 módulos e o Jogador. O menu mostra só o que estiver ligado.')
     expect(descricaoDosModulos('autonomo')).toContain('sugerimos 3 módulos e o Jogador')
-    expect(emBreve('autonomo')).toEqual(['Clientes', 'Projetos', 'Hábitos'])
-    expect(emBreve('estudante')).toEqual(['Hábitos'])
+    expect(emBreve('autonomo')).toEqual(['Clientes', 'Projetos'])
+    expect(emBreve('estudante')).toEqual([])
   })
 
   it('o perfil aplica a sugestão em config.modulos só quando muda', () => {

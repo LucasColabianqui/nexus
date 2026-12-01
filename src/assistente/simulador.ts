@@ -134,7 +134,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   const n = c.n
 
   if (/^\s*pode (ver|ler) os valores/.test(n)) return depoisDeLiberar(c)
-  if (perguntaValores(n)) return responderValores(c, consultaDaPergunta(texto))
+  if (perguntaValores(n)) return responderValores(c, consultaDaPergunta(texto, e))
   if (/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(n)) return propostaDinheiro(c)
   if (pedeEvento(n)) return respostaEvento(c)
   if (pedeEspacar(n)) return espacar(c, lerEspacar(texto, c.e, c.hoje))
@@ -285,14 +285,25 @@ export interface Consulta {
   cat?: Categoria
   /** Palavra livre, quando não é uma categoria conhecida ("dentista"): procura na descrição e na categoria. */
   termo?: string
+  /** O envelope que a pergunta cita pelo nome ("lazer"): os lançamentos dele entram mesmo com outra categoria. */
+  envelopeId?: string
 }
 
 /** A consulta escrita numa frase ("quanto gastei no mercado ontem?"). */
-function consultaDaPergunta(pergunta: string): Consulta {
+function consultaDaPergunta(pergunta: string, e: Estado): Consulta {
   const n = normalizar(pergunta)
   const tipo = /\bsaldo\b/.test(n) ? 'saldo' : /\b(recebi|ganhei|entrou|receita)\b/.test(n) ? 'receita' : 'gasto'
   const periodo: Periodo = /\bhoje\b/.test(n) ? 'hoje' : /\bontem\b/.test(n) ? 'ontem' : /\bsemana\b/.test(n) ? 'semana' : /\bmes passado\b/.test(n) ? 'mes_passado' : 'mes'
-  return { tipo, periodo, cat: categoriaDaPergunta(pergunta) }
+  const cat = categoriaDaPergunta(pergunta)
+  if (cat) return { tipo, periodo, cat }
+  // Fora da lista fixa: as categorias e os envelopes que a pessoa usa ("lazer", "moradia"), como palavra inteira; o
+  // nome mais longo vence ("Saúde mental" antes de "Saúde").
+  const palavrasDaPergunta = ` ${n.replace(/[^a-z0-9]+/g, ' ')} `
+  const nomes = [...new Set([...e.financas.envelopes.map((x) => x.nome), ...e.financas.lancamentos.map((l) => l.categoria)])].filter(Boolean)
+  const citado = nomes.filter((nome) => palavrasDaPergunta.includes(` ${normalizar(nome).replace(/[^a-z0-9]+/g, ' ').trim()} `)).sort((a, b) => b.length - a.length)[0]
+  if (!citado) return { tipo, periodo }
+  const env = e.financas.envelopes.find((x) => normalizar(x.nome) === normalizar(citado))
+  return { tipo, periodo, termo: citado, ...(env ? { envelopeId: env.id } : {}) }
 }
 
 function responderValores(c: Contexto, q: Consulta): Resposta {
@@ -328,7 +339,7 @@ function responderValores(c: Contexto, q: Consulta): Resposta {
   const env = cat?.envelope ? e.financas.envelopes.find((x) => x.nome === cat.envelope) : undefined
   const daCategoria = (l: Lancamento) =>
     termo
-      ? normalizar(l.descricao).includes(normalizar(termo)) || normalizar(l.categoria).includes(normalizar(termo))
+      ? (!!q.envelopeId && l.envelopeId === q.envelopeId) || normalizar(l.descricao).includes(normalizar(termo)) || normalizar(l.categoria).includes(normalizar(termo))
       : !cat || (env ? l.envelopeId === env.id : false) || normalizar(l.descricao).includes(normalizar(cat.descricao)) || (!cat.envelope && l.categoria === cat.categoria)
   const lancs = e.financas.lancamentos.filter((l) => l.data >= de && l.data <= ate && (receita ? l.valorCentavos > 0 : l.valorCentavos < 0) && daCategoria(l))
   const total = lancs.reduce((s, l) => s + Math.abs(l.valorCentavos), 0)
@@ -348,7 +359,7 @@ function depoisDeLiberar(c: Contexto): Resposta {
   if (!pergunta?.texto || !perguntaValores(normalizar(pergunta.texto))) {
     return so(c, 'Combinado: nesta conversa eu vejo os valores de Finanças. O que você quer saber?')
   }
-  return responderValores(c, consultaDaPergunta(pergunta.texto))
+  return responderValores(c, consultaDaPergunta(pergunta.texto, c.e))
 }
 
 function propostaDinheiro(c: Contexto): Resposta {

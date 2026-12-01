@@ -190,7 +190,8 @@
 }
 .fio-cartao--proxima .fio-cartao__contagem {
   background: color-mix(in srgb, var(--marca-acento) 10%, var(--fundo-superficie));
-  color: var(--marca-acento);
+  /* O cobre puxado para a cor do texto: mais escuro no tema claro, mais claro no escuro (contraste de 4,5:1). */
+  color: color-mix(in srgb, var(--marca-acento) 72%, var(--texto-1));
 }
 .fio-cartao--passou .fio-cartao__contagem {
   color: var(--texto-3);

@@ -109,11 +109,12 @@ function RaizCelular({ nome, tema, iaAtiva, aoAbrir, aoVoltar }: { nome: string;
   )
 }
 
+/** Um grupo de opções: o título visível (Secao) também dá nome ao grupo, para o leitor de tela anunciar uma vez só. */
 function Grupo({ titulo, contagem, children }: { titulo: string; contagem?: string; children: ReactNode }) {
+  const id = useId()
   return (
-    <fieldset className="configuracoes__grupo">
-      <legend className="visualmente-oculto">{titulo}</legend>
-      <Secao titulo={titulo} contagem={contagem} />
+    <fieldset className="configuracoes__grupo" aria-labelledby={id}>
+      <Secao idTitulo={id} titulo={titulo} contagem={contagem} />
       {children}
     </fieldset>
   )

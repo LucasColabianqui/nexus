@@ -46,6 +46,13 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
   const [enviando, setEnviando] = useState(false)
   /** Texto da região viva: muda a cada envio errado, para o leitor de tela anunciar de novo. */
   const [anuncio, setAnuncio] = useState('')
+  /** "Não recebi a chave" abriu o pedido: o e-mail da conta, para reenviar. Fica só na tela, nunca é guardado. */
+  const [pedindo, setPedindo] = useState(false)
+  const [email, setEmail] = useState('')
+  const [erroEmail, setErroEmail] = useState<string>()
+  /** Para onde a chave foi pedida (o aviso de reenvio cita o e-mail). */
+  const [emailPedido, setEmailPedido] = useState<string | null>(null)
+  const campoEmail = useRef<HTMLInputElement>(null)
 
   const titulo = useRef<HTMLHeadingElement>(null)
   const campo = useRef<HTMLInputElement>(null)
@@ -111,16 +118,34 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
     }
   }
 
-  const pedirChave = () => {
+  const abrirPedido = () => {
+    setPedindo(true)
+    setErroEmail(undefined)
+    requestAnimationFrame(() => campoEmail.current?.focus())
+  }
+
+  /** Reenviar a chave para o e-mail da conta (envio simulado: na v1 não há servidor de e-mail). */
+  const pedirChave = (ev: FormEvent) => {
+    ev.preventDefault()
     if (enviando) return
+    const destino = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) {
+      setErroEmail(destino ? 'Confira o e-mail: falta o @ ou o domínio (ex.: nome@gmail.com).' : 'Digite o e-mail em que você recebe o Nexus.')
+      campoEmail.current?.focus()
+      return
+    }
+    setErroEmail(undefined)
     setEnviando(true)
     envio.current = window.setTimeout(() => {
       setEnviando(false)
       setVazio(false)
-      setEditado(false)
+      // O erro da chave anterior sai: o que vale agora é o aviso do reenvio (volta na próxima tentativa errada).
+      setEditado(true)
       setAnuncio('')
+      setPedindo(false)
+      setEmailPedido(destino)
       despachar({ tipo: 'acesso/pedirChave', em: agora().getTime() })
-      // Saindo do bloqueio, o botão some: o foco vai para o campo, que volta a aceitar a chave.
+      // Saindo do pedido (e do bloqueio), o foco vai para o campo da chave, que volta a aceitar a chave.
       requestAnimationFrame(() => campo.current?.focus())
     }, ENVIO_MS)
   }
@@ -139,14 +164,18 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
 
       {bloqueio && <Aviso tom="perigo" titulo={`Entrada bloqueada por ${BLOQUEIO_MIN} min`} descricao={textoBloqueio(situacao.ate)} />}
       {reenviada && (
-        <Aviso tom="sucesso" titulo="Chave reenviada" descricao="Enviamos a chave de acesso de novo para o seu e-mail. Pode levar alguns minutos; confira também o spam." />
+        <Aviso
+          tom="sucesso"
+          titulo="Chave reenviada"
+          descricao={`${emailPedido ? `Se ${emailPedido} tiver uma conta no Nexus, a chave chega` : 'A chave chega no e-mail da sua conta'} em alguns minutos. Confira também o spam.`}
+        />
       )}
 
       <form className="acesso__formulario" onSubmit={enviar} noValidate>
         <CampoTexto
           ref={campo}
           rotulo="Chave de acesso"
-          exemplo="ex.: 7KQ2-9FJD-P4LA"
+          exemplo="ex.: XXXX-XXXX-XXXX"
           ajuda="Está no e-mail de boas-vindas do Nexus."
           icone="cadeado"
           plataforma={plataforma}
@@ -169,14 +198,41 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
         </Botao>
       </form>
 
-      {bloqueio ? (
-        <Botao id={idPedir} tipo="primario" largo carregando={enviando} onClick={pedirChave}>
-          {enviando ? 'Enviando a chave…' : 'Pedir nova chave'}
+      {pedindo ? (
+        <form className="acesso__pedido" onSubmit={pedirChave} noValidate>
+          <CampoTexto
+            ref={campoEmail}
+            rotulo="E-mail da sua conta"
+            tipo="email"
+            exemplo="nome@gmail.com"
+            ajuda="A chave nova vai para ele."
+            plataforma={plataforma}
+            valor={email}
+            aoMudar={(v) => {
+              setEmail(v)
+              setErroEmail(undefined)
+            }}
+            erro={erroEmail}
+            autoComplete="email"
+            enterKeyHint="send"
+          />
+          <div className="acesso__pedido-acoes">
+            <Botao type="submit" tipo={bloqueio ? 'primario' : 'secundario'} carregando={enviando}>
+              {enviando ? 'Enviando a chave…' : 'Reenviar a chave'}
+            </Botao>
+            <Botao tipo="texto" onClick={() => setPedindo(false)}>
+              Cancelar
+            </Botao>
+          </div>
+        </form>
+      ) : bloqueio ? (
+        <Botao id={idPedir} tipo="primario" largo onClick={abrirPedido}>
+          Pedir nova chave
         </Botao>
       ) : (
         <div className="acesso__ajuda">
-          <Botao tipo="texto" carregando={enviando} onClick={pedirChave}>
-            {enviando ? 'Enviando a chave…' : 'Não recebi a chave'}
+          <Botao tipo="texto" onClick={abrirPedido}>
+            Não recebi a chave
           </Botao>
         </div>
       )}
