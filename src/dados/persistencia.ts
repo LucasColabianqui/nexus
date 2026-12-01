@@ -618,6 +618,21 @@ export function apagarGuardado(): boolean {
   return true
 }
 
+/**
+ * O que está guardado agora (conferido), para a loja começar dele quando o app é montado de novo na mesma carga (no
+ * desenvolvimento, o Vite remonta o app a cada edição do código). Sem isto, a loja voltava ao que foi lido ao abrir a
+ * página e o Gravador gravava essa versão antiga por cima do que foi feito depois. `undefined` sem nada legível.
+ */
+export function guardadoAgora(): Estado | undefined {
+  if (!ativaNestaCarga) return undefined
+  try {
+    const bruto = armazenamento()?.getItem(CHAVE_DADOS)
+    return bruto ? (conferirGuardado(JSON.parse(bruto))?.estado ?? undefined) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** O texto guardado agora em `nexus.dados` (para baixar como está, quando a tela quebra). */
 export function guardadoComoEsta(): string | null {
   if (!ativaNestaCarga) return null

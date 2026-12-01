@@ -144,8 +144,9 @@ export function reduzir(e: Estado, a: Acao): Estado {
 
 const Contexto = createContext<{ estado: Estado; despachar: Dispatch<Acao> } | null>(null)
 
-export function ProvedorLoja({ demo, inicial, children }: { demo?: Demo; inicial?: Estado; children: ReactNode }) {
-  const [estado, despachar] = useReducer(reduzir, undefined, () => inicial ?? estadoInicial(demo))
+/** `inicial` pode ser uma função: lida na hora de montar (o guardado mais novo, e não o da abertura da página). */
+export function ProvedorLoja({ demo, inicial, children }: { demo?: Demo; inicial?: Estado | (() => Estado | undefined); children: ReactNode }) {
+  const [estado, despachar] = useReducer(reduzir, undefined, () => (typeof inicial === 'function' ? inicial() : inicial) ?? estadoInicial(demo))
   const valor = useMemo(() => ({ estado, despachar }), [estado])
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

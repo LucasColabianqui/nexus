@@ -12,7 +12,7 @@ import { ProvedorLoja, useLoja } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
 import { DIAS_NA_LIXEIRA } from './dados/tarefas'
-import { guardadoComoEsta, pagina, persistenciaAtiva, porDeLado, type Persistencia } from './dados/persistencia'
+import { guardadoAgora, guardadoComoEsta, pagina, persistenciaAtiva, porDeLado, type Persistencia } from './dados/persistencia'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
 import { useRota } from './rotas'
@@ -59,7 +59,9 @@ function demoDaUrl(): Demo {
 export function App({ persistencia }: { persistencia?: Persistencia }) {
   return (
     <Socorro ativa={persistencia?.ativa}>
-      <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.inicial}>
+      {/* Com a persistência ativa, a loja começa do guardado mais novo: se o app for montado de novo (o Vite, ao editar
+          o código), não volta ao que foi lido ao abrir a página. */}
+      <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.ativa ? () => guardadoAgora() ?? persistencia.inicial : persistencia?.inicial}>
         {persistencia?.ativa && <Gravador ilegivel={persistencia.ilegivel} incompletos={persistencia.incompletos} />}
         {persistencia?.ativa && <SincronizadorGoogle />}
         <Rotas />

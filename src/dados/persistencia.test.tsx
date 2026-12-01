@@ -256,6 +256,19 @@ describe('Gravador', () => {
 
 // ---------------------------------------------------------------- conferência item a item
 
+describe('o app montado de novo na mesma carga (o Vite, ao editar o código)', () => {
+  it('a loja começa do guardado mais novo, e não do que foi lido ao abrir a página: nada se perde', () => {
+    vi.useFakeTimers()
+    const p = prepararPersistencia(REAL)
+    // Depois de abrir a página, o uso gravou uma mudança (um módulo desligado).
+    gravar(reduzir(estadoInicial('cheio'), { tipo: 'config/modulo', id: 'agenda', ligado: false }), REAL)
+    // O app é montado de novo com a mesma `persistencia` da abertura (sem a mudança).
+    render(<App persistencia={p} />)
+    act(() => vi.advanceTimersByTime(500))
+    expect(guardado().dados.config.modulos).toEqual({ agenda: false })
+  })
+})
+
 describe('conferência item a item', () => {
   it('os dados de exemplo de todas as demonstrações passam inteiros, sem nada de fora', () => {
     for (const d of DEMOS) {
