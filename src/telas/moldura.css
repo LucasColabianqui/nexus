@@ -17,7 +17,7 @@
  */
 @media (display-mode: standalone) {
   .moldura--celular .moldura__conteudo {
-    padding-top: calc(var(--espaco-32) + env(safe-area-inset-top));
+    padding-top: calc(var(--espaco-24) + env(safe-area-inset-top));
   }
 }
 
