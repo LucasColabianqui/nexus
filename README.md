@@ -2,6 +2,20 @@
 
 Organizador pessoal e profissional com assistente de IA. A interface segue a direção visual **Fio do Dia**, desenhada no Figma ("Nexus — Redesenho 2026").
 
+**Stack:** React · TypeScript · Vite · Vitest (789 testes) · assistente com IA via Groq
+
+## Telas
+
+![Hoje: o dia com a tarefa em andamento, a fila do assistente e a agenda](docs/screenshots/01-hoje.png)
+
+| Assistente montando o dia | Finanças |
+|---|---|
+| ![Assistente propondo mudanças e pedindo decisão](docs/screenshots/07-assistente.png) | ![Finanças com saldo, gráfico do mês, lançamentos e envelopes](docs/screenshots/05-financas.png) |
+| **Tarefas (kanban)** | **Agenda da semana** |
+| ![Tarefas em kanban](docs/screenshots/02-tarefas.png) | ![Agenda da semana](docs/screenshots/03-agenda.png) |
+| **Estudos** | **Jogador** |
+| ![Estudos com matérias, revisões e Pomodoro](docs/screenshots/04-estudos.png) | ![Jogador com nível, missões e atributos](docs/screenshots/06-jogador.png) |
+
 ## Rodar
 
 ```bash
