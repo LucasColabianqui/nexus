@@ -13,3 +13,5 @@ figma/capturas/
 !.env.example
 # token do Google Calendar (servidor local)
 .nexus-google.json
+# saída do build do Vercel (gerada no deploy)
+.vercel/

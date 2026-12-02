@@ -8,6 +8,7 @@ import { ehDoGoogleReal, saemNaSincronizacao, type Evento } from '../dados/agend
 import { adicionarDias, agora, emRelogioReal, horaMin, isoData, novoId } from '../dados/formato'
 import { useLoja, type Estado } from '../dados/loja'
 import { passarParaRelogioReal, persistenciaAtiva } from '../dados/persistencia'
+import { publicado } from '../dados/chaveDeAcesso'
 
 export interface EstadoGoogle {
   configurado: boolean
@@ -25,9 +26,10 @@ const INTERVALO_MS = 10 * 60_000
 
 /**
  * A integração vale nesta carga? Só no uso normal (persistência ativa): nos testes e na demonstração (?estado=),
- * a Agenda fica com os eventos de exemplo e nada vai à rede.
+ * a Agenda fica com os eventos de exemplo e nada vai à rede. No app publicado também não, por enquanto: o login do
+ * Google precisa de um lugar no servidor para guardar o token, e isso ainda só existe no servidor do computador.
  */
-export const googlePermitido = () => persistenciaAtiva()
+export const googlePermitido = () => persistenciaAtiva() && !publicado()
 
 // ---------------------------------------------------------------- o estado da conexão (vem do servidor)
 

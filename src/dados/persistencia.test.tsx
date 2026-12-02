@@ -639,7 +639,7 @@ describe('aparelho novo (nada guardado)', () => {
     expect(JSON.stringify(salvo.dados)).not.toContain('Revisar lista 3 de Cálculo II')
     // Sem nome digitado: a conta fica sem nome, e o Hoje cumprimenta sem o "Bia" do exemplo.
     expect(salvo.dados.config.nome).toBe('')
-    expect(screen.getByText(/^Boa (tarde|noite|dia)( ·|$)/)).toBeTruthy()
+    expect(screen.getByText(/^(Bom dia|Boa tarde|Boa noite)( ·|$)/)).toBeTruthy()
     expect(document.body.textContent).not.toContain('Bia')
   })
 

@@ -32,7 +32,7 @@ export type RespostaIa =
   | { tipo: 'ferramenta'; nome: NomeFerramenta; argumentos: Record<string, unknown> }
 
 /** Erros que o servidor devolve (com o status HTTP ao lado). */
-export type ErroIa = 'sem-chave' | 'chave-invalida' | 'limite' | 'falha' | 'pedido-invalido'
+export type ErroIa = 'sem-chave' | 'chave-invalida' | 'limite' | 'falha' | 'pedido-invalido' | 'sem-acesso'
 
 export interface EstadoIa {
   ativa: boolean

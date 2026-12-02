@@ -3,6 +3,7 @@
  * servidor local e a tradução da resposta para o planejador (simulador.ts), que monta a proposta com Confirmar.
  */
 import type { Mensagem } from '../../dados/assistente'
+import { cabecalhosDaApi } from '../../dados/chaveDeAcesso'
 import { minutosNaSemana } from '../../dados/estudos'
 import { resumoDoMes, usoDosEnvelopes } from '../../dados/financas'
 import { adicionarDias, dataCurta, dataLonga, diasEntre, dinheiro, duracao, horaMin, isoData, momento } from '../../dados/formato'
@@ -162,7 +163,7 @@ export async function pedirIa(p: PedidoIa, buscar: typeof fetch = fetch): Promis
   try {
     const r = await buscar(ROTA_IA, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: cabecalhosDaApi({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(p),
       signal: AbortSignal.timeout(PRAZO_APP_MS),
     })
@@ -178,7 +179,7 @@ let estadoEmCache: Promise<EstadoIa> | null = null
 
 /** A IA está ligada no servidor? Pergunta uma vez por carga (o .env só muda reiniciando o servidor). */
 export function consultarEstadoIa(buscar: typeof fetch = fetch): Promise<EstadoIa> {
-  estadoEmCache ??= buscar(ROTA_ESTADO_IA)
+  estadoEmCache ??= buscar(ROTA_ESTADO_IA, { headers: cabecalhosDaApi() })
     .then((r) => (r.ok ? r.json() : { ativa: false }))
     .then((c: EstadoIa) => (c && c.ativa === true ? { ativa: true, modelo: typeof c.modelo === 'string' ? c.modelo : undefined } : { ativa: false }))
     .catch(() => ({ ativa: false }))
@@ -393,5 +394,6 @@ export function avisoDeFalha(erro: ErroIa): string | undefined {
   if (erro === 'sem-chave') return undefined
   if (erro === 'limite') return 'A IA atingiu o limite de uso da Groq agora; respondi no modo simples.'
   if (erro === 'chave-invalida') return 'A chave da Groq no servidor não foi aceita; respondi no modo simples.'
+  if (erro === 'sem-acesso') return 'A IA não aceitou a sua chave de acesso: saia (Configurações > Dados e backup) e entre de novo. Respondi no modo simples.'
   return 'A IA não respondeu agora; respondi no modo simples.'
 }

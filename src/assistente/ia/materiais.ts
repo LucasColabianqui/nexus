@@ -71,11 +71,11 @@ export function lerRespostaMaterial(texto: unknown, materias: readonly { id: str
 }
 
 /** O app pede a sugestão à rota local. `null` se a IA não respondeu ou não achou a matéria. */
-export async function pedirSugestaoMaterial(p: PedidoMaterialIa, buscar: typeof fetch = fetch): Promise<RespostaMaterialIa | null> {
+export async function pedirSugestaoMaterial(p: PedidoMaterialIa, buscar: typeof fetch = fetch, cabecalhos: Record<string, string> = {}): Promise<RespostaMaterialIa | null> {
   try {
     const r = await buscar(ROTA_MATERIAL_IA, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...cabecalhos, 'Content-Type': 'application/json' },
       body: JSON.stringify(p),
       signal: AbortSignal.timeout(25_000),
     })

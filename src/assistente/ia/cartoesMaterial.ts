@@ -111,11 +111,12 @@ export function lerRespostaCartoes(texto: unknown, existentes: readonly string[]
 }
 
 /** O app pede os cartões à rota local. `null` se a IA não respondeu (aí o app monta pelo texto). */
-export async function pedirCartoesDoMaterial(p: PedidoCartoesIa, buscar: typeof fetch = fetch): Promise<CartaoProposto[] | null> {
+/** `cabecalhos`: os da API do app (a chave de acesso, no app publicado). */
+export async function pedirCartoesDoMaterial(p: PedidoCartoesIa, buscar: typeof fetch = fetch, cabecalhos: Record<string, string> = {}): Promise<CartaoProposto[] | null> {
   try {
     const r = await buscar(ROTA_CARTOES_IA, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...cabecalhos, 'Content-Type': 'application/json' },
       body: JSON.stringify(p),
       signal: AbortSignal.timeout(60_000),
     })

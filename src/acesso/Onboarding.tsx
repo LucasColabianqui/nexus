@@ -12,6 +12,7 @@ import { horaMin } from '../dados/formato'
 import { useLoja } from '../dados/loja'
 import { moduloLigado, type EstadoConfig } from '../dados/pequenas'
 import { conectarGoogle, useGoogle } from '../google/cliente'
+import { publicado } from '../dados/chaveDeAcesso'
 import { CampoTexto } from '../componentes/Campos'
 import { persistenciaAtiva } from '../dados/persistencia'
 import type { Ponto } from '../ponto'
@@ -156,6 +157,9 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
     }
     corpo = conectada ? (
       <Aviso tom="sucesso" titulo="Google Calendar conectado" descricao="Só leitura: os eventos aparecem no Hoje e na Agenda, ao lado das tarefas." />
+    ) : publicado() ? (
+      // No app publicado o Google ainda não existe (o login precisa de um lugar no servidor para o token).
+      <Aviso tom="info" titulo="Por enquanto, só no computador" descricao="O Google Calendar funciona no Nexus do computador. Aqui, a Agenda mostra os compromissos que você criar no app." />
     ) : (
       <>
         <div>
@@ -182,7 +186,7 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
           aoIrPara(4)
         }}
       >
-        Agora não
+        {publicado() ? 'Continuar' : 'Agora não'}
       </Botao>
     )
   } else {

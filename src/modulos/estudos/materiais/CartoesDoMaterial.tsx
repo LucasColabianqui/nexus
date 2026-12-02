@@ -4,6 +4,7 @@ import type { Plataforma } from '../../../componentes/plataforma'
 import { Sobreposicao } from '../../../componentes/Sobreposicao'
 import { cartoesDoTexto, CARTOES_MAX, pedirCartoesDoMaterial, TEXTO_MAX, type CartaoProposto } from '../../../assistente/ia/cartoesMaterial'
 import { consultarEstadoIa, iaPermitida } from '../../../assistente/ia/cliente'
+import { cabecalhosDaApi } from '../../../dados/chaveDeAcesso'
 import type { Acao } from '../../../dados/acoes'
 import { agora, isoData, momento, novoId } from '../../../dados/formato'
 import { useLoja } from '../../../dados/loja'
@@ -93,7 +94,7 @@ export function CartoesDoMaterial({ material: m, plataforma, aoFechar }: Props) 
           texto: texto.slice(0, TEXTO_MAX),
           existentes: existentesRef.current,
           quantos: 8,
-        })
+        }, fetch, cabecalhosDaApi())
         if (cartoes?.length) origem = 'ia'
         else aviso = cartoes ? 'A IA não achou nada novo para perguntar; estes saíram dos tópicos do texto.' : 'A IA não respondeu agora; estes saíram dos tópicos do texto.'
       } else {

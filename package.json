@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "celular": "npm run build && vite preview --host --port 4173 --strictPort",
+    "build:vercel": "tsc --noEmit && vite build --mode vercel && node scripts/saida-vercel.mjs",
     "test": "vitest run",
     "design": "node scripts/copiar-design.mjs"
   },

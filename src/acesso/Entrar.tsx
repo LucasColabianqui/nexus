@@ -6,6 +6,7 @@ import { Assinatura } from '../componentes/Marca'
 import { plataformaDe } from '../componentes/plataforma'
 import type { Acao } from '../dados/acoes'
 import { BLOQUEIO_MIN, chaveConfere, normalizarChave, reduzirAcesso, situacaoDoEntrar, type EstadoAcesso } from '../dados/acesso'
+import { conferirChaveNoServidor, guardarChaveDeAcesso, publicado } from '../dados/chaveDeAcesso'
 import { agora } from '../dados/formato'
 import { useLoja } from '../dados/loja'
 import { useAgora } from '../dados/relogio'
@@ -44,6 +45,10 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
   /** Mexeu no campo depois do erro: a mensagem sai até o próximo envio. */
   const [editado, setEditado] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  /** Conferindo a chave no servidor (app publicado). */
+  const [conferindo, setConferindo] = useState(false)
+  /** A última conferência não chegou ao servidor (sem internet). */
+  const [semRede, setSemRede] = useState(false)
   /** Texto da região viva: muda a cada envio errado, para o leitor de tela anunciar de novo. */
   const [anuncio, setAnuncio] = useState('')
   /** "Não recebi a chave" abriu o pedido: o e-mail da conta, para reenviar. Fica só na tela, nunca é guardado. */
@@ -85,25 +90,43 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
     ? undefined
     : vazio
       ? 'Digite a chave de acesso. É a do seu convite para o Nexus.'
-      : situacao.tipo === 'erro' && !editado
-        ? mensagemDeErro(situacao.restam)
-        : undefined
+      : semRede && !editado
+        ? 'Sem conexão: a chave é conferida pela internet. Tente de novo quando estiver on-line.'
+        : situacao.tipo === 'erro' && !editado
+          ? mensagemDeErro(situacao.restam)
+          : undefined
 
-  const enviar = (ev: FormEvent) => {
+  const enviar = async (ev: FormEvent) => {
     ev.preventDefault()
-    if (bloqueio || enviando) return
+    if (bloqueio || enviando || conferindo) return
     if (!normalizarChave(chave)) {
       setVazio(true)
       setAnuncio('Digite a chave de acesso.')
       campo.current?.focus()
       return
     }
-    const acao: Acao = { tipo: 'acesso/entrar', chave, em: agora().getTime() }
+    // Publicado, a chave é conferida no servidor (a do código é só a de exemplo). Sem rede, não gasta tentativa.
+    let confere: boolean | undefined
+    if (publicado()) {
+      setConferindo(true)
+      const r = await conferirChaveNoServidor(chave)
+      setConferindo(false)
+      if (r === 'sem-rede') {
+        setSemRede(true)
+        setAnuncio('Sem conexão: a chave é conferida pela internet. Tente de novo.')
+        return
+      }
+      confere = r === 'certa'
+    }
+    setSemRede(false)
+    const acao: Acao = { tipo: 'acesso/entrar', chave, em: agora().getTime(), confere }
     const depois = reduzirAcesso(s, acao)
     despachar(acao)
     setVazio(false)
     setEditado(false)
-    if (chaveConfere(chave)) {
+    if (confere ?? chaveConfere(chave)) {
+      // A chave vai em cada pedido à IA (o servidor publicado confere).
+      guardarChaveDeAcesso(chave)
       setAnuncio('')
       aoEntrar(depois)
       return
@@ -193,7 +216,7 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
           spellCheck={false}
           enterKeyHint="go"
         />
-        <Botao type="submit" tipo={bloqueio ? 'secundario' : 'primario'} largo disabled={bloqueio}>
+        <Botao type="submit" tipo={bloqueio ? 'secundario' : 'primario'} largo disabled={bloqueio} carregando={conferindo}>
           Entrar
         </Botao>
       </form>

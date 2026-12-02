@@ -47,7 +47,8 @@ export interface EstadoAcesso {
 
 export type AcaoAcesso =
   /** Confere a chave no instante `em` (ms). Errada: conta a tentativa e, na 5ª, bloqueia. Ignorada durante o bloqueio. */
-  | { tipo: 'acesso/entrar'; chave: string; em: number }
+  /** `confere`: o resultado de conferir a chave no servidor (app publicado); sem ele, a conferência é a local. */
+  | { tipo: 'acesso/entrar'; chave: string; em: number; confere?: boolean }
   /**
    * "Não recebi a chave" e "Pedir nova chave": simula o reenvio. Só durante o bloqueio ele libera a entrada e zera as
    * tentativas (a chave nova invalida a velha); fora dele, só registra o envio, para o reenvio não virar um jeito de
@@ -98,7 +99,7 @@ export function reduzirAcesso(s: EstadoAcesso, a: Acao): EstadoAcesso {
   switch (a.tipo) {
     case 'acesso/entrar': {
       if (bloqueado(s, a.em)) return s
-      if (chaveConfere(a.chave))
+      if (a.confere ?? chaveConfere(a.chave))
         return { ...s, sessao: s.onboardingFeito ? 'dentro' : 'onboarding', tentativas: 0, bloqueadoAte: null, chaveReenviadaEm: null }
       const tentativas = tentativasQueContam(s, a.em) + 1
       return tentativas >= MAX_TENTATIVAS

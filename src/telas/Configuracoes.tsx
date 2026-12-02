@@ -4,6 +4,7 @@ import { Abas } from '../componentes/Abas'
 import { CampoTexto } from '../componentes/Campos'
 import { comecarDoZero } from '../dados/comeco'
 import { consultarEstadoIa, iaPermitida } from '../assistente/ia/cliente'
+import { esquecerChaveDeAcesso, publicado } from '../dados/chaveDeAcesso'
 import { agendasEscolhidas, buscarAgendas, conectarGoogle, desconectarGoogle, jaSincronizou, sincronizarAgora, useGoogle, type AgendaDaConta } from '../google/cliente'
 import type { EstadoIa } from '../assistente/ia/protocolo'
 import { Aviso } from '../componentes/Aviso'
@@ -285,7 +286,21 @@ function CampoNome({ nome, aoSalvar, celular }: { nome: string; aoSalvar: (nome:
 // ---------------------------------------------------------------- Google Calendar
 
 /** A conexão com o Google Calendar: só aparece quando o servidor tem as credenciais (GOOGLE_CLIENT_ID no .env). */
+/** No app publicado, o Google Calendar ainda não existe: só a explicação, sem o botão de conectar. */
 function GrupoGoogle({ celular }: { celular: boolean }) {
+  if (publicado())
+    return (
+      <Grupo titulo="Google Calendar">
+        <p className="configuracoes__estado t-corpo texto-2">
+          <Icone nome="info" tamanho={16} />
+          Por enquanto, o Google Calendar funciona só no Nexus do computador. Aqui, a Agenda mostra os compromissos que você criar no app.
+        </p>
+      </Grupo>
+    )
+  return <GrupoGoogleConectavel celular={celular} />
+}
+
+function GrupoGoogleConectavel({ celular }: { celular: boolean }) {
   const { estado, despachar } = useLoja()
   const google = useGoogle()
   const [ocupado, setOcupado] = useState(false)
@@ -489,6 +504,8 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
     despachar({ tipo: 'ui/fecharCaptura' })
     despachar({ tipo: 'ui/fecharAssistente' })
     despachar({ tipo: 'acesso/sair' })
+    // A chave guardada (que vai nos pedidos à IA) sai junto: para voltar, entra de novo com ela.
+    esquecerChaveDeAcesso()
     ir('entrar')
   }
 

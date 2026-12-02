@@ -33,6 +33,7 @@ import { ACEITOS, aceito, lerDetalhes, LIMITE_BYTES } from './ler'
 import { aulaNoInstante, palavras, sugerirMaterias, tipoProvavel, vocabulario, type Sugestao } from './sugerir'
 import { consultarEstadoIa, iaPermitida } from '../../../assistente/ia/cliente'
 import { pedirSugestaoMaterial } from '../../../assistente/ia/materiais'
+import { cabecalhosDaApi } from '../../../dados/chaveDeAcesso'
 import { estalo, sairAntes } from '../../../componentes/movimento'
 import { useArrastarMateriais, type Alvo } from './arrastar'
 import { VisorMaterial } from './Visor'
@@ -94,7 +95,7 @@ export function AbaMateriais({ plataforma, materiaInicial }: Props) {
       // Sem texto e com um nome sem palavras ("IMG_2031.jpg"), a IA não tem o que ler.
       if (!m.trecho && !palavras(m.nome).length) continue
       setLendoIa((xs) => [...xs, m.id])
-      const r = await pedirSugestaoMaterial({ nome: m.nome, trecho: m.trecho, materias })
+      const r = await pedirSugestaoMaterial({ nome: m.nome, trecho: m.trecho, materias }, fetch, cabecalhosDaApi())
       setLendoIa((xs) => xs.filter((x) => x !== m.id))
       if (r?.materiaId) despachar({ tipo: 'estudos/editarMaterial', id: m.id, mudancas: { sugestaoIA: { materiaId: r.materiaId, ...(r.assunto ? { assunto: r.assunto } : {}) } } })
     }
