@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ancorarRelogio, novoId, usarRelogioReal } from './formato'
+import { precisaDeAcesso } from './acesso'
 import { useLoja } from './loja'
 import { CHAVE_DADOS, CHAVE_RELOGIO, doGuardado, gravar, marcaDoRelogio, pagina, paraGuardar, RELOGIO_REAL } from './persistencia'
 
@@ -29,6 +30,9 @@ export function Gravador({ ilegivel, incompletos }: { ilegivel?: boolean; incomp
     window.clearTimeout(espera.current)
     espera.current = undefined
     if (parado.current) return
+    // Fora do app (Entrar, onboarding) não grava: num aparelho novo, os dados de exemplo da tela de entrada não podem
+    // virar "os seus dados". Entrando, o que foi escolhido (vazio ou exemplo) é gravado na hora.
+    if (precisaDeAcesso(atual.current)) return
     const texto = dadosEmTexto(atual.current)
     if (texto === noNavegador.current) return
     if (gravar(atual.current)) {

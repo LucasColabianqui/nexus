@@ -84,7 +84,7 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
   const erro = bloqueio
     ? undefined
     : vazio
-      ? 'Digite a chave de acesso. Ela está no e-mail de boas-vindas do Nexus.'
+      ? 'Digite a chave de acesso. É a do seu convite para o Nexus.'
       : situacao.tipo === 'erro' && !editado
         ? mensagemDeErro(situacao.restam)
         : undefined
@@ -159,15 +159,15 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
         <h1 ref={titulo} tabIndex={-1} className={celular ? 't-titulo' : 't-display'}>
           Entrar no Nexus
         </h1>
-        <p className="t-corpo texto-2">Use a chave de acesso que enviamos para o seu e-mail. Não precisa de senha.</p>
+        <p className="t-corpo texto-2">Use a sua chave de acesso. Não precisa de senha.</p>
       </div>
 
       {bloqueio && <Aviso tom="perigo" titulo={`Entrada bloqueada por ${BLOQUEIO_MIN} min`} descricao={textoBloqueio(situacao.ate)} />}
       {reenviada && (
         <Aviso
-          tom="sucesso"
-          titulo="Chave reenviada"
-          descricao={`${emailPedido ? `Se ${emailPedido} tiver uma conta no Nexus, a chave chega` : 'A chave chega no e-mail da sua conta'} em alguns minutos. Confira também o spam.`}
+          tom="info"
+          titulo="O Nexus ainda não envia e-mails"
+          descricao={`Nesta versão nenhuma mensagem sai do app${emailPedido ? `, então nada vai chegar em ${emailPedido}` : ''}. Use a chave de acesso do seu convite: ela é sempre a mesma.`}
         />
       )}
 
@@ -176,7 +176,7 @@ export function Entrar({ ponto, aoEntrar, valorInicial = '', focarTitulo = true 
           ref={campo}
           rotulo="Chave de acesso"
           exemplo="ex.: XXXX-XXXX-XXXX"
-          ajuda="Está no e-mail de boas-vindas do Nexus."
+          ajuda="A chave do seu convite para o Nexus."
           icone="cadeado"
           plataforma={plataforma}
           valor={bloqueio ? '' : chave}

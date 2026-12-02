@@ -146,7 +146,7 @@ export function responder(e: Estado, texto: string, agora: Date, base: string = 
   if (movimentosDoPedido(c, c.e).length) return montarDia(c, { amanha: false, completo: false })
   if (/\b(obrigad[oa]|valeu)\b/.test(n)) return so(c, 'De nada! Se precisar, é só pedir.')
   if (/^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b/.test(n)) {
-    return so(c, `Oi, ${e.config.nome}! Posso montar o seu dia, planejar o de amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. O que você precisa?`)
+    return so(c, `Oi${e.config.nome ? `, ${e.config.nome}` : ''}! Posso montar o seu dia, planejar o de amanhã, registrar um gasto (“gastei 45 no mercado”) ou dizer quanto você gastou. O que você precisa?`)
   }
   return so(
     c,

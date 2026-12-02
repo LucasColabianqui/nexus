@@ -36,7 +36,10 @@ interface Props {
   passo: NumeroPasso
   aoIrPara: (passo: NumeroPasso) => void
   /** Começar (passo 4) ou Pular (passo 1): a sessão fica "dentro" e o app abre no Hoje. */
-  /** Fim do Onboarding. Do último passo vem a escolha do passo 1 (nome e como começar); do "Pular", nada muda. */
+  /**
+   * Fim do Onboarding, com a escolha do passo 1 (nome e como começar). O "Pular" também leva a escolha que está na tela:
+   * num aparelho novo, pular não pode cair nos dados de exemplo (o padrão no uso normal é começar vazio).
+   */
   aoConcluir: (escolha?: EscolhaDoComeco) => void
   /** O foco vai para o título de cada passo. A vitrine desliga. */
   focarTitulo?: boolean
@@ -120,7 +123,7 @@ export function Onboarding({ ponto, passo, aoIrPara, aoConcluir, focarTitulo = t
       </>
     )
     voltar = (
-      <Botao tipo="texto" onClick={() => aoConcluir()}>
+      <Botao tipo="texto" onClick={() => aoConcluir({ comeco, nome })}>
         Pular
       </Botao>
     )

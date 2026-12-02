@@ -21,6 +21,7 @@ import {
   instanteDoArquivo,
   pagina,
   paraGuardar,
+  pedirExemploNaProximaCarga,
   persistenciaAtiva,
   porDeLado,
   prepararPersistencia,
@@ -609,5 +610,55 @@ describe('no app inteiro', () => {
     await user.click(screen.getByRole('button', { name: 'Recarregar' }))
     expect(recarregar).toHaveBeenCalledTimes(1)
     expect(localStorage.getItem(CHAVE_DADOS)).toBe(texto)
+  })
+})
+
+describe('aparelho novo (nada guardado)', () => {
+  it('começa em Entrar, não grava os dados de exemplo e, escolhendo começar vazio, grava a conta vazia', async () => {
+    sessionStorage.clear()
+    const p = prepararPersistencia(REAL)
+    expect(p.inicial).toBeUndefined()
+    const user = userEvent.setup()
+    render(<App persistencia={p} />)
+    expect(screen.getByRole('heading', { name: 'Entrar no Nexus' })).toBeTruthy()
+    // Fora do app nada é gravado: a Bia não vira "os seus dados".
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(localStorage.getItem(CHAVE_DADOS)).toBeNull()
+
+    await user.type(screen.getByLabelText('Chave de acesso'), '7KQ2-9FJD-P4LA{Enter}')
+    expect(await screen.findByText('Passo 1 de 4 · Perfil')).toBeTruthy()
+    expect(screen.getByRole('radio', { name: /Começar vazio/ })).toHaveProperty('checked', true)
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(localStorage.getItem(CHAVE_DADOS)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Pular' }))
+    // Dentro: a conta vazia é gravada, sem as tarefas da Bia.
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    const salvo = guardado()
+    expect(salvo.dados.tarefas.itens).toEqual([])
+    expect(JSON.stringify(salvo.dados)).not.toContain('Revisar lista 3 de Cálculo II')
+    // Sem nome digitado: a conta fica sem nome, e o Hoje cumprimenta sem o "Bia" do exemplo.
+    expect(salvo.dados.config.nome).toBe('')
+    expect(screen.getByText(/^Boa (tarde|noite|dia)( ·|$)/)).toBeTruthy()
+    expect(document.body.textContent).not.toContain('Bia')
+  })
+
+  it('depois de "Voltar aos dados de exemplo", a carga sem nada guardado abre no exemplo, dentro; o pedido sai ao gravar', async () => {
+    sessionStorage.clear()
+    pedirExemploNaProximaCarga()
+    render(<App persistencia={prepararPersistencia(REAL)} />)
+    expect(screen.queryByRole('heading', { name: 'Entrar no Nexus' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy()
+    await act(() => new Promise((r) => setTimeout(r, 600)))
+    expect(guardado().dados.tarefas.itens.length).toBeGreaterThan(0)
+    expect(localStorage.getItem('nexus.comeco')).toBeNull()
+  })
+
+  it('quem já tem dados guardados abre dentro, como sempre', () => {
+    sessionStorage.clear()
+    localStorage.setItem(CHAVE_DADOS, JSON.stringify(ida(estadoInicial('cheio'))))
+    render(<App persistencia={prepararPersistencia(REAL)} />)
+    expect(screen.queryByRole('heading', { name: 'Entrar no Nexus' })).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeTruthy()
   })
 })

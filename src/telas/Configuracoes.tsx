@@ -16,7 +16,7 @@ import { plataformaDe, type Plataforma } from '../componentes/plataforma'
 import { Sobreposicao } from '../componentes/Sobreposicao'
 import { agora, ancorarRelogio, dataCurta, horaMin, isoData, novoId } from '../dados/formato'
 import { estadoInicial, useLoja, type Estado } from '../dados/loja'
-import { adiantarRelogioAte, apagarGuardado, conferirGuardado, instanteDoArquivo, pagina, persistenciaAtiva, suspenderGravacao } from '../dados/persistencia'
+import { adiantarRelogioAte, apagarGuardado, conferirGuardado, instanteDoArquivo, pagina, pedirExemploNaProximaCarga, persistenciaAtiva, suspenderGravacao } from '../dados/persistencia'
 import { usePonto } from '../ponto'
 import { useRota } from '../rotas'
 import {
@@ -55,13 +55,15 @@ export function Configuracoes(props: Props) {
   const { estado } = useLoja()
   const rotaAba = abaDaRota(caminho)
   const nome = estado.config.nome
+  /** "conta de Ana", ou "sua conta" quem não deu nome. */
+  const conta = nome ? `conta de ${nome}` : 'sua conta'
   const ia = useEstadoIa()
   const painel = (aba: IdAba) =>
     aba === 'modulos' ? <AbaModulos comFolio={plataforma !== 'celular'} /> : aba === 'assistente' ? <AbaAssistente /> : aba === 'tema' ? <AbaTema {...props} /> : <AbaDados plataforma={plataforma} />
 
   if (plataforma === 'celular') {
     if (!rotaAba) return <RaizCelular nome={nome} tema={props.tema} iaAtiva={!!ia?.ativa} aoAbrir={(aba) => ir(`configuracoes/${aba}`)} aoVoltar={() => ir('mais')} />
-    const folio = rotaAba === 'modulos' ? lerModulos(estado.config).folio : rotaAba === 'dados' ? `conta de ${nome}` : undefined
+    const folio = rotaAba === 'modulos' ? lerModulos(estado.config).folio : rotaAba === 'dados' ? conta : undefined
     return (
       <div className="configuracoes configuracoes--celular">
         <CabecalhoPagina titulo={rotuloDaAba(rotaAba)} folio={folio} plataforma="celular" aoVoltar={() => ir('configuracoes')} rotuloVoltar="Voltar para Configurações" />
@@ -71,7 +73,7 @@ export function Configuracoes(props: Props) {
   }
 
   const aba = rotaAba ?? 'modulos'
-  const folio = ia?.ativa ? `conta de ${nome} · dados salvos neste navegador; ${AVISO_GROQ}` : `conta de ${nome} · dados só neste navegador`
+  const folio = ia?.ativa ? `${conta} · dados salvos neste navegador; ${AVISO_GROQ}` : `${conta} · dados só neste navegador`
   return (
     <div className="configuracoes">
       <CabecalhoPagina titulo="Configurações" folio={folio} plataforma={plataforma} />
@@ -94,7 +96,7 @@ function RaizCelular({ nome, tema, iaAtiva, aoAbrir, aoVoltar }: { nome: string;
   const icone: Record<IdAba, string> = { modulos: 'grade', assistente: 'assistente', tema: tema === 'dark' ? 'lua' : 'sol', dados: 'pasta' }
   return (
     <div className="configuracoes configuracoes--celular">
-      <CabecalhoPagina titulo="Configurações" folio={`conta de ${nome}`} plataforma="celular" aoVoltar={aoVoltar} rotuloVoltar="Voltar para Mais" />
+      <CabecalhoPagina titulo="Configurações" folio={nome ? `conta de ${nome}` : 'sua conta'} plataforma="celular" aoVoltar={aoVoltar} rotuloVoltar="Voltar para Mais" />
       <nav aria-label="Seções de Configurações">
         <ul className="configuracoes__lista">
           {ABAS_CONFIG.map((a) => (
@@ -397,7 +399,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
     const nome = nomeNovo.trim() || estado.config.nome
     setZerando(false)
     comecarDoZero(estado, nome, despachar)
-    despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: 'sucesso', mensagem: `Pronto, ${nome}: o Nexus começou do zero, com o relógio de hoje.` } })
+    despachar({ tipo: 'ui/toast', toast: { id: novoId('toast'), tom: 'sucesso', mensagem: `Pronto${nome ? `, ${nome}` : ''}: o Nexus começou do zero, com o relógio de hoje.` } })
   }
   const seletor = useRef<HTMLInputElement>(null)
   const guardando = persistenciaAtiva()
@@ -471,6 +473,7 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       suspenderGravacao()
       marcarParaApagar((estado.estudos.materiais ?? []).map((m) => m.id))
       apagarGuardado()
+      pedirExemploNaProximaCarga()
       pagina.recarregar()
       return
     }
@@ -592,7 +595,9 @@ function AbaDados({ plataforma }: { plataforma: Plataforma }) {
       </Grupo>
       <GrupoGoogle celular={celular} />
       <Grupo titulo="Conta">
-        <p className="t-corpo texto-2">Você entrou como {estado.config.nome}, com a chave de acesso do e-mail de boas-vindas.</p>
+        <p className="t-corpo texto-2">
+          {estado.config.nome ? `Você entrou como ${estado.config.nome}, com` : 'Você entrou com'} a sua chave de acesso.
+        </p>
         <CampoNome celular={celular} nome={estado.config.nome} aoSalvar={(nome) => despachar({ tipo: 'config/nome', nome })} />
         <div>
           <Botao icone="sair" onClick={() => setConfirmarSair(true)} largo={celular}>

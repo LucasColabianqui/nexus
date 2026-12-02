@@ -30,7 +30,7 @@ export function Hoje({ ponto }: { ponto: Ponto }) {
   const celular = ponto === 'celular'
   const { hoje, doDia, agora: tAgora, pendentes, feitas, planejadoMin, faltaMin } = lerHoje(estado, agora)
   const hora = Number(horaMin(agora).slice(0, 2))
-  const saudacao = `${hora < 12 ? SAUDACAO.manha : hora < 18 ? SAUDACAO.tarde : SAUDACAO.noite}, ${estado.config.nome}`
+  const saudacao = `${hora < 12 ? SAUDACAO.manha : hora < 18 ? SAUDACAO.tarde : SAUDACAO.noite}${estado.config.nome ? `, ${estado.config.nome}` : ''}`
 
   if (estado.demo === 'carregando') {
     return (

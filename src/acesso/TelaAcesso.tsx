@@ -63,7 +63,8 @@ export function TelaAcesso({ ponto }: { ponto: Ponto }) {
             guardarAcesso(reduzirAcesso(estado.acesso, acao))
             despachar(acao)
             // A escolha do passo 1: o app vazio com o nome da pessoa, ou os dados de exemplo (só o nome muda).
-            if (escolha?.comeco === 'vazio') comecarDoZero(estado, escolha.nome.trim() || estado.config.nome, despachar)
+            // Sem nome digitado, a conta nova fica sem nome (nunca com o "Bia" dos dados de exemplo).
+            if (escolha?.comeco === 'vazio') comecarDoZero(estado, escolha.nome.trim() || (estado.config.nome === 'Bia' ? '' : estado.config.nome), despachar)
             else if (escolha?.nome.trim()) despachar({ tipo: 'config/nome', nome: escolha.nome })
             trocarRota('hoje')
           }}

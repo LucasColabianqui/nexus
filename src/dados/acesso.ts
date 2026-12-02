@@ -260,6 +260,24 @@ export function acessoDeExemplo(_demo: Demo): EstadoAcesso {
   }
 }
 
+/**
+ * Um aparelho que nunca usou o Nexus (nada guardado): começa em Entrar e depois no onboarding, onde o padrão é
+ * começar vazio. Se esta aba já estava no meio desse caminho (recarregou no passo 2), continua de onde parou.
+ */
+export function acessoDeContaNova(): EstadoAcesso {
+  return (
+    lerAcessoGuardado() ?? {
+      sessao: 'fora',
+      onboardingFeito: false,
+      tentativas: 0,
+      bloqueadoAte: null,
+      chaveReenviadaEm: null,
+      perfil: null,
+      agenda: 'pendente',
+    }
+  )
+}
+
 /** Fora da moldura: o App mostra a tela de Acesso (Entrar ou Onboarding) no lugar do app. */
 export function precisaDeAcesso(e: Estado): boolean {
   return e.acesso.sessao !== 'dentro'

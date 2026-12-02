@@ -591,7 +591,33 @@ export function gravar(e: Estado, real = Date.now()): boolean {
   if (!s) return false
   try {
     s.setItem(CHAVE_DADOS, JSON.stringify(paraGuardar(e, real)))
+    // Os dados estão guardados: o pedido de "voltar ao exemplo" já foi atendido.
+    s.removeItem(CHAVE_COMECO)
     return true
+  } catch {
+    return false
+  }
+}
+
+const CHAVE_COMECO = 'nexus.comeco'
+
+/**
+ * "Voltar aos dados de exemplo" (Configurações e o socorro): apaga e recarrega, e a próxima carga, sem nada guardado,
+ * abre no exemplo, já dentro, e não na tela de entrada de um aparelho novo. O pedido fica guardado (as outras abas,
+ * que recarregam junto, também atendem) e sai na primeira gravação.
+ */
+export function pedirExemploNaProximaCarga() {
+  try {
+    armazenamento()?.setItem(CHAVE_COMECO, 'exemplo')
+  } catch {
+    // Sem armazenamento: a próxima carga é a de um aparelho novo.
+  }
+}
+
+/** A carga anterior pediu para voltar aos dados de exemplo? */
+export function pediuExemplo(): boolean {
+  try {
+    return armazenamento()?.getItem(CHAVE_COMECO) === 'exemplo'
   } catch {
     return false
   }

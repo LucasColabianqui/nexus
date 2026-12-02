@@ -4,15 +4,15 @@ import { useAparencia } from './aparencia'
 import { TelaAssistente } from './assistente/TelaAssistente'
 import { Botao } from './componentes/Botao'
 import { EstadoVazio } from './componentes/Estados'
-import { precisaDeAcesso } from './dados/acesso'
+import { acessoDeContaNova, precisaDeAcesso } from './dados/acesso'
 import { agora, isoData } from './dados/formato'
 import { Gravador } from './dados/Gravador'
 import { SincronizadorGoogle } from './google/cliente'
-import { ProvedorLoja, useLoja } from './dados/loja'
+import { estadoInicial, ProvedorLoja, useLoja, type Estado } from './dados/loja'
 import { rotuloDe } from './dados/modulos'
 import { moduloLigado } from './dados/pequenas'
 import { DIAS_NA_LIXEIRA } from './dados/tarefas'
-import { guardadoAgora, guardadoComoEsta, pagina, persistenciaAtiva, porDeLado, type Persistencia } from './dados/persistencia'
+import { guardadoAgora, guardadoComoEsta, pagina, pediuExemplo, pedirExemploNaProximaCarga, persistenciaAtiva, porDeLado, type Persistencia } from './dados/persistencia'
 import type { Demo } from './dados/tipos'
 import { usePonto } from './ponto'
 import { useRota } from './rotas'
@@ -53,6 +53,17 @@ function demoDaUrl(): Demo {
 }
 
 /**
+ * Aparelho novo (nada guardado neste navegador): em vez de abrir "dentro" com os dados de exemplo, começa em Entrar e
+ * segue para o onboarding, onde a pessoa escolhe começar vazio (o padrão) ou com o exemplo. Até lá nada é gravado.
+ */
+function contaNova(): Estado {
+  const e = estadoInicial('cheio')
+  // "Voltar aos dados de exemplo" acabou de apagar tudo: volta ao exemplo, já dentro, como o botão promete.
+  if (pediuExemplo()) return e
+  return { ...e, acesso: acessoDeContaNova() }
+}
+
+/**
  * `persistencia` vem do main.tsx: com ela ativa, a loja começa do que está guardado neste navegador e o Gravador
  * grava cada mudança. Sem ela (testes, ?estado= e ?acesso=), tudo fica só na memória, como antes.
  */
@@ -61,7 +72,7 @@ export function App({ persistencia }: { persistencia?: Persistencia }) {
     <Socorro ativa={persistencia?.ativa}>
       {/* Com a persistência ativa, a loja começa do guardado mais novo: se o app for montado de novo (o Vite, ao editar
           o código), não volta ao que foi lido ao abrir a página. */}
-      <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.ativa ? () => guardadoAgora() ?? persistencia.inicial : persistencia?.inicial}>
+      <ProvedorLoja demo={demoDaUrl()} inicial={persistencia?.ativa ? () => guardadoAgora() ?? persistencia.inicial ?? (persistencia.ilegivel ? undefined : contaNova()) : persistencia?.inicial}>
         {persistencia?.ativa && <Gravador ilegivel={persistencia.ilegivel} incompletos={persistencia.incompletos} />}
         {persistencia?.ativa && <SincronizadorGoogle />}
         <Rotas />
@@ -107,6 +118,7 @@ function TelaDeSocorro({ ativa }: { ativa: boolean }) {
             tipo="primario"
             onClick={() => {
               porDeLado()
+              pedirExemploNaProximaCarga()
               pagina.recarregar()
             }}
           >

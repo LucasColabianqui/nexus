@@ -75,7 +75,8 @@ export function estadoNovo(atual: Estado, nome: string, hoje: string): Estado {
     habitos: { itens: [] },
     notas: { itens: [] },
     jogador: { ...vazio.jogador, chegouEm: hoje },
-    config: reduzirConfig(atual.config, { tipo: 'config/nome', nome }),
+    // Sem nome (pulou o onboarding sem preencher): a conta fica sem nome, em vez de herdar o dos dados de exemplo.
+    config: nome.trim() ? reduzirConfig(atual.config, { tipo: 'config/nome', nome }) : { ...atual.config, nome: '' },
     acesso: atual.acesso,
     ui: atual.ui,
   }

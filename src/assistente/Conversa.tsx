@@ -84,7 +84,7 @@ function BoasVindas({ focarCampo }: { focarCampo: () => void }) {
   return (
     <MensagemAssistente icone="assistente">
       <p className="t-corpo">
-        Oi, {estado.config.nome}. Eu leio sua agenda e suas tarefas e proponho mudanças; nada muda nos seus dados antes de você confirmar.
+        Oi{estado.config.nome ? `, ${estado.config.nome}` : ''}. Eu leio sua agenda e suas tarefas e proponho mudanças; nada muda nos seus dados antes de você confirmar.
       </p>
       <div className="mensagem__sugestoes">
         {SUGESTOES.map((s) => (
