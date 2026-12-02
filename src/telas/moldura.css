@@ -11,6 +11,15 @@
 .moldura--celular .moldura__conteudo {
   padding: var(--espaco-16) var(--espaco-16) calc(64px + var(--espaco-32) + env(safe-area-inset-bottom));
 }
+/*
+ * Instalado como app (tela cheia, sem a barra do navegador): o conteúdo não encosta na barra de status. Mais respiro
+ * em cima e a área segura do topo (no iPhone, a barra de status fica por cima da página).
+ */
+@media (display-mode: standalone) {
+  .moldura--celular .moldura__conteudo {
+    padding-top: calc(var(--espaco-32) + env(safe-area-inset-top));
+  }
+}
 
 /* Com o trilho aberto por cima, a reserva de 64 px segura o conteúdo no lugar e o véu escurece o resto. */
 .moldura__reserva {
