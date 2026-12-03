@@ -74,6 +74,13 @@
 .para-hoje--celular {
   padding-left: var(--espaco-12);
 }
+/* Só a lista recua: o título da seção fica alinhado com o da Agenda. */
+.para-hoje > .secao {
+  margin-left: calc(-1 * var(--espaco-16));
+}
+.para-hoje--celular > .secao {
+  margin-left: calc(-1 * var(--espaco-12));
+}
 .para-hoje__ordem {
   padding: 0 0 var(--espaco-8) calc(var(--tamanho-calha) + var(--espaco-8));
 }

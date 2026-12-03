@@ -180,6 +180,25 @@ describe('celular e estados', () => {
     expect(screen.queryByRole('region', { name: 'Em andamento' })).toBeNull()
   })
 
+  it('no celular, deslizar para o lado troca a etapa; a rolagem vertical não', () => {
+    abrir('#/tarefas', { ponto: 'celular' })
+    const deslizar = (dx: number, dy = 0) => {
+      const painel = document.querySelector('.kanban__painel-celular')!
+      fireEvent.touchStart(painel, { touches: [{ clientX: 200, clientY: 300 }] })
+      fireEvent.touchEnd(painel, { changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
+    }
+    const etapa = () => screen.getAllByRole('region').map((r) => r.getAttribute('data-etapa'))
+    deslizar(-120)
+    expect(etapa()).toEqual(['concluida'])
+    deslizar(-120) // já na última: fica
+    expect(etapa()).toEqual(['concluida'])
+    deslizar(120)
+    deslizar(120)
+    expect(etapa()).toEqual(['pendente'])
+    deslizar(-80, 200) // rolando a lista: não troca
+    expect(etapa()).toEqual(['pendente'])
+  })
+
   it('?estado=vazio mostra Sem tarefas, com Capturar tarefa', () => {
     abrir('#/tarefas', { demo: 'vazio' })
     expect(screen.getByRole('heading', { name: 'Nenhuma tarefa aberta' })).toBeTruthy()

@@ -931,3 +931,32 @@ input:focus-visible + .tarefas-passo__caixa {
 .vistas-salvas__linha > .botao-icone {
   margin-top: 24px;
 }
+
+/* Celular: a etapa nova entra deslizando do lado de onde veio (deslize do dedo ou toque no Segmentado). */
+.kanban__painel-celular {
+  touch-action: pan-y;
+}
+.kanban__painel-celular--direita {
+  animation: kanban-entra-direita 200ms var(--curva-saida, ease-out);
+}
+.kanban__painel-celular--esquerda {
+  animation: kanban-entra-esquerda 200ms var(--curva-saida, ease-out);
+}
+@keyframes kanban-entra-direita {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes kanban-entra-esquerda {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kanban__painel-celular--direita,
+  .kanban__painel-celular--esquerda {
+    animation: none;
+  }
+}

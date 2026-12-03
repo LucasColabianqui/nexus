@@ -289,6 +289,15 @@ interface Voo {
  *  - Celular: uma etapa por vez, escolhida no Segmentado; mover é pelo menu.
  */
 export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTrocarEtapaCelular, aoMover, aoRemover, aoCriar, visivel }: PropsKanban) {
+  // Deslizar o dedo para o lado troca a etapa no celular (como tocar no Segmentado).
+  const toque = useRef<{ x: number; y: number } | null>(null)
+  // De que lado a etapa nova entra: vale para o deslize e para o toque no Segmentado.
+  const etapaAntes = useRef(etapaCelular)
+  const ordem = (e: typeof etapaCelular) => ETAPAS.indexOf(e)
+  const entraDa = ordem(etapaCelular) > ordem(etapaAntes.current) ? 'direita' : ordem(etapaCelular) < ordem(etapaAntes.current) ? 'esquerda' : null
+  useEffect(() => {
+    etapaAntes.current = etapaCelular
+  }, [etapaCelular])
   const colunas = porEtapa(tarefas)
   const base = useId()
   const quadro = useRef<HTMLDivElement>(null)
@@ -606,7 +615,31 @@ export function Kanban({ tarefas, hoje, celular, comFiltros, etapaCelular, aoTro
             valor={etapaCelular}
             aoMudar={aoTrocarEtapaCelular}
           />
-          <div role="tabpanel" id={idColunaCelular} aria-label={NOME_ETAPA[etapaCelular]}>
+          <div
+            role="tabpanel"
+            id={idColunaCelular}
+            aria-label={NOME_ETAPA[etapaCelular]}
+            // A etapa nova entra deslizando do lado de onde veio.
+            key={etapaCelular}
+            className={`kanban__painel-celular${entraDa ? ` kanban__painel-celular--${entraDa}` : ''}`}
+            onTouchStart={(ev) => {
+              const t = ev.touches[0]
+              toque.current = ev.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
+            }}
+            onTouchEnd={(ev) => {
+              const ini = toque.current
+              toque.current = null
+              if (!ini) return
+              const t = ev.changedTouches[0]
+              const dx = t.clientX - ini.x
+              const dy = t.clientY - ini.y
+              // Só um gesto claramente de lado (não a rolagem da lista) troca a etapa.
+              if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+              const i = ETAPAS.indexOf(etapaCelular) + (dx < 0 ? 1 : -1)
+              if (i < 0 || i >= ETAPAS.length) return
+              aoTrocarEtapaCelular(ETAPAS[i])
+            }}
+          >
             {coluna(etapaCelular)}
           </div>
         </>
