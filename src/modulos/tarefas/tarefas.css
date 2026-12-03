@@ -936,6 +936,12 @@ input:focus-visible + .tarefas-passo__caixa {
 .kanban__painel-celular {
   touch-action: pan-y;
 }
+/* Entrando de lado, a etapa passaria da borda e a página balançaria (fica mais larga por um instante): corta só na
+   lateral, com folga para o anel de foco dos cartões. */
+.kanban:has(> .kanban__painel-celular) {
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+}
 .kanban__painel-celular--direita {
   animation: kanban-entra-direita 200ms var(--curva-saida, ease-out);
 }
