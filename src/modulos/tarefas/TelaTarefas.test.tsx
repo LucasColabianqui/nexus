@@ -183,7 +183,8 @@ describe('celular e estados', () => {
   it('no celular, deslizar para o lado troca a etapa; a rolagem vertical não', () => {
     abrir('#/tarefas', { ponto: 'celular' })
     const deslizar = (dx: number, dy = 0) => {
-      const painel = document.querySelector('.kanban__painel-celular')!
+      // Vale em qualquer lugar da tela (aqui, no título da página), não só na lista.
+      const painel = document.body
       fireEvent.touchStart(painel, { touches: [{ clientX: 200, clientY: 300 }] })
       fireEvent.touchEnd(painel, { changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
     }
