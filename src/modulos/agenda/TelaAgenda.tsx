@@ -55,7 +55,9 @@ export const DEMOROU_MS = 10_000
  * vem desligado; ligando, ele sugere 1 h depois).
  */
 function novoEventoEm(dia: string, hoje: string, agoraMin: number): ValoresEvento {
-  const ini = dia === hoje ? Math.min(20 * 60, Math.max(8 * 60, Math.ceil((agoraMin + 1) / 60) * 60)) : 9 * 60
+  // Hoje: a próxima hora cheia (mínimo 08:00); depois das 23h, os próximos 5 min (nunca no passado).
+  const cheia = Math.max(8 * 60, Math.ceil((agoraMin + 1) / 60) * 60)
+  const ini = dia !== hoje ? 9 * 60 : cheia <= 23 * 60 ? cheia : Math.min(Math.ceil((agoraMin + 1) / 5) * 5, 23 * 60 + 55)
   return { titulo: '', data: dia, inicio: paraHhmm(ini), fim: paraHhmm(ini + 60), comFim: false, local: '' }
 }
 
@@ -215,7 +217,14 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
           largura={celular ? undefined : 480}
           aoFechar={() => setFormulario(null)}
         >
-          <FormEvento inicial={formulario.valores} modo={formulario.modo} plataforma={plataforma} aoSalvar={salvar} aoCancelar={() => setFormulario(null)} />
+          <FormEvento
+            inicial={formulario.valores}
+            modo={formulario.modo}
+            plataforma={plataforma}
+            aoSalvar={salvar}
+            aoCancelar={() => setFormulario(null)}
+            agora={formulario.modo === 'criar' ? { data: hoje, hora: paraHhmm(agoraMin) } : undefined}
+          />
         </Sobreposicao>
       )}
       {aberto && (

@@ -64,6 +64,11 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* Hora que já passou: aparece, mas apagada e sem escolha. */
+.roleta__item--passou {
+  opacity: 0.35;
+  cursor: default;
+}
 .roleta__item--atual {
   color: var(--texto-1);
   font-weight: 600;

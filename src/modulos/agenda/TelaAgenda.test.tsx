@@ -200,20 +200,31 @@ describe('Novo evento', () => {
     expect(within(d).getByText('O fim precisa ser depois do início.')).toBeTruthy()
     expect(atual.agenda.eventos).toHaveLength(antes)
 
+    // Não dá para criar no passado: nem um dia antes, nem uma hora de hoje que já passou.
+    expect((within(d).getByLabelText('Dia') as HTMLInputElement).min).toBe('2026-11-17')
+    fireEvent.change(within(d).getByLabelText('Dia'), { target: { value: '2026-11-16' } })
     fireEvent.change(within(d).getByLabelText('Início'), { target: { value: '10:00' } })
     fireEvent.change(within(d).getByLabelText('Fim'), { target: { value: '10:15' } })
+    await user.click(within(d).getByRole('button', { name: 'Criar evento' }))
+    expect(within(d).getByText('Esse dia já passou. Escolha hoje ou um dia depois.')).toBeTruthy()
+    fireEvent.change(within(d).getByLabelText('Dia'), { target: { value: '2026-11-17' } })
+    expect(within(d).getByText(/^Essa hora já passou \(agora são \d{2}:\d{2}\)\.$/)).toBeTruthy()
+    expect(atual.agenda.eventos).toHaveLength(antes)
+
+    fireEvent.change(within(d).getByLabelText('Início'), { target: { value: '16:00' } })
+    fireEvent.change(within(d).getByLabelText('Fim'), { target: { value: '16:15' } })
     fireEvent.change(within(d).getByLabelText('Onde (opcional)'), { target: { value: 'Clínica Boa Vista' } })
     await user.click(within(d).getByRole('button', { name: 'Criar evento' }))
 
     const criado = atual.agenda.eventos.at(-1)!
-    expect(criado).toMatchObject({ titulo: 'Dentista', data: '2026-11-17', inicio: '10:00', fim: '10:15', origem: 'nexus', local: 'Clínica Boa Vista', versao: 1 })
+    expect(criado).toMatchObject({ titulo: 'Dentista', data: '2026-11-17', inicio: '16:00', fim: '16:15', origem: 'nexus', local: 'Clínica Boa Vista', versao: 1 })
     expect(screen.queryByRole('dialog')).toBeNull()
     // 15 min: o desenho tem 22 px (o título cabe dentro), o alvo tem 44.
-    const bloco = screen.getByRole('button', { name: 'Dentista, 10:00 a 10:15, Clínica Boa Vista, evento do Nexus' })
+    const bloco = screen.getByRole('button', { name: 'Dentista, 16:00 a 16:15, Clínica Boa Vista, evento do Nexus' })
     expect(bloco.closest('li')!.style.height).toBe('44px')
     expect((bloco.querySelector('.bloco__desenho') as HTMLElement).style.height).toBe('22px')
 
-    expect(screen.getByText('“Dentista” entrou na agenda: Terça, 17/11, 10:00.')).toBeTruthy()
+    expect(screen.getByText('“Dentista” entrou na agenda: Terça, 17/11, 16:00.')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(atual.agenda.eventos.some((e) => e.id === criado.id)).toBe(false)
   })

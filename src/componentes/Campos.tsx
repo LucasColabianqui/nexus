@@ -161,13 +161,15 @@ interface PropsCampoHora extends PropsComuns {
   passoMin?: number
   /** De onde a roleta começa quando o campo está vazio. */
   padrao?: string
+  /** 'HH:MM' mais cedo que se pode escolher (ex.: agora, num evento de hoje). */
+  minimo?: string
 }
 
 /**
  * Hora ('HH:MM'). No celular, um botão com a hora que abre o seletor do Nexus (duas roletas, hora e minuto), no lugar
  * do relógio do sistema; no computador, o campo nativo, que aceita digitar.
  */
-export function CampoHora({ rotulo, ajuda, erro, desabilitado, plataforma, className, valor, aoMudar, name, id, passoMin = 5, padrao = '09:00' }: PropsCampoHora) {
+export function CampoHora({ rotulo, ajuda, erro, desabilitado, plataforma, className, valor, aoMudar, name, id, passoMin = 5, padrao = '09:00', minimo }: PropsCampoHora) {
   const gerado = useId()
   const idCampo = id ?? gerado
   const [aberto, setAberto] = useState(false)
@@ -186,6 +188,7 @@ export function CampoHora({ rotulo, ajuda, erro, desabilitado, plataforma, class
         valor={valor}
         aoMudar={aoMudar}
         step={passoMin * 60}
+        min={minimo}
       />
     )
   return (
@@ -209,6 +212,7 @@ export function CampoHora({ rotulo, ajuda, erro, desabilitado, plataforma, class
           rotulo={rotulo}
           valor={valor || padrao}
           passoMin={passoMin}
+          minimo={minimo}
           aoEscolher={(v) => {
             aoMudar(v)
             setAberto(false)
