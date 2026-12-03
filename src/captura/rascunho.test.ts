@@ -72,6 +72,15 @@ describe('rascunho da captura', () => {
     expect(t.tipo === 'tarefas/criar' && t.tarefa).toMatchObject({ prazo: '2026-11-17', paraHoje: true, criadaPor: 'captura', area: 'Pessoal' })
   })
 
+  it('evento sem fim dito fica só com o início; com intervalo, guarda o fim', () => {
+    const e = estadoInicial('cheio')
+    const so = confirmarRascunho(novoRascunho('reunião às 16h', 'texto', AG, e), CTX).acao
+    expect(so.tipo === 'agenda/criar' && so.evento).toMatchObject({ inicio: '16:00', fim: '16:30', semFim: true })
+    const com = confirmarRascunho(novoRascunho('aula das 10 às 12 na quinta', 'texto', AG, e), CTX).acao
+    expect(com.tipo === 'agenda/criar' && com.evento).toMatchObject({ inicio: '10:00', fim: '12:00' })
+    expect(com.tipo === 'agenda/criar' && com.evento.semFim).toBeUndefined()
+  })
+
   it('trocar o tipo na edição mantém o que a pessoa editou', () => {
     const e = estadoInicial('cheio')
     const r = editar(novoRascunho('gastei 45 no mercado', 'texto', AG, e), { titulo: 'Feira do bairro', data: '2026-11-16' })

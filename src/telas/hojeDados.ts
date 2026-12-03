@@ -70,7 +70,7 @@ export function agendaDoDia(e: Estado, agora: Date): ItemAgenda[] {
         id: ev.id,
         hora: ev.inicio,
         titulo: ev.titulo,
-        descricao: `${ev.local ?? (ev.origem === 'google' ? 'Google Calendar' : 'Nexus')} · ${duracao(min)}`,
+        descricao: ev.semFim ? (ev.local ?? (ev.origem === 'google' ? 'Google Calendar' : 'Nexus')) : `${ev.local ?? (ev.origem === 'google' ? 'Google Calendar' : 'Nexus')} · ${duracao(min)}`,
         icone: 'calendario' as const,
         comecou: instante(ev.data, ev.inicio) <= ms,
       }

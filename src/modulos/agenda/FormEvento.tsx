@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Botao } from '../../componentes/Botao'
-import { CampoTexto } from '../../componentes/Campos'
+import { CampoHora, CampoTexto } from '../../componentes/Campos'
+import { Toggle } from '../../componentes/Escolha'
 import { Icone } from '../../componentes/Icone'
 import type { Plataforma } from '../../componentes/plataforma'
-import { paraMinutos } from '../../dados/formato'
+import { paraHhmm, paraMinutos } from '../../dados/formato'
 import { dataValida } from './agendaDados'
 
 export interface ValoresEvento {
@@ -11,6 +12,8 @@ export interface ValoresEvento {
   data: string
   inicio: string
   fim: string
+  /** Com hora do fim? Desligado (o padrão do evento novo): o evento fica só com a hora de início. */
+  comFim: boolean
   local: string
 }
 
@@ -24,8 +27,10 @@ export function validarEvento(v: ValoresEvento): Erros {
   if (!v.titulo.trim()) erros.titulo = 'Escreva o nome do evento.'
   if (!dataValida(v.data)) erros.data = 'Escolha o dia do evento.'
   if (!HORA.test(v.inicio)) erros.inicio = 'Escolha a hora de início.'
-  if (!HORA.test(v.fim)) erros.fim = 'Escolha a hora do fim.'
-  else if (HORA.test(v.inicio) && paraMinutos(v.fim) <= paraMinutos(v.inicio)) erros.fim = 'O fim precisa ser depois do início.'
+  if (v.comFim) {
+    if (!HORA.test(v.fim)) erros.fim = 'Escolha a hora do fim.'
+    else if (HORA.test(v.inicio) && paraMinutos(v.fim) <= paraMinutos(v.inicio)) erros.fim = 'O fim precisa ser depois do início.'
+  }
   return erros
 }
 
@@ -50,7 +55,13 @@ export function FormEvento({ inicial, modo, plataforma, aoSalvar, aoCancelar, va
   const [v, setV] = useState(inicial)
   const [tentou, setTentou] = useState(validarAoAbrir)
   const erros = tentou ? validarEvento(v) : {}
-  const mudar = (campo: keyof ValoresEvento) => (valor: string) => setV((x) => ({ ...x, [campo]: valor }))
+  const mudar = (campo: 'titulo' | 'data' | 'inicio' | 'fim' | 'local') => (valor: string) => setV((x) => ({ ...x, [campo]: valor }))
+  // Ligando o fim: se ele não estiver depois do início, sugere 1 h depois.
+  const alternarFim = (comFim: boolean) =>
+    setV((x) => {
+      if (!comFim || !HORA.test(x.inicio) || (HORA.test(x.fim) && paraMinutos(x.fim) > paraMinutos(x.inicio))) return { ...x, comFim }
+      return { ...x, comFim, fim: paraHhmm(Math.min(paraMinutos(x.inicio) + 60, 23 * 60 + 55)) }
+    })
   const celular = plataforma === 'celular'
 
   const enviar = (ev: FormEvent<HTMLFormElement>) => {
@@ -73,10 +84,11 @@ export function FormEvento({ inicial, modo, plataforma, aoSalvar, aoCancelar, va
       </p>
       <CampoTexto name="titulo" rotulo="Nome do evento" exemplo="Ex.: Dentista" valor={v.titulo} aoMudar={mudar('titulo')} erro={erros.titulo} plataforma={plataforma} autoFocus={focoInicial} />
       <CampoTexto name="data" tipo="date" rotulo="Dia" valor={v.data} aoMudar={mudar('data')} erro={erros.data} plataforma={plataforma} />
-      <div className="form-evento__horas">
-        <CampoTexto name="inicio" tipo="time" rotulo="Início" valor={v.inicio} aoMudar={mudar('inicio')} erro={erros.inicio} plataforma={plataforma} step={300} />
-        <CampoTexto name="fim" tipo="time" rotulo="Fim" valor={v.fim} aoMudar={mudar('fim')} erro={erros.fim} plataforma={plataforma} step={300} />
+      <div className={`form-evento__horas${v.comFim ? '' : ' form-evento__horas--so-inicio'}`}>
+        <CampoHora name="inicio" rotulo="Início" valor={v.inicio} aoMudar={mudar('inicio')} erro={erros.inicio} plataforma={plataforma} />
+        {v.comFim && <CampoHora name="fim" rotulo="Fim" valor={v.fim} aoMudar={mudar('fim')} erro={erros.fim} plataforma={plataforma} padrao={v.inicio} />}
       </div>
+      <Toggle rotulo="Definir hora do fim" ligado={v.comFim} aoAlternar={alternarFim} ajuda={v.comFim ? undefined : 'Desligado, o evento fica só com a hora de início.'} />
       <CampoTexto name="local" rotulo="Onde (opcional)" exemplo="Ex.: Sala B12" valor={v.local} aoMudar={mudar('local')} plataforma={plataforma} />
       <div className={`form-evento__acoes${celular ? ' form-evento__acoes--celular' : ''}`}>
         <Botao tipo="texto" onClick={aoCancelar}>

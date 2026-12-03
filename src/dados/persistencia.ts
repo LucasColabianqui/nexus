@@ -177,7 +177,7 @@ const tarefa = objeto<Tarefa>({
   criadaEm: texto,
 })
 
-const evento = objeto<Evento>({ ...versionado, titulo: texto, data: texto, inicio: texto, fim: texto, origem: um('google', 'nexus'), local: opc(texto), diaInteiro: opc(logico) })
+const evento = objeto<Evento>({ ...versionado, titulo: texto, data: texto, inicio: texto, fim: texto, origem: um('google', 'nexus'), local: opc(texto), diaInteiro: opc(logico), semFim: opc(logico) })
 
 const lancamento = objeto<Lancamento>({
   ...versionado,

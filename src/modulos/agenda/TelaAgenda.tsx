@@ -8,7 +8,7 @@ import { Segmentado } from '../../componentes/Segmentado'
 import { EstadoVazio } from '../../componentes/Estados'
 import { Sobreposicao } from '../../componentes/Sobreposicao'
 import type { Acao } from '../../dados/acoes'
-import type { Evento } from '../../dados/agenda'
+import { RESERVA_SEM_FIM_MIN, type Evento } from '../../dados/agenda'
 import { adicionarDias, agora as agoraDoRelogio, dataMedia, horaMin, isoData, novoId, paraHhmm, paraMinutos } from '../../dados/formato'
 import { useLoja } from '../../dados/loja'
 import { useAgora } from '../../dados/relogio'
@@ -50,11 +50,17 @@ export const TEMPO_RECONEXAO_MS = 800
 export const ESQUELETO_MS = 300
 export const DEMOROU_MS = 10_000
 
-/** Valores iniciais do Novo evento: o dia em foco, na próxima hora cheia (hoje) ou às 09:00, com 1 h. */
+/**
+ * Valores iniciais do Novo evento: o dia em foco, na próxima hora cheia (hoje) ou às 09:00, só com o início (o fim
+ * vem desligado; ligando, ele sugere 1 h depois).
+ */
 function novoEventoEm(dia: string, hoje: string, agoraMin: number): ValoresEvento {
   const ini = dia === hoje ? Math.min(20 * 60, Math.max(8 * 60, Math.ceil((agoraMin + 1) / 60) * 60)) : 9 * 60
-  return { titulo: '', data: dia, inicio: paraHhmm(ini), fim: paraHhmm(ini + 60), local: '' }
+  return { titulo: '', data: dia, inicio: paraHhmm(ini), fim: paraHhmm(ini + 60), comFim: false, local: '' }
 }
+
+/** O fim que vai para o evento: o escolhido, ou a reserva de um evento só com início (sem passar de 23:59). */
+const fimGuardado = (v: ValoresEvento) => (v.comFim ? v.fim : paraHhmm(Math.min(paraMinutos(v.inicio) + RESERVA_SEM_FIM_MIN, 23 * 60 + 59)))
 
 /**
  * Agenda (#/agenda): Semana no computador, Dia no celular, com o Segmentado para trocar. Eventos do Google Calendar
@@ -118,7 +124,7 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
 
   const salvar = (v: ValoresEvento) => {
     if (!formulario) return
-    const dados = { titulo: v.titulo, data: v.data, inicio: v.inicio, fim: v.fim, local: v.local || undefined }
+    const dados = { titulo: v.titulo, data: v.data, inicio: v.inicio, fim: fimGuardado(v), semFim: v.comFim ? undefined : true, local: v.local || undefined }
     if (formulario.modo === 'criar') {
       const evento: Evento = { id: novoId('ev'), versao: 1, origem: 'nexus', ...dados }
       despachar({ tipo: 'agenda/criar', evento })
@@ -128,7 +134,7 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
       const antes = estado.agenda.eventos.find((e) => e.id === formulario.id)
       if (antes) {
         despachar({ tipo: 'agenda/atualizar', id: antes.id, patch: dados })
-        avisar(`“${dados.titulo}” atualizado.`, { tipo: 'agenda/atualizar', id: antes.id, patch: { titulo: antes.titulo, data: antes.data, inicio: antes.inicio, fim: antes.fim, local: antes.local } })
+        avisar(`“${dados.titulo}” atualizado.`, { tipo: 'agenda/atualizar', id: antes.id, patch: { titulo: antes.titulo, data: antes.data, inicio: antes.inicio, fim: antes.fim, semFim: antes.semFim, local: antes.local } })
         if (!dias.includes(dados.data)) irPara(vista, dados.data)
       }
     }
@@ -147,7 +153,19 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
     const ev = estado.agenda.eventos.find((e) => e.id === id)
     if (!ev) return
     setChaveAberta(null)
-    setFormulario({ modo: 'editar', id, valores: { titulo: ev.titulo, data: ev.data, inicio: ev.inicio, fim: ev.fim, local: ev.local ?? '' } })
+    setFormulario({
+      modo: 'editar',
+      id,
+      valores: {
+        titulo: ev.titulo,
+        data: ev.data,
+        inicio: ev.inicio,
+        // Só com início: o fim guardado é a reserva da grade; ligando o fim, a sugestão é 1 h depois (como no novo).
+        fim: ev.semFim ? paraHhmm(Math.min(paraMinutos(ev.inicio) + 60, 23 * 60 + 55)) : ev.fim,
+        comFim: !ev.semFim,
+        local: ev.local ?? '',
+      },
+    })
   }
 
   const verProposta = () => {

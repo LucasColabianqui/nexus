@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Botao } from '../componentes/Botao'
 import { Chip, Radio } from '../componentes/Escolha'
 import { Icone } from '../componentes/Icone'
+import { SeletorHora } from '../componentes/SeletorHora'
 import type { Envelope } from '../dados/financas'
 import type { TipoCaptura } from './interpretar'
 import { CATEGORIAS, chipDoTipo, CHIPS, ehDinheiro, faltando, PROPOSTO, resumoDe, ROTULO_TIPO, type CampoEditavel, type LinhaResumo, type Rascunho } from './rascunho'
@@ -50,7 +51,7 @@ export function CartaoConfirmacao({ rascunho: r, editando, celular, envelopes, a
       </p>
 
       {editando ? (
-        <Edicao r={r} id={id} envelopes={envelopes} areas={areas} aoMudar={aoMudar} aoTrocarTipo={aoTrocarTipo} />
+        <Edicao r={r} id={id} celular={celular} envelopes={envelopes} areas={areas} aoMudar={aoMudar} aoTrocarTipo={aoTrocarTipo} />
       ) : (
         <ul className="confirmacao__cartao">
           {resumoDe(r, envelopes, hoje).map((l, i) => (
@@ -108,6 +109,7 @@ function Campo({ id, rotulo, ajuda, largo, children }: { id: string; rotulo: str
 interface PropsEdicao {
   r: Rascunho
   id: string
+  celular: boolean
   envelopes: Envelope[]
   areas: string[]
   aoMudar: (patch: Patch) => void
@@ -115,8 +117,9 @@ interface PropsEdicao {
 }
 
 /** Campos por tipo. `data-campo` marca o campo que recebe o foco quando falta algo. */
-function Edicao({ r, id, envelopes, areas, aoMudar, aoTrocarTipo }: PropsEdicao) {
+function Edicao({ r, id, celular, envelopes, areas, aoMudar, aoTrocarTipo }: PropsEdicao) {
   const c = (nome: string) => `${id}-${nome}`
+  const [roleta, setRoleta] = useState<'hora' | 'horaFim' | null>(null)
   const texto = (nome: 'titulo' | 'area', rotulo: string, extra: { largo?: boolean; lista?: string } = {}) => (
     <Campo id={c(nome)} rotulo={rotulo} largo={extra.largo}>
       <input
@@ -135,9 +138,29 @@ function Edicao({ r, id, envelopes, areas, aoMudar, aoTrocarTipo }: PropsEdicao)
       <input id={c('data')} data-campo="data" type="date" className="campo__entrada t-corpo" value={r.data} onChange={(ev) => aoMudar({ data: ev.target.value })} />
     </Campo>
   )
+  // No celular, a hora abre as roletas do Nexus no lugar do relógio do sistema (como em CampoHora).
   const hora = (nome: 'hora' | 'horaFim', rotulo: string) => (
     <Campo id={c(nome)} rotulo={rotulo}>
-      <input id={c(nome)} data-campo={nome} type="time" className="campo__entrada t-corpo" value={r[nome]} onChange={(ev) => aoMudar({ [nome]: ev.target.value })} />
+      {celular ? (
+        <>
+          <button id={c(nome)} data-campo={nome} type="button" aria-haspopup="dialog" className="campo__entrada campo__entrada--hora t-corpo" onClick={() => setRoleta(nome)}>
+            {r[nome] || <span className="texto-3">--:--</span>}
+          </button>
+          {roleta === nome && (
+            <SeletorHora
+              rotulo={rotulo}
+              valor={r[nome] || (nome === 'horaFim' && r.hora) || '09:00'}
+              aoEscolher={(v) => {
+                aoMudar({ [nome]: v })
+                setRoleta(null)
+              }}
+              aoFechar={() => setRoleta(null)}
+            />
+          )}
+        </>
+      ) : (
+        <input id={c(nome)} data-campo={nome} type="time" className="campo__entrada t-corpo" value={r[nome]} onChange={(ev) => aoMudar({ [nome]: ev.target.value })} />
+      )}
     </Campo>
   )
 
@@ -216,7 +239,7 @@ function Edicao({ r, id, envelopes, areas, aoMudar, aoTrocarTipo }: PropsEdicao)
         {texto('titulo', 'Título', { largo: true })}
         {data('Data', true)}
         {hora('hora', 'Início')}
-        {hora('horaFim', 'Fim')}
+        {hora('horaFim', 'Fim (opcional)')}
       </>
     )
   } else if (r.tipo === 'nota') {

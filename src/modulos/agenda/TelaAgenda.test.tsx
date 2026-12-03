@@ -183,9 +183,11 @@ describe('Novo evento', () => {
     const d = dialogo()
     expect(within(d).getByRole('heading', { name: 'Novo evento' })).toBeTruthy()
     expect(within(d).getByText('Fica só no Nexus. Criar e mudar eventos no Google Calendar chega na v1.1.')).toBeTruthy()
-    // Hoje, na próxima hora cheia, com 1 h.
+    // Hoje, na próxima hora cheia, só com o início: o fim vem desligado e, ligando, sugere 1 h depois.
     expect((within(d).getByLabelText('Dia') as HTMLInputElement).value).toBe('2026-11-17')
     expect((within(d).getByLabelText('Início') as HTMLInputElement).value).toBe('15:00')
+    expect(within(d).queryByLabelText('Fim')).toBeNull()
+    await user.click(within(d).getByRole('switch', { name: 'Definir hora do fim' }))
     expect((within(d).getByLabelText('Fim') as HTMLInputElement).value).toBe('16:00')
 
     await user.click(within(d).getByRole('button', { name: 'Criar evento' }))
@@ -216,10 +218,27 @@ describe('Novo evento', () => {
     expect(atual.agenda.eventos.some((e) => e.id === criado.id)).toBe(false)
   })
 
+  it('evento só com a hora de início: guarda a reserva de 30 min, mostra só o início e reabre com o fim desligado', async () => {
+    const user = montar()
+    await user.click(screen.getByRole('button', { name: 'Novo evento' }))
+    await user.type(within(dialogo()).getByLabelText('Nome do evento'), 'Lembrete do treinamento')
+    await user.click(within(dialogo()).getByRole('button', { name: 'Criar evento' }))
+    const criado = atual.agenda.eventos.at(-1)!
+    expect(criado).toMatchObject({ titulo: 'Lembrete do treinamento', inicio: '15:00', fim: '15:30', semFim: true })
+    await user.click(screen.getByRole('button', { name: 'Lembrete do treinamento, às 15:00, evento do Nexus' }))
+    await user.click(within(dialogo()).getByRole('button', { name: 'Editar' }))
+    expect(within(dialogo()).getByRole('switch', { name: 'Definir hora do fim' })).toHaveProperty('checked', false)
+    // Ligando o fim e salvando, deixa de ser só início.
+    await user.click(within(dialogo()).getByRole('switch', { name: 'Definir hora do fim' }))
+    await user.click(within(dialogo()).getByRole('button', { name: 'Salvar' }))
+    expect(atual.agenda.eventos.find((e) => e.id === criado.id)).toMatchObject({ inicio: '15:00', fim: '16:00', semFim: undefined })
+  })
+
   it('evento do Nexus: editar e excluir (com Desfazer)', async () => {
     const user = montar()
     await user.click(screen.getByRole('button', { name: 'Novo evento' }))
     await user.type(within(dialogo()).getByLabelText('Nome do evento'), 'Dentista')
+    await user.click(within(dialogo()).getByRole('switch', { name: 'Definir hora do fim' }))
     await user.click(within(dialogo()).getByRole('button', { name: 'Criar evento' }))
     const id = atual.agenda.eventos.at(-1)!.id
 

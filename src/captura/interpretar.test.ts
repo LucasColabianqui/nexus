@@ -211,8 +211,8 @@ describe('horas', () => {
 })
 
 describe('eventos', () => {
-  it('“reunião com a Ana amanhã às 10” → evento de 1 h na quarta', () => {
-    expect(ler('reunião com a Ana amanhã às 10')).toMatchObject({ tipo: 'evento', titulo: 'Reunião com a Ana', data: '2026-11-18', hora: '10:00', horaFim: '11:00' })
+  it('“reunião com a Ana amanhã às 10” → evento só com o início, na quarta', () => {
+    expect(ler('reunião com a Ana amanhã às 10')).toMatchObject({ tipo: 'evento', titulo: 'Reunião com a Ana', data: '2026-11-18', hora: '10:00', horaFim: undefined })
   })
 
   it('intervalo e dia da semana: “aula de cálculo das 10 às 12 na quinta”', () => {
@@ -321,7 +321,7 @@ describe('achados da revisão', () => {
   })
 
   it('“reunião daqui a 2 horas”: hoje, agora + 2 h', () => {
-    expect(ler('reunião daqui a 2 horas')).toMatchObject({ tipo: 'evento', titulo: 'Reunião', data: '2026-11-17', hora: '16:32', horaFim: '17:32' })
+    expect(ler('reunião daqui a 2 horas')).toMatchObject({ tipo: 'evento', titulo: 'Reunião', data: '2026-11-17', hora: '16:32', horaFim: undefined })
     expect(ler('ligar pra mãe daqui a 30 minutos')).toMatchObject({ tipo: 'tarefa', titulo: 'Ligar pra mãe', data: '2026-11-17', hora: '15:02' })
   })
 
@@ -334,7 +334,7 @@ describe('achados da revisão', () => {
   })
 
   it('“café com a Ana amanhã às 9” e “reunião hoje à noite” são eventos', () => {
-    expect(ler('café com a Ana amanhã às 9')).toMatchObject({ tipo: 'evento', titulo: 'Café com a Ana', data: '2026-11-18', hora: '09:00', horaFim: '10:00' })
+    expect(ler('café com a Ana amanhã às 9')).toMatchObject({ tipo: 'evento', titulo: 'Café com a Ana', data: '2026-11-18', hora: '09:00', horaFim: undefined })
     expect(ler('reunião hoje à noite')).toMatchObject({ tipo: 'evento', titulo: 'Reunião', data: '2026-11-17', hora: '19:00' })
   })
 })

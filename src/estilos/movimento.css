@@ -81,8 +81,14 @@
     opacity: 0;
     scale: 0.97;
   }
+  /*
+   * A folha sobe de fora da tela (e desce até sumir), opaca desde o primeiro quadro: esmaecendo, a página de trás
+   * aparecia através dela no meio da abertura (e, numa tela pesada, esse meio do caminho ficava à vista, parecendo
+   * quebrado). O véu é que esmaece.
+   */
   .sobreposicao--folha:not([open]) {
-    translate: 0 48px;
+    opacity: 1;
+    translate: 0 100%;
     scale: 1;
   }
   .sobreposicao::backdrop {
@@ -100,7 +106,8 @@
       scale: 0.97;
     }
     .sobreposicao--folha[open] {
-      translate: 0 48px;
+      opacity: 1;
+      translate: 0 100%;
       scale: 1;
     }
     .sobreposicao[open]::backdrop {

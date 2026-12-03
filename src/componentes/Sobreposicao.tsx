@@ -43,7 +43,8 @@ export function Sobreposicao({ aberto, aoFechar, titulo, variante, podeFechar, l
       ref={ref}
       className={`sobreposicao sobreposicao--${variante} ${className}`}
       aria-labelledby={idTitulo}
-      style={largura ? { width: `min(${largura}px, calc(100vw - 32px))` } : undefined}
+      // A largura é a do modal (computador); a folha do celular ocupa sempre a largura toda.
+      style={largura && variante === 'modal' ? { width: `min(${largura}px, calc(100vw - 32px))` } : undefined}
       onCancel={(ev) => {
         ev.preventDefault()
         tentarFechar()

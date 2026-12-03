@@ -3,9 +3,9 @@
  * Nada daqui toca a loja: `confirmarRascunho` só monta a ação de domínio, a inversa (Desfazer) e a mensagem do toast.
  */
 import type { Acao } from '../dados/acoes'
-import type { Evento } from '../dados/agenda'
+import { RESERVA_SEM_FIM_MIN, type Evento } from '../dados/agenda'
 import { envelopeDaCategoria, type Envelope, type Lancamento } from '../dados/financas'
-import { dataMedia, diasEntre, dinheiro, novoId } from '../dados/formato'
+import { dataMedia, diasEntre, dinheiro, novoId, paraHhmm, paraMinutos } from '../dados/formato'
 import type { Estado } from '../dados/loja'
 import type { Habito, Nota } from '../dados/pequenas'
 import type { Tarefa } from '../dados/tarefas'
@@ -146,8 +146,8 @@ export function faltando(r: Rascunho): { campo: CampoRascunho; motivo: string } 
     if (!r.titulo.trim()) return { campo: 'titulo', motivo: 'Falta o título para confirmar.' }
     if (!r.data) return { campo: 'data', motivo: 'Falta a data para confirmar.' }
     if (!r.hora) return { campo: 'hora', motivo: 'Falta o horário de início para confirmar.' }
-    // 00:00 no fim = termina à meia-noite.
-    if (!r.horaFim || (r.horaFim <= r.hora && r.horaFim !== '00:00')) return { campo: 'horaFim', motivo: 'O fim precisa ser depois do início.' }
+    // Fim vazio = só com a hora de início. 00:00 no fim = termina à meia-noite.
+    if (r.horaFim && r.horaFim <= r.hora && r.horaFim !== '00:00') return { campo: 'horaFim', motivo: 'O fim precisa ser depois do início.' }
     return undefined
   }
   if (!r.titulo.trim()) {
@@ -276,7 +276,9 @@ export function confirmarRascunho(r: Rascunho, ctx: { em: string; hoje: string }
       return { acao: { tipo: 'tarefas/criar', tarefa }, desfazer: { tipo: 'tarefas/excluir', id: tarefa.id }, mensagem: `Tarefa criada: “${titulo}”${prazo}.` }
     }
     case 'evento': {
-      const evento: Evento = { id: novoId('e'), versao: 1, titulo, data: r.data, inicio: r.hora, fim: r.horaFim, origem: 'nexus' }
+      // Só com início: o fim guardado é a reserva da grade, e o evento leva semFim.
+      const fim = r.horaFim || paraHhmm(Math.min(paraMinutos(r.hora) + RESERVA_SEM_FIM_MIN, 23 * 60 + 59))
+      const evento: Evento = { id: novoId('e'), versao: 1, titulo, data: r.data, inicio: r.hora, fim, ...(r.horaFim ? {} : { semFim: true }), origem: 'nexus' }
       return {
         acao: { tipo: 'agenda/criar', evento },
         desfazer: { tipo: 'agenda/excluir', id: evento.id },

@@ -139,6 +139,8 @@ export interface ItemDaAgenda {
   numeroProposta?: number
   /** Evento de dia inteiro (fica na faixa do topo, não na grade de horários). */
   diaInteiro?: boolean
+  /** Evento só com a hora de início: mostra só o início (o fim é a reserva da grade). */
+  semFim?: boolean
 }
 
 const ativa = (t: Tarefa) => !t.removidaEm && t.etapa !== 'concluida'
@@ -164,6 +166,7 @@ function deEvento(ev: Evento): ItemDaAgenda {
     origem: ev.origem,
     local: ev.local,
     eventoId: ev.id,
+    ...(ev.semFim ? { semFim: true } : {}),
   }
 }
 
@@ -271,6 +274,7 @@ export function folioDoDia(e: Estado, dia: string, hoje: string): string {
 
 /** ['09:00', '–11:00'] (evento) · ['08:00', ' · 1h30'] (tarefa e proposta): num bloco estreito, só o começo aparece. */
 export function partesDoHorario(i: ItemDaAgenda): [string, string] {
+  if (i.semFim) return [paraHhmm(i.inicio), '']
   return [paraHhmm(i.inicio), i.tipo === 'evento' ? `–${paraHhmm(i.fim)}` : ` · ${duracao(i.fim - i.inicio)}`]
 }
 
@@ -285,7 +289,7 @@ export const ICONE_ORIGEM: Record<ItemDaAgenda['origem'], string> = { google: 'c
 
 /** Nome acessível do bloco: tudo o que o desenho diz, inclusive o que ele esconde quando é curto. */
 export function descricaoDoItem(i: ItemDaAgenda): string {
-  const quando = `${paraHhmm(i.inicio)} a ${paraHhmm(i.fim)}`
+  const quando = i.semFim ? `às ${paraHhmm(i.inicio)}` : `${paraHhmm(i.inicio)} a ${paraHhmm(i.fim)}`
   if (i.tipo === 'proposta') return `${i.titulo}, ${quando}, proposta nº ${i.numeroProposta} do assistente, ainda não confirmada`
   if (i.tipo === 'tarefa') return `${i.titulo}, ${quando}, tarefa${i.area ? ` de ${i.area}` : ''}`
   return `${i.titulo}, ${quando}${i.local ? `, ${i.local}` : ''}, ${i.origem === 'google' ? 'Google Calendar, só leitura' : 'evento do Nexus'}`
@@ -296,7 +300,7 @@ export function linhaDoItem(i: ItemDaAgenda): string {
   const dur = duracao(i.fim - i.inicio)
   if (i.tipo === 'tarefa') return `tarefa · ${dur}`
   if (i.tipo === 'proposta') return `proposta do assistente · ${dur}`
-  return [NOME_ORIGEM[i.origem], i.local, dur].filter(Boolean).join(' · ')
+  return [NOME_ORIGEM[i.origem], i.local, i.semFim ? undefined : dur].filter(Boolean).join(' · ')
 }
 
 // ---------------------------------------------------------------- grade: escala e arrumação

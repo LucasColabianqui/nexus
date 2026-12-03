@@ -1,0 +1,75 @@
+/* O seletor de hora do celular (SeletorHora.tsx): duas roletas que rolam e encaixam. */
+.seletor-hora__valor {
+  margin: 0;
+  color: var(--texto-1);
+  text-align: center;
+}
+.seletor-hora__roletas {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+/* A faixa da linha escolhida, atrás das duas roletas. */
+.seletor-hora__roletas::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--espaco-16);
+  left: var(--espaco-16);
+  height: 44px;
+  border-top: var(--traco-fino) solid var(--borda-forte);
+  border-bottom: var(--traco-fino) solid var(--borda-forte);
+  border-radius: var(--raio-md);
+  background: var(--fundo-superficie-2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.seletor-hora__dois-pontos {
+  position: relative;
+  color: var(--texto-2);
+}
+.roleta {
+  position: relative;
+  width: 88px;
+}
+.roleta__lista {
+  /* 5 linhas à vista: a do meio é a escolhida; as pontas somem num degradê. */
+  height: calc(44px * 5);
+  overflow-y: auto;
+  padding: calc(44px * 2) 0;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+.roleta__lista::-webkit-scrollbar {
+  display: none;
+}
+.roleta__lista:focus-visible {
+  border-radius: var(--raio-md);
+  outline: var(--traco-fio) solid var(--foco-anel);
+  outline-offset: 2px;
+}
+.roleta__item {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: var(--texto-3);
+  font-size: 1.375rem;
+  scroll-snap-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.roleta__item--atual {
+  color: var(--texto-1);
+  font-weight: 600;
+}
+.seletor-hora__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-8);
+}

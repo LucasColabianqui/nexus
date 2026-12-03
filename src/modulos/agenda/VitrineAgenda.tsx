@@ -126,12 +126,12 @@ export function VitrineAgenda({ ponto }: { ponto: Ponto }) {
         <div className="vitrine-agenda__lado">
           <Caso titulo="Padrão: o dia em foco, na próxima hora cheia" largura={420}>
             <div className="vitrine-agenda__painel">
-              <FormEvento modo="criar" plataforma={plataforma} inicial={{ titulo: '', data: HOJE, inicio: '15:00', fim: '16:00', local: '' }} aoSalvar={() => {}} aoCancelar={() => {}} focoInicial={false} />
+              <FormEvento modo="criar" plataforma={plataforma} inicial={{ titulo: '', data: HOJE, inicio: '15:00', fim: '16:00', comFim: false, local: '' }} aoSalvar={() => {}} aoCancelar={() => {}} focoInicial={false} />
             </div>
           </Caso>
           <Caso titulo="Erros: sem nome e com o fim antes do início" largura={420}>
             <div className="vitrine-agenda__painel">
-              <FormEvento modo="criar" plataforma={plataforma} inicial={{ titulo: ' ', data: HOJE, inicio: '16:00', fim: '15:00', local: '' }} aoSalvar={() => {}} aoCancelar={() => {}} validarAoAbrir focoInicial={false} />
+              <FormEvento modo="criar" plataforma={plataforma} inicial={{ titulo: ' ', data: HOJE, inicio: '16:00', fim: '15:00', comFim: true, local: '' }} aoSalvar={() => {}} aoCancelar={() => {}} validarAoAbrir focoInicial={false} />
             </div>
           </Caso>
         </div>

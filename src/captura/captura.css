@@ -293,6 +293,12 @@
 .campo__entrada::placeholder {
   color: var(--texto-3);
 }
+/* A hora no celular é um botão que abre as roletas: alinhado como o campo de texto. */
+.campo__entrada--hora {
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
 textarea.campo__entrada {
   height: auto;
   min-height: 96px;

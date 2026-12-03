@@ -107,3 +107,12 @@
 .moldura--celular .campo-form:not(.campo-form--computador) .campo-form__entrada {
   height: var(--tamanho-linha-celular);
 }
+
+/* Hora no celular: um botão com a hora, que abre o seletor do Nexus (SeletorHora). */
+.campo-form__entrada--hora {
+  text-align: left;
+  cursor: pointer;
+}
+.campo-form__vazio {
+  color: var(--texto-3);
+}

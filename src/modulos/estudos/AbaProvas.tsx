@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Botao } from '../../componentes/Botao'
-import { CampoSelect, CampoTexto } from '../../componentes/Campos'
+import { CampoHora, CampoSelect, CampoTexto } from '../../componentes/Campos'
 import { No } from '../../componentes/Fio'
 import { Icone } from '../../componentes/Icone'
 import type { Plataforma } from '../../componentes/plataforma'
@@ -459,8 +459,8 @@ function DialogoMarcarProva({ plataforma, hoje, aoFechar }: { plataforma: Plataf
         <CampoSelect rotulo="Matéria" valor={materiaId} aoMudar={setMateriaId} opcoes={materias.map((m) => ({ valor: m.id, rotulo: m.nome }))} plataforma={plataforma} />
         <CampoTexto rotulo="Dia" tipo="date" valor={data} aoMudar={(v) => (setData(v), setErro(undefined))} min={hoje} plataforma={plataforma} />
         <div className="provas__form-horas">
-          <CampoTexto rotulo="Início" tipo="time" valor={inicio} aoMudar={setInicio} plataforma={plataforma} />
-          <CampoTexto rotulo="Fim" tipo="time" valor={fim} aoMudar={setFim} plataforma={plataforma} />
+          <CampoHora rotulo="Início" valor={inicio} aoMudar={setInicio} plataforma={plataforma} />
+          <CampoHora rotulo="Fim" valor={fim} aoMudar={setFim} plataforma={plataforma} padrao={inicio} />
         </div>
         <CampoTexto rotulo="Onde (opcional)" valor={local} aoMudar={setLocal} exemplo="ex.: Sala C3" plataforma={plataforma} erro={erro} />
         <div className="provas__form-acoes">

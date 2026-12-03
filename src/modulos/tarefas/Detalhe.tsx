@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Botao } from '../../componentes/Botao'
-import { CampoTexto } from '../../componentes/Campos'
+import { CampoHora, CampoTexto } from '../../componentes/Campos'
 import { Radio } from '../../componentes/Escolha'
 import { Prioridade, Tag } from '../../componentes/Etiquetas'
 import { Elo, LinhaLista, Secao } from '../../componentes/Lista'
@@ -280,15 +280,14 @@ export function DialogoReagendar({ tarefa, hoje, celular, aoFechar, aoReagendar 
           </fieldset>
           {escolha !== 'sem' && (
             <div className="tarefas-reagendar__horario">
-              <CampoTexto
+              <CampoHora
                 rotulo="Hora (opcional)"
-                tipo="time"
                 valor={horaAtual}
                 aoMudar={(v) => {
                   setHora(v)
                   setErro(undefined)
                 }}
-                step={300}
+                plataforma={celular ? 'celular' : 'computador'}
               />
               <CampoTexto
                 rotulo="Duração (min)"

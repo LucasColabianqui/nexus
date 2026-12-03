@@ -1,6 +1,7 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react'
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react'
 import { Icone } from './Icone'
 import { classePlataforma, type Plataforma } from './plataforma'
+import { SeletorHora } from './SeletorHora'
 import './campos.css'
 
 /** Tipos do CampoTexto; data e hora usam o seletor nativo do sistema. */
@@ -147,6 +148,74 @@ export function CampoSelect<T extends string>({ rotulo, ajuda, erro, desabilitad
         ))}
       </select>
       <Icone nome="chevron-baixo" className="campo-form__seta" />
+    </Moldura>
+  )
+}
+
+interface PropsCampoHora extends PropsComuns {
+  valor: string
+  aoMudar: (v: string) => void
+  name?: string
+  id?: string
+  /** De quantos em quantos minutos (5 = 00, 05, 10…). */
+  passoMin?: number
+  /** De onde a roleta começa quando o campo está vazio. */
+  padrao?: string
+}
+
+/**
+ * Hora ('HH:MM'). No celular, um botão com a hora que abre o seletor do Nexus (duas roletas, hora e minuto), no lugar
+ * do relógio do sistema; no computador, o campo nativo, que aceita digitar.
+ */
+export function CampoHora({ rotulo, ajuda, erro, desabilitado, plataforma, className, valor, aoMudar, name, id, passoMin = 5, padrao = '09:00' }: PropsCampoHora) {
+  const gerado = useId()
+  const idCampo = id ?? gerado
+  const [aberto, setAberto] = useState(false)
+  if (plataforma !== 'celular')
+    return (
+      <CampoTexto
+        id={idCampo}
+        name={name}
+        tipo="time"
+        rotulo={rotulo}
+        ajuda={ajuda}
+        erro={erro}
+        desabilitado={desabilitado}
+        plataforma={plataforma}
+        className={className}
+        valor={valor}
+        aoMudar={aoMudar}
+        step={passoMin * 60}
+      />
+    )
+  return (
+    <Moldura id={idCampo} rotulo={rotulo} ajuda={ajuda} erro={erro} desabilitado={desabilitado} plataforma={plataforma} className={className}>
+      <button
+        type="button"
+        id={idCampo}
+        name={name}
+        className="campo-form__entrada campo-form__entrada--hora t-numero-m"
+        aria-haspopup="dialog"
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={descricoes(idCampo, erro, ajuda, undefined)}
+        disabled={desabilitado}
+        onClick={() => setAberto(true)}
+      >
+        {valor || <span className="campo-form__vazio">--:--</span>}
+      </button>
+      <Icone nome="relogio" className="campo-form__seta" />
+      {aberto && (
+        <SeletorHora
+          rotulo={rotulo}
+          valor={valor || padrao}
+          passoMin={passoMin}
+          aoEscolher={(v) => {
+            aoMudar(v)
+            setAberto(false)
+          }}
+          aoFechar={() => setAberto(false)}
+        />
+      )}
     </Moldura>
   )
 }

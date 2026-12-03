@@ -14,7 +14,15 @@ export interface Evento extends Versionado {
    * e não ocupa horário para o planejador. `inicio` e `fim` ficam 00:00 e 23:59.
    */
   diaInteiro?: boolean
+  /**
+   * Só a hora de início ("lembrete do treinamento às 20:00"): a tela mostra só o início. `fim` fica como uma reserva
+   * de RESERVA_SEM_FIM_MIN minutos, para a grade da Agenda e o planejador (que tratam o evento como um intervalo).
+   */
+  semFim?: boolean
 }
+
+/** Quanto um evento só com início ocupa na grade e no planejador. */
+export const RESERVA_SEM_FIM_MIN = 30
 
 export interface EstadoAgenda {
   eventos: Evento[]

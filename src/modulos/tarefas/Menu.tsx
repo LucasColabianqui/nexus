@@ -80,10 +80,10 @@ export function Menu({ rotulo, grupos, gatilho, alinhar = 'fim', celular }: Prop
     const w = menu.current.offsetWidth
     const cabeEmbaixo = r.bottom + 4 + h <= window.innerHeight - 8 || r.top < h + 12
     const esquerda = alinhar === 'fim' ? r.right - w : r.left
-    setPos({
-      top: cabeEmbaixo ? r.bottom + 4 : r.top - 4 - h,
-      left: Math.max(8, Math.min(esquerda, window.innerWidth - w - 8)),
-    })
+    const lugar = { top: cabeEmbaixo ? r.bottom + 4 : r.top - 4 - h, left: Math.max(8, Math.min(esquerda, window.innerWidth - w - 8)) }
+    // Já no lugar e visível antes de focar: um item com visibility: hidden não recebe foco (e o Esc não fechava).
+    Object.assign(menu.current.style, { top: `${lugar.top}px`, left: `${lugar.left}px`, visibility: '' })
+    setPos(lugar)
     const marcado = todos.findIndex((t) => t.marcado && !t.desabilitado)
     const lista = habilitados()
     focar(focoInicial.current === 'ultimo' ? lista[lista.length - 1] : marcado >= 0 ? marcado : lista[0])
@@ -118,7 +118,11 @@ export function Menu({ rotulo, grupos, gatilho, alinhar = 'fim', celular }: Prop
   }
 
   const teclaNoBotao = (ev: KeyboardEvent<HTMLButtonElement>) => {
-    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    if (ev.key === 'Escape' && aberto) {
+      ev.preventDefault()
+      ev.stopPropagation()
+      fechar(false)
+    } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault()
       abrir(ev.key === 'ArrowUp' ? 'ultimo' : 'primeiro')
     }

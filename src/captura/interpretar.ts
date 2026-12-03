@@ -929,7 +929,8 @@ export function interpretar(texto: string, agora: Agora, opcoes: OpcoesInterpret
     if (duracao) marcar(duracao.ini, duracao.fim)
     let horaFim: string | undefined
     if (horario?.fim !== undefined) horaFim = paraHhmm(horario.fim % 1440)
-    else if (hora) horaFim = paraHhmm(Math.min(paraMinutos(hora) + (duracao?.min ?? 60), 23 * 60 + 59))
+    // Sem fim nem duração ditos, o evento fica só com o início (como o Novo evento da Agenda).
+    else if (hora && duracao) horaFim = paraHhmm(Math.min(paraMinutos(hora) + duracao.min, 23 * 60 + 59))
     return {
       ...base,
       tipo,
