@@ -326,7 +326,7 @@ export function TelaAgenda({ ponto }: { ponto: Ponto }) {
   )
   const segmentado = <Segmentado rotulo="Vista da agenda" opcoes={VISTAS} valor={vista} aoMudar={(v) => irPara(v, data)} plataforma={plataforma} />
   const botaoNovo = (
-    <Botao tipo={celular ? 'secundario' : 'primario'} icone="mais" onClick={abrirNovo}>
+    <Botao tipo="primario" icone="mais" onClick={abrirNovo}>
       Novo evento
     </Botao>
   )
